@@ -17,9 +17,11 @@
     import type { Snippet } from 'svelte';
     import Logo from '@/components/Logo.svelte';
     import Notice from '@/components/Notice.svelte';
+    import PageSkeleton from '@/components/PageSkeleton.svelte';
     import TutorialDialog from '@/components/TutorialDialog.svelte';
     import * as Sidebar from '@/components/ui/sidebar';
     import type { SharedProps } from '@/types';
+    import { navigation } from '@/lib/navigation.svelte';
 
     interface Props {
         children: Snippet;
@@ -167,10 +169,14 @@
             <Logo />
         </header>
         <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
-            {#if shared.status}
-                <Notice>{shared.status}</Notice>
+            {#if navigation.page}
+                <PageSkeleton page={navigation.page} />
+            {:else}
+                {#if shared.status}
+                    <Notice>{shared.status}</Notice>
+                {/if}
+                {@render children()}
             {/if}
-            {@render children()}
         </main>
     </Sidebar.Inset>
 </Sidebar.Provider>
