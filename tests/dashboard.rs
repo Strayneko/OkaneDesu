@@ -295,3 +295,49 @@ async fn without_transactions_only_the_current_period_is_listed(app: Application
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_custom_range_sums_the_picked_days(app: Application) -> laravel::Result<()> {
+    let user = spending_around_the_turn_of_the_month(&app).await?;
+
+    // 29 November–1 December WIB, inclusive at both ends...
+    app.get("/dashboard?period=custom&from=2026-11-29&to=2026-12-01")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("period.kind", "custom")
+        .equals("period.start", "2026-11-29")
+        .equals("period.end", "2026-12-01")
+        .equals("periods", json!([]))
+        .has_count("daily", 3)
+        .equals("totals.0.expense", "280000.00")
+        .has_count("recent", 3);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_custom_range_stops_at_today_and_keeps_its_start_before_its_end(app: Application) -> laravel::Result<()> {
+    let user = spending_around_the_turn_of_the_month(&app).await?;
+
+    app.get("/dashboard?period=custom&from=2026-11-23&to=2027-01-23")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("period.start", "2026-11-23")
+        .equals("period.end", "2026-12-03");
+    app.get("/dashboard?period=custom&from=2026-12-02&to=2026-11-30")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("period.start", "2026-11-30")
+        .equals("period.end", "2026-11-30");
+    app.get("/dashboard?period=custom")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("period.start", "2026-12-01")
+        .equals("period.end", "2026-12-03");
+
+    Ok(())
+}

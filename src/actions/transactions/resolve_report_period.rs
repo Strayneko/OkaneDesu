@@ -10,9 +10,11 @@ use crate::actions::transactions::{TIMEZONE, to_wib_timestamp};
 pub enum PeriodKind {
     Week,
     Month,
+    /// Any span of days the user picks; resolved by `resolve_custom_period`.
+    Custom,
 }
 
-/// A calendar week (Monday first, like the date picker) or month in WIB.
+/// A calendar week (Monday first, like the date picker), month or custom span of days in WIB.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ReportPeriod {
     pub kind: PeriodKind,
@@ -25,21 +27,24 @@ pub struct ReportPeriod {
     pub until: Timestamp,
 }
 
-/// The week or month (the default) holding `day`, or today. Future periods fall back to the current one.
+/// The week or month (the default, also for `Custom`) holding `day`, or today. Future periods fall back to the current one.
 pub fn resolve_report_period(kind: Option<PeriodKind>, day: Option<Date>) -> laravel::Result<ReportPeriod> {
-    let kind = kind.unwrap_or(PeriodKind::Month);
+    let kind = match kind {
+        Some(PeriodKind::Week) => PeriodKind::Week,
+        _ => PeriodKind::Month,
+    };
     let today = laravel::now().in_tz(TIMEZONE)?.date();
     let start_of = |day: Date| -> laravel::Result<Date> {
         Ok(match kind {
             PeriodKind::Week => day.checked_sub(i64::from(day.weekday().to_monday_zero_offset()).days())?,
-            PeriodKind::Month => day.first_of_month(),
+            _ => day.first_of_month(),
         })
     };
     let current = start_of(today)?;
     let start = start_of(day.unwrap_or(today))?.min(current);
     let next = match kind {
         PeriodKind::Week => start.checked_add(1.week())?,
-        PeriodKind::Month => start.checked_add(1.month())?,
+        _ => start.checked_add(1.month())?,
     };
 
     Ok(ReportPeriod {

@@ -13,6 +13,7 @@
     import PageHeader from '@/components/PageHeader.svelte';
     import Panel from '@/components/Panel.svelte';
     import Tag from '@/components/Tag.svelte';
+    import DateRangePicker from '@/components/DateRangePicker.svelte';
     import { buttonVariants } from '@/components/ui/button';
     import * as NativeSelect from '@/components/ui/native-select';
     import AppLayout from '@/layouts/AppLayout.svelte';
@@ -48,7 +49,7 @@
         total: string;
     }
 
-    type PeriodKind = 'week' | 'month';
+    type PeriodKind = 'week' | 'month' | 'custom';
 
     interface Period {
         kind: PeriodKind;
@@ -59,7 +60,7 @@
 
     interface Props {
         period: Period;
-        /** First day of every period from the earliest transaction to now, newest first */
+        /** First day of every period from the earliest transaction to now, newest first; empty for a custom range */
         periods: string[];
         today: string;
         daily: DailyExpense[];
@@ -84,32 +85,54 @@
         new Intl.DateTimeFormat(DATE_LOCALE, { ...options, timeZone: 'UTC' }).format(date);
     const shortDate = (date: Date) => format(date, { day: 'numeric', month: 'short' });
 
+    const longDate = (date: Date) => format(date, { day: 'numeric', month: 'short', year: 'numeric' });
+
+    function rangeLabel(first: Date, last: Date): string {
+        if (first.getTime() === last.getTime()) return longDate(first);
+        return `${first.getUTCFullYear() === last.getUTCFullYear() ? shortDate(first) : longDate(first)} – ${longDate(last)}`;
+    }
+
     function periodLabel(kind: PeriodKind, start: string): string {
         const first = parse(start);
         if (kind === 'month') return format(first, { month: 'long', year: 'numeric' });
-        const last = new Date(first.getTime() + 6 * DAY);
-        return `${shortDate(first)} – ${format(last, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        return rangeLabel(first, new Date(first.getTime() + 6 * DAY));
     }
 
-    const isCurrent = $derived(period.start === periods[0]);
-    const label = $derived(periodLabel(period.kind, period.start));
+    // A custom range has no "this" or neighbours, so only weeks and months get a key for those labels.
+    const stepKind = $derived(period.kind === 'custom' ? null : period.kind);
+    const isCurrent = $derived(stepKind !== null && period.start === periods[0]);
+    const label = $derived(stepKind ? periodLabel(stepKind, period.start) : rangeLabel(parse(period.start), parse(period.end)));
     const index = $derived(periods.indexOf(period.start));
     const older = $derived(periods[index + 1]);
     const newer = $derived(index > 0 ? periods[index - 1] : undefined);
-    const named = $derived(isCurrent ? t(`dashboard.period.${period.kind}.this_lower`) : label);
-    const title = $derived(isCurrent ? t(`dashboard.period.${period.kind}.this`) : label);
+    const named = $derived(stepKind && isCurrent ? t(`dashboard.period.${stepKind}.this_lower`) : label);
+    const title = $derived(stepKind && isCurrent ? t(`dashboard.period.${stepKind}.this`) : label);
 
     const href = (kind: PeriodKind, date: string) => `/dashboard?period=${kind}&date=${date}`;
+    const customHref = (from: string, to: string) => `/dashboard?period=custom&from=${from}&to=${to}`;
     const visit = (url: string) => router.visit(url, { preserveScroll: true });
 
-    // Bars split the period: a week into days, a month into Monday-first weeks cut at the month's edges.
+    let rangeForm = $state<HTMLFormElement>();
+    function applyRange() {
+        const data = new FormData(rangeForm);
+        const from = String(data.get('from') ?? '');
+        const to = String(data.get('to') ?? '');
+        visit(from && to ? customHref(from, to) : href('month', today));
+    }
+
+    const days = $derived(Math.round((parse(period.end).getTime() - parse(period.start).getTime()) / DAY) + 1);
+    // A week, or a custom range of up to two weeks, gets a bar per day; anything longer a bar per week.
+    const byDay = $derived(period.kind === 'week' || (period.kind === 'custom' && days <= 14));
+
+    // Bars split the period into days, or into Monday-first weeks cut at the period's edges.
+    // shortcut: a custom range of many months still gets a bar per week; bucket by month if long ranges get used.
     const buckets = $derived.by(() => {
         const start = parse(period.start);
         const end = parse(period.end);
         const todayDate = parse(today);
         const result: { key: string; label: string; range: string; from: Date; to: Date; partOf: string | null; week: string | null }[] = [];
-        if (period.kind === 'week') {
-            for (let day = 0; day < 7; day++) {
+        if (byDay) {
+            for (let day = 0; day < days; day++) {
                 const date = new Date(start.getTime() + day * DAY);
                 result.push({ key: iso(date), label: format(date, { weekday: 'long' }), range: shortDate(date), from: date, to: date, partOf: null, week: null });
             }
@@ -120,7 +143,7 @@
                 const sunday = new Date(monday.getTime() + 6 * DAY);
                 const to = sunday < end ? sunday : end;
                 const range = from.getTime() === to.getTime() ? shortDate(from) : `${shortDate(from)} – ${shortDate(to)}`;
-                // A week cut at the month's edge only counts this month's days; say which full week it belongs to.
+                // A week cut at the period's edge only counts the period's days; say which full week it belongs to.
                 const partial = from > monday || to < sunday;
                 result.push({
                     key: iso(from),
@@ -142,10 +165,7 @@
     });
 
     // Days that count towards the average: the whole period, or up to today while it is running.
-    const elapsedDays = $derived.by(() => {
-        const last = isCurrent ? parse(today) : parse(period.end);
-        return Math.round((last.getTime() - parse(period.start).getTime()) / DAY) + 1;
-    });
+    const elapsedDays = $derived(isCurrent ? Math.round((parse(today).getTime() - parse(period.start).getTime()) / DAY) + 1 : days);
 
     const spendingBars = $derived.by(() => {
         const currencies = [...new Set(daily.map((row) => row.currency))];
@@ -217,9 +237,11 @@
 
     <nav class="flex flex-wrap items-center gap-2" aria-label={t('dashboard.period_nav')}>
         <div class="flex rounded-lg border p-0.5" role="group" aria-label={t('dashboard.show_by')}>
-            {#each [{ kind: 'week', text: t('dashboard.week') }, { kind: 'month', text: t('dashboard.month') }] as option (option.kind)}
+            {#each [{ kind: 'week', text: t('dashboard.week') }, { kind: 'month', text: t('dashboard.month') }, { kind: 'custom', text: t('dashboard.custom') }] as option (option.kind)}
                 <Link
-                    href={href(option.kind as PeriodKind, period.kind === option.kind ? period.start : isCurrent ? today : period.start)}
+                    href={option.kind === 'custom'
+                        ? customHref(period.start, period.end)
+                        : href(option.kind as PeriodKind, period.kind === option.kind ? period.start : isCurrent ? today : period.start)}
                     preserveScroll
                     aria-current={period.kind === option.kind ? 'true' : undefined}
                     class={cn(
@@ -231,9 +253,14 @@
                 </Link>
             {/each}
         </div>
+        {#if !stepKind}
+            <form bind:this={rangeForm} class="contents" onsubmit={(event) => event.preventDefault()}>
+                <DateRangePicker from={period.start} to={period.end} class="sm:w-72" onchange={applyRange} />
+            </form>
+        {:else}
         <div class="flex items-center gap-1">
             {#if older}
-                <Link href={href(period.kind, older)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${period.kind}.previous`)}>
+                <Link href={href(stepKind, older)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${stepKind}.previous`)}>
                     <ChevronLeft />
                 </Link>
             {:else}
@@ -241,21 +268,21 @@
             {/if}
             <NativeSelect.Root
                 value={period.start}
-                aria-label={t(`dashboard.period.${period.kind}.choose`)}
-                onchange={(event: Event) => visit(href(period.kind, (event.currentTarget as HTMLSelectElement).value))}
+                aria-label={t(`dashboard.period.${stepKind}.choose`)}
+                onchange={(event: Event) => visit(href(stepKind, (event.currentTarget as HTMLSelectElement).value))}
             >
                 {#each periods as start, position (start)}
                     <NativeSelect.Option value={start}>
                         {position === 0
-                            ? t(`dashboard.period.${period.kind}.this`)
+                            ? t(`dashboard.period.${stepKind}.this`)
                             : position === 1
-                              ? t(`dashboard.period.${period.kind}.last`)
-                              : periodLabel(period.kind, start)}
+                              ? t(`dashboard.period.${stepKind}.last`)
+                              : periodLabel(stepKind, start)}
                     </NativeSelect.Option>
                 {/each}
             </NativeSelect.Root>
             {#if newer}
-                <Link href={href(period.kind, newer)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${period.kind}.next`)}>
+                <Link href={href(stepKind, newer)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${stepKind}.next`)}>
                     <ChevronRight />
                 </Link>
             {:else}
@@ -263,7 +290,8 @@
             {/if}
         </div>
         {#if !isCurrent}
-            <Link href={href(period.kind, today)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t(`dashboard.period.${period.kind}.back`)}</Link>
+            <Link href={href(stepKind, today)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t(`dashboard.period.${stepKind}.back`)}</Link>
+        {/if}
         {/if}
     </nav>
 
@@ -279,7 +307,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <Panel
             title={t('dashboard.spending.title')}
-            description={t(`dashboard.spending.description.${period.kind}`, { period: named })}
+            description={t(`dashboard.spending.description.${byDay ? 'week' : period.kind}`, { period: named })}
             class="lg:col-span-2"
         >
             {#each spendingBars as group (group.currency)}
@@ -304,7 +332,7 @@
                                             {bar.range}{bar.partOf ? ` · ${t('dashboard.part_of', { range: bar.partOf })}` : ''}
                                         </span>
                                         {#if bar.current}
-                                            <Tag tone="stamp">{t(`dashboard.spending.current.${period.kind}`)}</Tag>
+                                            <Tag tone="stamp">{t(`dashboard.spending.current.${byDay ? 'week' : 'month'}`)}</Tag>
                                         {/if}
                                     </div>
                                     <Money amount={bar.total} currency={group.currency} class="text-sm font-medium" />

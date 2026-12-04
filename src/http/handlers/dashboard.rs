@@ -10,7 +10,7 @@ use laravel::time::civil::Date;
 use serde::Serialize;
 
 use crate::actions::transactions::{
-    PeriodKind, TIMEZONE, list_report_periods, resolve_report_period, sum_expenses_by_day,
+    PeriodKind, TIMEZONE, list_report_periods, resolve_custom_period, resolve_report_period, sum_expenses_by_day,
 };
 use crate::models::{Category, FinancialAccount, Integration, Transaction, TransactionStatus, User};
 
@@ -38,12 +38,15 @@ struct CategorySpend {
     total: Decimal,
 }
 
-/// Any day inside the week or month to show; the current month when empty.
+/// Any day inside the week or month to show, or the inclusive `from`–`to` days of a custom range;
+/// the current month when empty.
 #[laravel::query]
 #[derive(Serialize)]
 pub struct DashboardQuery {
     period: Option<PeriodKind>,
     date: Option<Date>,
+    from: Option<Date>,
+    to: Option<Date>,
 }
 
 #[laravel::auth::page(home)]
@@ -53,7 +56,10 @@ pub async fn show(
 ) -> laravel::Result<Page> {
     head::merge(Head::new().title("Overview"));
 
-    let period = resolve_report_period(query.period, query.date)?;
+    let period = match query.period {
+        Some(PeriodKind::Custom) => resolve_custom_period(query.from, query.to)?,
+        kind => resolve_report_period(kind, query.date)?,
+    };
     let periods = list_report_periods(&user, period.kind).await?;
     let (from, until) = (period.from, period.until);
 

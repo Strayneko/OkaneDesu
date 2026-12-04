@@ -210,11 +210,12 @@
         }
     },
     "dashboard": {
-        "description": "What you spent and earned in a week or month, what's in each account, and anything that needs you.",
+        "description": "What you spent and earned in a week, a month or days you pick, what's in each account, and anything that needs you.",
         "period_nav": "Period",
         "show_by": "Show by",
         "week": "Week",
         "month": "Month",
+        "custom": "Custom",
         "week_number": "Week {number}",
         "part_of": "part of {range}",
         "period": {
@@ -246,7 +247,8 @@
             "title": "Spending",
             "description": {
                 "week": "Expenses per day in {period}, leaving out transfers and reversed payments",
-                "month": "Expenses per week in {period}, leaving out transfers and reversed payments. Weeks stop at the edges of the month."
+                "month": "Expenses per week in {period}, leaving out transfers and reversed payments. Weeks stop at the edges of the month.",
+                "custom": "Expenses per week in {period}, leaving out transfers and reversed payments. Weeks stop at the edges of the range."
             },
             "in_currency": "Spending in {currency}",
             "current": {

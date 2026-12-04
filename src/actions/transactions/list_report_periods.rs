@@ -1,12 +1,15 @@
 use laravel::db::{self, col};
-use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 
 use crate::actions::transactions::{PeriodKind, TIMEZONE, resolve_report_period};
 use crate::models::User;
 
+/// A custom range has no neighbours to step through, so it lists none.
 pub async fn list_report_periods(user: &User, kind: PeriodKind) -> laravel::Result<Vec<Date>> {
+    if kind == PeriodKind::Custom {
+        return Ok(Vec::new());
+    }
     let current = resolve_report_period(Some(kind), None)?.start;
     let earliest = db::table("transactions")
         .filter(col("user_id").eq(user.id))
@@ -23,10 +26,7 @@ pub async fn list_report_periods(user: &User, kind: PeriodKind) -> laravel::Resu
     let mut start = current;
     while start >= first {
         periods.push(start);
-        start = match kind {
-            PeriodKind::Week => start.checked_sub(1.week())?,
-            PeriodKind::Month => start.checked_sub(1.month())?,
-        };
+        start = resolve_report_period(Some(kind), Some(start.yesterday()?))?.start;
     }
     Ok(periods)
 }
