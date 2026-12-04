@@ -1,0 +1,581 @@
+{
+    "meta": {
+        "locale": "en",
+        "date_locale": "en-GB"
+    },
+    "common": {
+        "cancel": "Cancel",
+        "done": "Done",
+        "edit": "Edit",
+        "delete": "Delete",
+        "remove": "Remove",
+        "save_changes": "Save changes",
+        "uncategorized": "Uncategorized",
+        "new_transaction": "New transaction",
+        "add_transaction": "Add transaction",
+        "add_account": "Add account",
+        "connect_gmail": "Connect Gmail",
+        "clear_filters": "Clear filters",
+        "last_synced": "Last synced {ago}",
+        "not_synced": "Not synced yet",
+        "just_now": "just now",
+        "bank": "Bank",
+        "name": "Name",
+        "status": "Status",
+        "account": "Account",
+        "category": "Category",
+        "priority": "Priority",
+        "total": "Total",
+        "today": "Today"
+    },
+    "enums": {
+        "transaction_type": {
+            "expense": "Expense",
+            "income": "Income",
+            "transfer": "Transfer"
+        },
+        "transaction_status": {
+            "confirmed": "Confirmed",
+            "pending": "Pending",
+            "reversed": "Reversed",
+            "refunded": "Refunded"
+        },
+        "account_kind": {
+            "bank": "Bank",
+            "cash": "Cash",
+            "ewallet": "E-wallet"
+        },
+        "integration_status": {
+            "active": "Connected",
+            "revoked": "Access revoked",
+            "error": "Sync error"
+        },
+        "run_status": {
+            "running": "Running",
+            "succeeded": "Done",
+            "failed": "Failed"
+        },
+        "run_kind": {
+            "initial": "Import",
+            "incremental": "New emails",
+            "resync": "Full resync"
+        },
+        "email_status": {
+            "pending": "Pending",
+            "processed": "Recorded",
+            "ignored": "Ignored",
+            "duplicate": "Duplicate",
+            "needs_review": "Needs review",
+            "failed": "Failed"
+        },
+        "audit_action": {
+            "created": "Created",
+            "updated": "Updated",
+            "deleted": "Deleted"
+        }
+    },
+    "ui": {
+        "close": "Close",
+        "toggle_sidebar": "Toggle sidebar",
+        "sidebar": "Sidebar",
+        "sidebar_description": "Displays the mobile sidebar."
+    },
+    "nav": {
+        "money": "Money",
+        "automation": "Automation",
+        "overview": "Overview",
+        "transactions": "Transactions",
+        "accounts": "Accounts",
+        "categories": "Categories",
+        "rules": "Rules",
+        "email_review": "Email review",
+        "gmail_sync": "Gmail sync",
+        "how_to_use": "How to use OkaneDesu",
+        "log_out": "Log out",
+        "review_badge": {
+            "one": "{count} email needs review",
+            "other": "{count} emails need review"
+        }
+    },
+    "tutorial": {
+        "step": "Step {current} of {total}",
+        "open_page": "Open this page",
+        "back": "Back",
+        "next": "Next",
+        "finish": "Finish",
+        "steps": {
+            "dashboard": {
+                "title": "Welcome to OkaneDesu",
+                "body": "The overview shows what you spent and earned this week or month, what is in each account, and anything waiting for you. The next steps set it up."
+            },
+            "accounts": {
+                "title": "Add your accounts",
+                "body": "Add each bank account, e-wallet and cash wallet with its masked number. Imported emails are matched to an account by that number."
+            },
+            "gmail": {
+                "title": "Connect Gmail",
+                "body": "Connect the Gmail account that gets your bank notifications, pick its bank under Banks, then press Sync now. Access is read-only."
+            },
+            "categories": {
+                "title": "Set up categories",
+                "body": "Categories group your transactions so the overview can show where your money goes."
+            },
+            "rules": {
+                "title": "Let rules sort for you",
+                "body": "Rules set the category of new and imported transactions by matching text like the counterparty. They run from the lowest priority number up, and the first match wins."
+            },
+            "email_review": {
+                "title": "Review stuck emails",
+                "body": "Emails that could not be recorded on their own wait here. Fix the cause, like a missing account, then reprocess, or record one with Manual process."
+            },
+            "transactions": {
+                "title": "Check your transactions",
+                "body": "Every transaction, imported or added by hand, grouped by day. Search, filter by date, account or category, or add one with New transaction."
+            }
+        }
+    },
+    "pagination": {
+        "label": "Pagination",
+        "results": "results",
+        "showing": "Showing {range} of {total} {noun}",
+        "newer": "Newer",
+        "older": "Older",
+        "page": "Page {page}",
+        "page_of": "Page {current} of {last}"
+    },
+    "date_range": {
+        "label": "Date range",
+        "any": "Any date",
+        "from": "From {date}",
+        "until": "Until {date}",
+        "pick_end": "Pick an end date",
+        "inclusive": "Both days are included",
+        "clear": "Clear dates",
+        "presets": {
+            "this_month": "This month",
+            "last_month": "Last month",
+            "last_7_days": "Last 7 days",
+            "last_30_days": "Last 30 days",
+            "this_year": "This year"
+        }
+    },
+    "date_time": {
+        "pick": "Pick a date",
+        "now": "Use current time",
+        "time": "Time"
+    },
+    "transaction_fields": {
+        "amount_legend": "Amount",
+        "type": "Type",
+        "kinds": {
+            "expense": "Money out",
+            "income": "Money in",
+            "transfer": "Transfer"
+        },
+        "amount": "Amount",
+        "fee": "Fee",
+        "fee_hint": "Admin or transfer fee, if any",
+        "details_legend": "Details",
+        "description": "Description",
+        "counterparty": "Counterparty",
+        "counterparty_hint": "Who you paid or who paid you",
+        "let_rules_decide": "Let rules decide",
+        "when_legend": "When and where",
+        "choose_account": "Choose an account",
+        "occurred_at": "Date and time",
+        "occurred_at_hint": "Western Indonesia Time (WIB)",
+        "status_hint": "Reversed transactions are left out of totals"
+    },
+    "error": {
+        "back": "Back to overview"
+    },
+    "auth": {
+        "email": "Email",
+        "password": "Password",
+        "login": {
+            "title": "Log in",
+            "description": "Pick up where your ledger left off.",
+            "remember": "Remember me",
+            "submit": "Log in",
+            "new_here": "New to OkaneDesu? {link}",
+            "register_link": "Create an account"
+        },
+        "register": {
+            "title": "Create an account",
+            "description": "One place for your BCA accounts, spending and balances.",
+            "confirm_password": "Confirm password",
+            "submit": "Create account",
+            "have_account": "Already have an account? {link}",
+            "login_link": "Log in"
+        }
+    },
+    "dashboard": {
+        "description": "What you spent and earned in a week or month, what's in each account, and anything that needs you.",
+        "period_nav": "Period",
+        "show_by": "Show by",
+        "week": "Week",
+        "month": "Month",
+        "week_number": "Week {number}",
+        "part_of": "part of {range}",
+        "period": {
+            "week": {
+                "this": "This week",
+                "this_lower": "this week",
+                "last": "Last week",
+                "previous": "Previous week",
+                "next": "Next week",
+                "choose": "Choose a week",
+                "back": "Back to this week"
+            },
+            "month": {
+                "this": "This month",
+                "this_lower": "this month",
+                "last": "Last month",
+                "previous": "Previous month",
+                "next": "Next month",
+                "choose": "Choose a month",
+                "back": "Back to this month"
+            }
+        },
+        "review_notice": {
+            "one": "{count} imported email couldn't be recorded automatically.",
+            "other": "{count} imported emails couldn't be recorded automatically."
+        },
+        "review_emails": "Review emails",
+        "spending": {
+            "title": "Spending",
+            "description": {
+                "week": "Expenses per day in {period}, leaving out transfers and reversed payments",
+                "month": "Expenses per week in {period}, leaving out transfers and reversed payments. Weeks stop at the edges of the month."
+            },
+            "in_currency": "Spending in {currency}",
+            "current": {
+                "week": "Today",
+                "month": "This week"
+            },
+            "daily_average": {
+                "one": "Daily average over {count} day",
+                "other": "Daily average over {count} days"
+            }
+        },
+        "totals": {
+            "description": "Money in and out in {period}",
+            "money_in": "Money in",
+            "money_out": "Money out",
+            "net": "Net"
+        },
+        "where": {
+            "title": "Where it went",
+            "description": "Spending by category in {period}",
+            "share": "Share of spending by category",
+            "empty_title": "No spending in {period}",
+            "empty_body": "Expenses show up here, split by category, as emails are imported or you add them."
+        },
+        "balances": {
+            "title": "Balances",
+            "description": "Calculated from your transactions",
+            "accounts": "Accounts",
+            "bank_showed": "Bank showed {amount}",
+            "bank_showed_on": "Bank showed {amount} on {date}",
+            "empty_title": "No accounts yet",
+            "empty_body": "Add your bank account so imported emails have somewhere to land."
+        },
+        "latest": {
+            "title": "Latest transactions",
+            "description": "In {period}",
+            "all": "All transactions",
+            "empty_title": "No transactions in {period}",
+            "empty_body": "Connect Gmail to import bank emails, or add one by hand."
+        },
+        "gmail": {
+            "title": "Gmail sync",
+            "description": "Imports bank notification emails",
+            "manage": "Manage",
+            "empty_title": "Gmail isn't connected",
+            "empty_body": "Connect it to import bank emails automatically."
+        }
+    },
+    "transactions": {
+        "title": "Transactions",
+        "noun": "transactions",
+        "count_filtered": {
+            "one": "{total} transaction matches your filters",
+            "other": "{total} transactions match your filters"
+        },
+        "count_all": {
+            "one": "{total} transaction across all accounts",
+            "other": "{total} transactions across all accounts"
+        },
+        "search_placeholder": "Search description or counterparty",
+        "search": "Search",
+        "type": "Type",
+        "all_accounts": "All accounts",
+        "all_categories": "All categories",
+        "all_types": "All types",
+        "all_statuses": "All statuses",
+        "from_email": "Imported from email",
+        "by_rule": "by rule",
+        "empty_filtered_title": "Nothing matches these filters",
+        "empty_filtered_body": "Try a wider date range or clear the filters.",
+        "empty_title": "No transactions yet",
+        "empty_body": "Connect Gmail to import bank emails, or add a transaction by hand."
+    },
+    "transaction_form": {
+        "edit_title": "Edit transaction",
+        "new_title": "New transaction",
+        "from_email": "Imported from a bank email. Every change you make here is kept in its history.",
+        "by_hand": "Entered by hand. Every change you make here is kept in its history.",
+        "new_description": "Record cash spending or anything the bank emails missed.",
+        "back": "Transactions",
+        "history": "History",
+        "columns": {
+            "financial_account_id": "Account",
+            "category_id": "Category",
+            "category_source": "Category set by",
+            "kind": "Type",
+            "amount": "Amount",
+            "fee": "Fee",
+            "description": "Description",
+            "counterparty": "Counterparty",
+            "occurred_at": "Date",
+            "status": "Status"
+        },
+        "delete_title": "Delete this transaction?",
+        "delete_body": "It's removed from your balances and spending totals.",
+        "delete_confirm": "Delete transaction"
+    },
+    "accounts": {
+        "title": "Accounts",
+        "description": "Bank accounts, cash and e-wallets. Imported emails are matched to an account by its masked number.",
+        "new": "New account",
+        "bank_showed": "Bank showed",
+        "not_confirmed": "Not confirmed yet",
+        "opening_balance": "Opening balance",
+        "archive": "Archive",
+        "empty_title": "No accounts yet",
+        "empty_body": "Add your bank account with its masked number so imported emails land in the right place.",
+        "archived_title": "Archived",
+        "archived_description": "Hidden from new transactions. Their history is kept.",
+        "archive_title": "Archive {name}?",
+        "archive_body": "It disappears from the account pickers. Its transactions stay in your history and totals.",
+        "archive_confirm": "Archive account"
+    },
+    "account_form": {
+        "edit_title": "Edit {name}",
+        "new_title": "New account",
+        "description": "Where your money sits. Add the bank and masked account number so bank emails find it.",
+        "back": "Accounts",
+        "account_legend": "Account",
+        "name_hint": "For example: BCA Tahapan",
+        "kind": "Kind",
+        "matching_legend": "Email matching",
+        "matching_body": "Bank emails show a masked account number. Enter it exactly as the email does.",
+        "no_bank": "None",
+        "mask": "Masked account number",
+        "balances_legend": "Balances",
+        "currency": "Currency",
+        "opening_balance": "Opening balance",
+        "opening_balance_hint": "Before your first transaction",
+        "confirmed_balance": "Balance in the bank app",
+        "confirmed_balance_hint": "Today's balance, to check against"
+    },
+    "categories": {
+        "title": "Categories",
+        "description": "Group transactions so the overview can show where your money goes. Rules fill them in automatically.",
+        "new": "New category",
+        "add": "Add category",
+        "edit": "Edit {name}",
+        "delete": "Delete {name}",
+        "groups": {
+            "expense": {
+                "title": "Spending",
+                "description": "Where money goes",
+                "empty": "No spending categories"
+            },
+            "income": {
+                "title": "Income",
+                "description": "Where money comes from",
+                "empty": "No income categories"
+            }
+        },
+        "colour": "Colour",
+        "used_for": "Used for",
+        "delete_title": "Delete {name}?",
+        "delete_body": "This can't be undone. A category that transactions or rules still use can't be deleted.",
+        "delete_confirm": "Delete category"
+    },
+    "rules": {
+        "title": "Rules",
+        "description": "Rules set the category of new and imported transactions. They run from the lowest priority number up, and the first match wins.",
+        "new": "New rule",
+        "edit": "Edit rule",
+        "add": "Add rule",
+        "delete": "Delete rule",
+        "missing_category": "Missing category",
+        "paused": "Paused",
+        "type_only": {
+            "expense": "Money out only",
+            "income": "Money in only",
+            "transfer": "Transfers only"
+        },
+        "type_noun": {
+            "expense": "money out",
+            "income": "money in",
+            "transfer": "transfers"
+        },
+        "sentence": {
+            "if": "If",
+            "or": "or",
+            "and": "and",
+            "field": {
+                "counterparty": "counterparty",
+                "description": "description",
+                "sender": "email sender"
+            },
+            "operator": {
+                "contains": "contains",
+                "equals": "is exactly",
+                "starts_with": "starts with"
+            }
+        },
+        "empty_title": "No rules yet",
+        "empty_body": "Add one to categorise transactions automatically, for example: if counterparty contains GOJEK, set Transport.",
+        "dialog_description": "When a transaction matches, it gets this category.",
+        "when": "When",
+        "only_for": "Only for",
+        "any_transaction": "Any transaction",
+        "types": {
+            "expense": "Money out",
+            "income": "Money in",
+            "transfer": "Transfers"
+        },
+        "group_label": "Group {number}: all of these",
+        "field": "Field",
+        "match": "Match",
+        "text": "Text",
+        "fields": {
+            "counterparty": "Counterparty",
+            "description": "Description",
+            "sender": "Email sender"
+        },
+        "operators": {
+            "contains": "Contains",
+            "equals": "Is exactly",
+            "starts_with": "Starts with"
+        },
+        "remove_condition": "Remove condition",
+        "and_condition": "And condition",
+        "or_group": "Or group",
+        "then": "Then",
+        "set_category": "Set category",
+        "priority_hint": "Lower numbers run first",
+        "preview": "{conditions}, set {category}",
+        "preview_with_type": "{conditions} on {type}, set {category}",
+        "a_category": "a category",
+        "active": "Rule is active",
+        "delete_title": "Delete this rule?",
+        "delete_body": "Transactions it already categorised keep their category. New ones won't match it."
+    },
+    "email_review": {
+        "title": "Email review",
+        "description": "Bank emails that couldn't be recorded on their own. Fix the cause, like a missing account or rule, then reprocess, or record one with Manual process. Click cards to reprocess several at once.",
+        "clear": "Clear",
+        "reprocess_selected": "Reprocess {count} selected",
+        "reprocess_all": "Reprocess all",
+        "loading": "Loading…",
+        "load_more": "Load more",
+        "showing": "Showing {shown} of {total}",
+        "select": "Select {subject}",
+        "from": "From {sender}",
+        "from_to": "From {sender} to {mailbox}",
+        "open_gmail": "Open in Gmail",
+        "manual": "Manual process",
+        "reprocess": "Reprocess",
+        "dismiss": "Dismiss",
+        "empty_title": "Nothing to review",
+        "empty_body": "Every imported email was recorded as a transaction.",
+        "manual_description": "Filled in from the email where it could be read. Fill in what's empty, check the rest, then add the transaction. The email is marked processed."
+    },
+    "integrations": {
+        "title": "Gmail sync",
+        "description": "OkaneDesu reads bank notification emails from Gmail with read-only access and records them as transactions.",
+        "connect_another": "Connect another account",
+        "not_configured": "Gmail can't be connected yet. Set {id} and {secret} in the server environment.",
+        "missing_sender": "Some accounts don't know which emails to import. Add a bank to each one with {banks}.",
+        "connected": "Connected accounts",
+        "reads": "Reads {banks}",
+        "no_bank": "No bank set",
+        "imports_range": "Imports {from} – {until}",
+        "imports": {
+            "day": "Imports the last day",
+            "week": "Imports the last 7 days",
+            "month": "Imports the last 30 days",
+            "range": "Imports a date range"
+        },
+        "sync_now": "Sync now",
+        "reconnect": "Reconnect",
+        "import_period": "Import period",
+        "banks": "Banks",
+        "disconnect": "Disconnect",
+        "empty_title": "No Gmail account connected",
+        "empty_body": "Connect the inbox that receives your bank notifications.",
+        "history": {
+            "title": "Sync history",
+            "description": "The last syncs, newest first",
+            "started": "Started",
+            "account": "Account",
+            "kind": "Kind",
+            "took": "Took",
+            "new_emails": "New emails",
+            "scheduled": "Scheduled",
+            "view": {
+                "one": "View the {count} email from this sync",
+                "other": "View the {count} emails from this sync"
+            },
+            "empty_title": "No syncs yet",
+            "empty_body": "Syncs run every day at midnight once Gmail is connected, or when you press Sync now."
+        },
+        "seconds": "{seconds}s",
+        "minutes": "{minutes}m {seconds}s",
+        "periods": {
+            "day": { "label": "Last day", "hint": "The past 24 hours" },
+            "week": { "label": "Last 7 days", "hint": "The past week" },
+            "month": { "label": "Last 30 days", "hint": "The past month" },
+            "range": { "label": "Date range", "hint": "Pick the first and last day" }
+        },
+        "period_dialog": {
+            "description": "How far back OkaneDesu looks in {email}. Saving imports that period now. Emails already imported are skipped, and new ones keep arriving with the daily sync.",
+            "legend": "Period",
+            "dates": "Dates",
+            "inclusive": "Both days are included.",
+            "submit": "Save and import"
+        },
+        "banks_dialog": {
+            "description": "Only emails from these addresses in {email} are imported, each read by its bank. Adding one imports the chosen period from it now. Removing one keeps the emails already imported.",
+            "none": "No bank yet, so nothing is imported from this account.",
+            "sender": "Sender address",
+            "submit": "Add and import"
+        },
+        "disconnect_dialog": {
+            "title": "Disconnect {email}?",
+            "description": "OkaneDesu's access is revoked at Google and the emails it imported are removed.",
+            "delete_transactions": "Also delete transactions imported from this account",
+            "delete_transactions_hint": "Transactions you added by hand are kept either way."
+        }
+    },
+    "sync_run": {
+        "title": "Sync details",
+        "description": "{kind} on {email}, started {date}.",
+        "back": "Gmail sync",
+        "emails_title": "Imported emails",
+        "emails_description": {
+            "one": "The {count} new email this sync found, newest first",
+            "other": "The {count} new emails this sync found, newest first"
+        },
+        "received": "Received",
+        "subject": "Subject",
+        "from": "From",
+        "empty_title": "No emails listed",
+        "empty_body": "This sync found no new emails, or it ran before syncs kept track of the emails they import."
+    }
+}
