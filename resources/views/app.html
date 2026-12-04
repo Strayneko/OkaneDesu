@@ -11,7 +11,7 @@
     <script>
         (() => {
             const dark = window.matchMedia('(prefers-color-scheme: dark)');
-            const apply = () => document.documentElement.classList.toggle('dark', dark.matches);
+            const apply = () => document.documentElement.classList.toggle('dark', (localStorage.getItem('theme') ?? (dark.matches ? 'dark' : 'light')) === 'dark');
             apply();
             dark.addEventListener('change', apply);
         })();

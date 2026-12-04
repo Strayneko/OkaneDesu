@@ -92,6 +92,8 @@
         "gmail_sync": "Gmail sync",
         "how_to_use": "How to use OkaneDesu",
         "settings": "Settings",
+        "dark_mode": "Dark mode",
+        "light_mode": "Light mode",
         "log_out": "Log out",
         "review_badge": {
             "one": "{count} email needs review",

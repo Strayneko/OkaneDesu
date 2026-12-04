@@ -8,6 +8,8 @@
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import ListFilter from '@lucide/svelte/icons/list-filter';
     import LogOut from '@lucide/svelte/icons/log-out';
+    import Moon from '@lucide/svelte/icons/moon';
+    import Sun from '@lucide/svelte/icons/sun';
     import RefreshCw from '@lucide/svelte/icons/refresh-cw';
     import Settings from '@lucide/svelte/icons/settings';
     import Tags from '@lucide/svelte/icons/tags';
@@ -50,6 +52,14 @@
 
     const TUTORIAL_SEEN = 'tutorial-seen';
     let tutorialOpen = $state(typeof localStorage !== 'undefined' && !localStorage.getItem(TUTORIAL_SEEN));
+
+    let dark = $state(typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
+
+    function toggleTheme() {
+        dark = !dark;
+        document.documentElement.classList.toggle('dark', dark);
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
 
     function closeTutorial() {
         tutorialOpen = false;
@@ -118,6 +128,15 @@
                     <span class="truncate text-sm font-medium">{user?.name}</span>
                     <span class="truncate text-xs text-muted-foreground">{user?.email}</span>
                 </div>
+                <button
+                    type="button"
+                    onclick={toggleTheme}
+                    aria-label={dark ? t('nav.light_mode') : t('nav.dark_mode')}
+                    title={dark ? t('nav.light_mode') : t('nav.dark_mode')}
+                    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    {#if dark}<Sun class="size-4" />{:else}<Moon class="size-4" />{/if}
+                </button>
                 <Link
                     href="/settings"
                     aria-label={t('nav.settings')}
