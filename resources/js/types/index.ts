@@ -99,3 +99,13 @@ export interface SyncRun {
     messages_found: number;
     error: string | null;
 }
+
+export interface EmailMessage {
+    id: number;
+    integration_id: number;
+    sender: string;
+    subject: string;
+    received_at: string;
+    status: 'pending' | 'processed' | 'ignored' | 'duplicate' | 'needs_review' | 'failed';
+    error: string | null;
+}

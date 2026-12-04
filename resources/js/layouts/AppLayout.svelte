@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Link, page } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+    import Inbox from '@lucide/svelte/icons/inbox';
     import Landmark from '@lucide/svelte/icons/landmark';
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import ListFilter from '@lucide/svelte/icons/list-filter';
@@ -24,6 +25,7 @@
         { title: 'Accounts', href: '/financial-accounts', icon: Landmark },
         { title: 'Categories', href: '/categories', icon: Tags },
         { title: 'Rules', href: '/transaction-rules', icon: ListFilter },
+        { title: 'Review', href: '/email-messages', icon: Inbox },
         { title: 'Integrations', href: '/integrations', icon: Mail },
     ];
 

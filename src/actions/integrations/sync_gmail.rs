@@ -1,6 +1,7 @@
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
+use crate::actions::ingestion::queue_pending_emails;
 use crate::actions::integrations::{import_gmail_history, import_gmail_messages};
 use crate::config::services::Gmail;
 use crate::models::{Integration, IntegrationStatus, SyncKind, SyncRun, SyncStatus};
@@ -57,7 +58,10 @@ pub async fn sync_gmail(mut integration: Integration, kind: SyncKind) -> laravel
     };
 
     match result {
-        Ok(stored) => finish(&mut run, &mut integration, Ok(stored)).await,
+        Ok(stored) => {
+            finish(&mut run, &mut integration, Ok(stored)).await?;
+            queue_pending_emails(integration.id).await
+        }
         Err(error) => {
             finish(&mut run, &mut integration, Err(error.to_string())).await?;
             Err(error)

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCA Transaction Notification</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px;
+            background: #f3f4f5;
+            color: #333;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        .email {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 14px 15px 12px;
+            background: #fff;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 13px;
+            color: #1765a5;
+            font-size: 21px;
+            font-style: italic;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+        }
+
+        .logo-mark {
+            display: inline-grid;
+            place-items: center;
+            width: 21px;
+            height: 21px;
+            border: 2px solid #1765a5;
+            border-radius: 7px 7px 5px 5px;
+            font-size: 13px;
+            line-height: 1;
+            transform: rotate(-8deg);
+        }
+
+        p {
+            margin: 0 0 13px;
+        }
+
+        .intro {
+            margin-bottom: 14px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 145px 9px minmax(0, 1fr);
+            row-gap: 1px;
+            margin: 0 0 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .details .label {
+            white-space: nowrap;
+        }
+
+        .details .colon {
+            text-align: center;
+        }
+
+        .notes {
+            margin-bottom: 15px;
+        }
+
+        .notes p {
+            margin-bottom: 4px;
+        }
+
+        .closing {
+            margin-top: 14px;
+            margin-bottom: 14px;
+        }
+
+        .separator {
+            height: 2px;
+            margin: 19px 0 10px;
+            background: #111;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .generated {
+            margin-bottom: 16px;
+        }
+
+        .contact-intro {
+            margin-bottom: 10px;
+        }
+
+        .contacts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            max-width: 300px;
+            margin: 0 auto 12px;
+        }
+
+        .contact {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .contact-icon {
+            flex: 0 0 29px;
+            width: 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            border: 1.5px solid #333;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .contact strong {
+            display: block;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .contact small {
+            display: block;
+            font-size: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .stores {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            margin: 10px 0 12px;
+        }
+
+        .store {
+            min-width: 112px;
+            padding: 4px 7px;
+            border: 1px solid #222;
+            border-radius: 4px;
+            background: #050505;
+            color: #fff;
+            text-align: left;
+            line-height: 1.05;
+        }
+
+        .store span {
+            display: block;
+            font-size: 6px;
+        }
+
+        .store b {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .socials {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin: 0 3px 17px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .footnote {
+            text-align: center;
+            font-size: 6.5px;
+            color: #444;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 390px) {
+            body {
+                padding: 0;
+            }
+
+            .email {
+                padding: 14px 12px 12px;
+            }
+
+            .details {
+                grid-template-columns: 132px 8px minmax(0, 1fr);
+            }
+
+            .footnote {
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="email">
+        <div class="logo" aria-label="BCA">
+            <span class="logo-mark">✥</span><span>BCA</span>
+        </div>
+
+        <p>Hello BUDI SANTOSO,</p>
+
+        <p class="intro">You just made a transaction through myBCA.<br>
+            Here are the details of your transaction :</p>
+
+        <section class="details" aria-label="Transaction details">
+            <span class="label">Status</span><span class="colon">:</span><span>Successful</span>
+            <span class="label">Transaction Date</span><span class="colon">:</span><span>04 Dec 2026 05:38:45</span>
+            <span class="label">Transfer Type</span><span class="colon">:</span><span>Transfer to BCA Virtual
+                Account</span>
+            <span class="label">Source of Fund</span><span class="colon">:</span><span>1234xxxx56</span>
+            <span class="label">BCA Virtual Account No.</span><span class="colon">:</span><span>39358012345678901</span>
+            <span class="label">Name</span><span class="colon">:</span><span>OVO 012345678901</span>
+            <span class="label">Company/Product Name</span><span class="colon">:</span><span>PT VISIONET INTERNASIONAL /
+                OVO</span>
+            <span class="label">Pay Amount</span><span class="colon">:</span><span>IDR 36,000.00</span>
+            <span class="label">Total Payment</span><span class="colon">:</span><span>IDR 36,000.00</span>
+            <span class="label">Description</span><span class="colon">:</span><span></span>
+            <span class="label">Reference No.</span><span
+                class="colon">:</span><span>1234567890123456789012TVA0000000001</span>
+        </section>
+
+        <div class="notes">
+            <p>Note(s):</p>
+            <p>Fees Include VAT (if any)</p>
+            <p>PT BANK CENTRAL ASIA TBK.</p>
+            <p>MENARA BCA - JAKARTA PUSAT</p>
+            <p>NPWP: 0013084496091000</p>
+        </div>
+
+        <p class="closing">Please save this email as your transaction reference.<br>
+            If you do not recognize this transaction, immediately contact Halo BCA at 1500888.</p>
+
+        <p>Best Regards,</p>
+        <p>PT Bank Central Asia Tbk</p>
+
+        <div class="separator"></div>
+        <p class="center generated">This email is generated automatically. Please do not send a response to this email.
+        </p>
+        <p class="center contact-intro">For inquiries and other banking information,<br>please contact BCA</p>
+
+        <section class="contacts" aria-label="BCA contact information">
+            <div class="contact">
+                <span class="contact-icon">BCA</span>
+                <span><strong>haloBCA App</strong><small>bca.co.id/halobca</small></span>
+            </div>
+            <div class="contact">
+                <span class="contact-icon">☎</span>
+                <span><strong>Halo BCA</strong><small>1500888</small></span>
+            </div>
+            <div class="contact">
+                <span class="contact-icon">◉</span>
+                <span><strong>Whatsapp BCA</strong><small>+62 81-11500-998</small></span>
+            </div>
+            <div class="contact">
+                <span class="contact-icon">✉</span>
+                <span><strong>Email Halo BCA</strong><small>halobca@bca.co.id</small></span>
+            </div>
+        </section>
+
+        <div class="stores">
+            <div class="store"><span>Download on the</span><b>App Store</b></div>
+            <div class="store"><span>GET IT ON</span><b>Google Play</b></div>
+        </div>
+
+        <div class="socials" aria-label="Social media">●　♥　◎　▶</div>
+        <div class="footnote">BCA is licensed and supervised by Financial Services Authority (OJK) &nbsp; • &nbsp; BCA
+            is a member of Indonesia Deposit Insurance Corporation (LPS)</div>
+    </main>
+</body>
+
+</html>

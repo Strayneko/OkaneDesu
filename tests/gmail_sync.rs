@@ -1,5 +1,5 @@
 use app::actions;
-use app::jobs::SyncGmail;
+use app::jobs::{ProcessEmail, SyncGmail};
 use app::models::{
     EmailMessage, Integration, IntegrationProvider, IntegrationStatus, SyncKind, SyncRun, SyncStatus, User,
 };
@@ -157,6 +157,7 @@ async fn the_initial_import_stores_matching_mail_across_pages(app: Application) 
 
 #[laravel::test(app = with_gmail)]
 async fn incremental_sync_stores_new_mail_and_moves_the_cursor(app: Application) -> laravel::Result<()> {
+    let queue = queue::fake().only::<ProcessEmail>();
     let _http = client::fake()
         .prevent_stray_requests()
         .with("gmail.googleapis.com/*", gmail);
@@ -176,6 +177,7 @@ async fn incremental_sync_stores_new_mail_and_moves_the_cursor(app: Application)
     .await;
     let integration = Integration::find(integration.id).await?.unwrap();
     assert_eq!(integration.history_id.as_deref(), Some("450"));
+    queue.assert_pushed_times::<ProcessEmail>(1);
     Ok(())
 }
 

@@ -1,5 +1,7 @@
 //! A thin Gmail REST client: it builds requests and decodes responses, and decides nothing.
 
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use laravel::http::client::{self, Error};
 use serde::Deserialize;
 
@@ -37,10 +39,23 @@ pub struct Message {
     pub payload: Payload,
 }
 
+/// A MIME part. The top-level payload is one too; `format=metadata` leaves out everything but the headers.
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Payload {
     #[serde(default)]
+    pub mime_type: String,
+    #[serde(default)]
     pub headers: Vec<Header>,
+    pub body: Option<PartBody>,
+    #[serde(default)]
+    pub parts: Vec<Payload>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct PartBody {
+    /// Base64url, absent for multipart containers and attachments.
+    pub data: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -57,6 +72,21 @@ impl Message {
             .find(|header| header.name.eq_ignore_ascii_case(name))
             .map(|header| header.value.as_str())
     }
+
+    /// The decoded `text/html` part, or the `text/plain` one when there is no HTML.
+    pub fn body(&self) -> Option<String> {
+        find_part(&self.payload, "text/html").or_else(|| find_part(&self.payload, "text/plain"))
+    }
+}
+
+fn find_part(part: &Payload, mime_type: &str) -> Option<String> {
+    if part.mime_type.eq_ignore_ascii_case(mime_type)
+        && let Some(data) = part.body.as_ref().and_then(|body| body.data.as_deref())
+    {
+        let bytes = URL_SAFE_NO_PAD.decode(data.trim_end_matches('=')).ok()?;
+        return Some(String::from_utf8_lossy(&bytes).into_owned());
+    }
+    part.parts.iter().find_map(|part| find_part(part, mime_type))
 }
 
 #[derive(Debug, Deserialize)]
@@ -115,6 +145,15 @@ pub async fn get_message_metadata(token: &str, id: &str) -> Result<Message, Erro
             ("metadataHeaders", "From"),
             ("metadataHeaders", "Subject"),
         ])
+        .ensure_successful()
+        .await?
+        .json()
+}
+
+pub async fn get_message(token: &str, id: &str) -> Result<Message, Error> {
+    client::get(format!("{API}/messages/{id}"))
+        .token(token)
+        .query([("format", "full")])
         .ensure_successful()
         .await?
         .json()
