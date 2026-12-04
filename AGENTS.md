@@ -58,4 +58,4 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 
 ## Commits
 
-When the user says `commit_rules`, commit the changes following [COMMIT_RULES.md](COMMIT_RULES.md).
+When the user says `commit_changes`, commit the changes following [COMMIT_RULES.md](COMMIT_RULES.md).
