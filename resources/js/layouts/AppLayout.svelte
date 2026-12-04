@@ -2,6 +2,7 @@
     import { Link, page } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import Inbox from '@lucide/svelte/icons/inbox';
+    import CircleHelp from '@lucide/svelte/icons/circle-help';
     import Landmark from '@lucide/svelte/icons/landmark';
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import ListFilter from '@lucide/svelte/icons/list-filter';
@@ -11,6 +12,7 @@
     import type { Snippet } from 'svelte';
     import Logo from '@/components/Logo.svelte';
     import Notice from '@/components/Notice.svelte';
+    import TutorialDialog from '@/components/TutorialDialog.svelte';
     import * as Sidebar from '@/components/ui/sidebar';
     import type { SharedProps } from '@/types';
 
@@ -43,6 +45,14 @@
     const shared = $derived(page.props as unknown as SharedProps);
     const user = $derived(shared.auth.user);
     const path = $derived(page.url.split('?')[0]);
+
+    const TUTORIAL_SEEN = 'tutorial-seen';
+    let tutorialOpen = $state(typeof localStorage !== 'undefined' && !localStorage.getItem(TUTORIAL_SEEN));
+
+    function closeTutorial() {
+        tutorialOpen = false;
+        localStorage.setItem(TUTORIAL_SEEN, '1');
+    }
 </script>
 
 <Sidebar.Provider>
@@ -83,6 +93,19 @@
                     </Sidebar.Menu>
                 </Sidebar.Group>
             {/each}
+            <Sidebar.Group class="mt-auto pb-2">
+                <Sidebar.Menu>
+                    <Sidebar.MenuItem>
+                        <Sidebar.MenuButton
+                            onclick={() => (tutorialOpen = true)}
+                            class="h-8 gap-2.5 px-2 text-subtle transition-colors duration-150 hover:text-foreground [&_svg]:text-muted-foreground"
+                        >
+                            <CircleHelp />
+                            <span>How to use OkaneDesu</span>
+                        </Sidebar.MenuButton>
+                    </Sidebar.MenuItem>
+                </Sidebar.Menu>
+            </Sidebar.Group>
         </Sidebar.Content>
         <Sidebar.Footer class="border-t border-sidebar-border p-3">
             <div class="flex items-center gap-2.5 px-1">
@@ -119,3 +142,5 @@
         </main>
     </Sidebar.Inset>
 </Sidebar.Provider>
+
+<TutorialDialog open={tutorialOpen} onClose={closeTutorial} />
