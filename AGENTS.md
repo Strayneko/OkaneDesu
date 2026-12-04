@@ -29,6 +29,7 @@ This is a full-stack Laravel for Rust application with an Inertia + Svelte 5 + T
 
 ## Conventions
 
+- **Never read `.env` files** (`.env`, `.env.local`, `.env.*.local`, `.env.production`, `.env.testing`) — not with file tools, `cat`, `grep`, or any other command. They hold real secrets. Use `.env.example` to learn which variables exist, and ask the user if you need an actual value.
 - Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
 - Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
 - Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
