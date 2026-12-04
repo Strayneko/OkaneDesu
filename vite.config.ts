@@ -13,7 +13,8 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        // Email fixtures stay exactly as the bank sent them.
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'tests/fixtures/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({
