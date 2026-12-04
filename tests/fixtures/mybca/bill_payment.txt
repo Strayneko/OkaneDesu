@@ -1,0 +1,21 @@
+Hello BUDI SANTOSO,
+You just made a transaction through myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	07 Sep 2026 19:25:02
+Transfer Type	:	Transfer to BCA Virtual Account
+Source of Fund	:	1234xxxx56
+BCA Virtual Account No.	:	2050020000000000
+Name	:	BUDI SANTOSO
+Company/Product Name	:	PT INDONESIA COMNETS PLUS / NEW PLN MOBILE
+billdesc	:	IDR 495,238.00
+Bill Total	:	IDR 495,238.00
+Admin Fee	:	IDR 1,750.00
+Total Payment	:	IDR 496,988.00
+Description	:
+Reference No.	:	3EEDC652-50A2-4404-B9DF-000000000001
+Note(s):
+Fees Include VAT (if any)
+Best Regards,
+PT Bank Central Asia Tbk

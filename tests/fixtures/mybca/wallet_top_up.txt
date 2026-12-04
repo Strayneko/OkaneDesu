@@ -1,0 +1,19 @@
+Hello BUDI SANTOSO,
+You just made a transaction through myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	21 Oct 2026 18:40:41
+Transfer Type	:	Transfer to BCA Virtual Account
+Source of Fund	:	1234xxxx56
+BCA Virtual Account No.	:	122080000000000
+Name	:	BUDX SANXXXX
+Company/Product Name	:	PT AIRPAY INTERNATIONAL INDONE / SHOPEEPAY
+Pay Amount	:	IDR 30,000.00
+Total Payment	:	IDR 30,000.00
+Description	:	BUDX SANXXXX
+Reference No.	:	1234567890123456789012TVA0000000002
+Note(s):
+Fees Include VAT (if any)
+Best Regards,
+PT Bank Central Asia Tbk

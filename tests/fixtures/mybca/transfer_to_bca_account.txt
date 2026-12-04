@@ -1,0 +1,23 @@
+Hi BUDI SANTOSO,
+You just made a transaction through myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	25 Nov 2026 10:48:18
+Transfer Type	:	Transfer to BCA Account
+Source of Fund	:	1234xxxx56
+Source Currency	:	IDR - Indonesian Rupiah
+Beneficiary Account	:	1234567890
+Target Currency	:	USD - United States Dollar
+Beneficiary Name	:	BUDI SANTOSO
+Target Amount	:	USD 200.00
+Exchange Rate	:	USD 1.00 = IDR 18,300.00
+Amount	:	IDR 3,660,000.00
+Transaction Purpose	:	Foreign Currency Savings Account In Indonesia
+Remarks	:	
+Reference No.	:	1234567890123456789012TPK0000000001
+Please save this email as your transaction reference.
+If you do not recognize this transaction, immediately contact Halo BCA at 1500888.
+Best Regards,
+
+PT Bank Central Asia Tbk

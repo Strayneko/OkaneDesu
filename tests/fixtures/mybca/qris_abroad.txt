@@ -1,0 +1,22 @@
+Hi BUDI SANTOSO,
+You have just made a transaction using myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	12 Oct 2026 11:19:20
+Transaction Type	:	QRIS Payment
+Payment to	:	KEDAI KOPI
+Acquirer	:	Bank Islam Malaysia Berhad
+Merchant Location	:	Malaysia
+Merchant PAN	:	9458000000000000000
+Terminal ID	:	MD00000000
+Source Of Fund	:	1234****56 - TAHAPAN
+Customer PAN	:	9360000000000000000
+Amount	:	MYR 5.00
+Exchange Rate	:	MYR 1.00 = IDR 4,452.13
+Total Payment	:	IDR 22,260.65
+RRN	:	100000000000
+Reference No.	:	1234567890123456789012QRS0000000002
+Keep this email as a reference for your transaction.
+Best Regards,
+PT Bank Central Asia Tbk

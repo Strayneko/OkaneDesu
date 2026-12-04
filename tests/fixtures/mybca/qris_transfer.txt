@@ -1,0 +1,22 @@
+Hello BUDI SANTOSO,
+You just made a transaction through myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	02 Nov 2026 08:35:51
+Type of Transaction	:	QRIS Transfer
+Beneficiary Name	:	SITI RAHAYU
+Acquirer	:	BCA
+Beneficiary Account	:	000 - 000 - 0000
+Beneficiary PAN	:	936000000000000000
+Sender Name	:	BUDI SANTOSO
+Source of Fund	:	1234****56 - TAHAPAN
+Amount	:	IDR 10,000.00
+Fee	:	-
+Total Transfer	:	-
+Remarks	:
+Reference No.	:	1234567890123456789012QRS0000000003
+Note(s):
+Fees Include VAT (if any)
+Best Regards,
+PT Bank Central Asia Tbk

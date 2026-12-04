@@ -1,0 +1,29 @@
+
+Hello BUDI SANTOSO,
+You just made a transaction through myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	16 Nov 2026 15:35:38
+Transfer Type	:	Transfer to BANK BRI
+Source of Fund	:	1234xxxx56
+Beneficiary Account		
+  Beneficiary Name	:	BUDI SANTOSO
+  Beneficiary Bank	:	BANK BRI
+  Beneficiary Account No.	:	0012345678901234
+Amount	:	IDR 5,000,000.00
+Fee	:	IDR 2,500.00
+Transfer Method	:	BI FAST
+Remarks	:	-
+Transaction Purpose	:	Purchase
+Reference No.	:	20261116CENAIDJA00000000001
+The funds will be effective in the destination account after the transfer of funds has been successfully forwarded by Bank Indonesia (BI) to the beneficiary bank.
+Check the destination account to ensure the success of the fund transfer.
+
+Note(s):
+Fees are VAT inclusive (If any)
+PT BANK CENTRAL ASIA TBK.
+MENARA BCA - CENTRAL JAKARTA
+Best Regards,
+
+PT Bank Central Asia Tbk

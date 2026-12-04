@@ -1,0 +1,15 @@
+Hello BUDI SANTOSO,
+You have just performed a transaction through myBCA.
+Here are the details of your transaction :
+
+Status	:	Successful
+Transaction Date	:	03 Mar 2026 15:59:00
+Transfer Type	:	Cardless - Withdraw Cash
+Source of Fund	:	1234xxxx56
+Amount	:	IDR 100,000.00
+Phone No.	:	0812xxxxxx00
+Reference No.	:	97D03B4C-E970-49A4-B828-000000000001
+ATM Code	:	WSID ZP000
+Please save this email as your transaction reference.
+Best Regards,
+PT Bank Central Asia Tbk
