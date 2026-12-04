@@ -16,6 +16,8 @@ pub struct AccountInput {
     #[transform(lowercase)]
     #[validate(max_length(50))]
     pub bank: Option<String>,
+    // Lowercase like the masks in MyBCA emails, so ingestion finds this account.
+    #[transform(lowercase)]
     #[validate(max_length(50))]
     pub account_mask: Option<String>,
     #[transform(uppercase)]

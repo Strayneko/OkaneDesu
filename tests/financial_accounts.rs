@@ -35,7 +35,7 @@ async fn users_can_create_an_account(app: Application) -> laravel::Result<()> {
             ("name", "BCA Tahapan"),
             ("kind", "bank"),
             ("bank", "BCA"),
-            ("account_mask", "9392xxxx34"),
+            ("account_mask", "9392XXXX34"),
             ("currency", "idr"),
             ("opening_balance", "1500000.50"),
             ("confirmed_balance", ""),
@@ -47,6 +47,11 @@ async fn users_can_create_an_account(app: Application) -> laravel::Result<()> {
         .await?
         .unwrap();
     assert_eq!(account.bank.as_deref(), Some("bca"));
+    assert_eq!(
+        account.account_mask.as_deref(),
+        Some("9392xxxx34"),
+        "lowercase, like MyBCA emails"
+    );
     assert_eq!(account.currency, "IDR");
     assert_eq!(account.opening_balance.to_string(), "1500000.50");
     assert!(account.confirmed_balance_at.is_none());

@@ -93,7 +93,7 @@ pub fn parse_mybca_email(body: &str, received_at: Timestamp) -> Result<ParsedTra
         fee: total - amount.clone(),
         amount,
         occurred_at,
-        account_mask: required("source of fund")?.to_owned(),
+        account_mask: required("source of fund")?.to_lowercase(),
         counterparty: field("company/product name").or(field("name")).map(truncate),
         description: truncate(field("description").unwrap_or(transfer_type)),
         reference: reference.to_owned(),

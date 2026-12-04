@@ -135,3 +135,9 @@ fn a_date_far_from_the_email_goes_to_review() {
     let late = parse_mybca_email(SAMPLE, "2026-12-06T00:00:00Z".parse().unwrap());
     assert!(review(late).contains("more than a day"));
 }
+
+#[test]
+fn the_account_mask_is_lowercased() {
+    let upper = SAMPLE.replace("1234xxxx56", "1234XXXX56");
+    assert_eq!(parse(&upper).unwrap().account_mask, "1234xxxx56");
+}
