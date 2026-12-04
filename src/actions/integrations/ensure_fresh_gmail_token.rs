@@ -8,7 +8,6 @@ use crate::models::{Integration, IntegrationStatus};
 
 const REVOKED: &str = "Google access was revoked. Reconnect Gmail.";
 
-/// Returns an access token valid for at least another minute, refreshing it when needed.
 pub async fn ensure_fresh_gmail_token(integration: &mut Integration) -> laravel::Result<String> {
     let token = integration.token.clone().into_inner();
     let fresh_until = laravel::now().plus(1.minute()).timestamp();

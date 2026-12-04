@@ -194,7 +194,6 @@ pub async fn revoke_token(token: &str) -> Result<(), Error> {
     Ok(())
 }
 
-/// Reads the address out of a `From` header like `BCA <bca@example.com>`.
 pub fn sender_address(from: &str) -> String {
     let address = match (from.rfind('<'), from.rfind('>')) {
         (Some(start), Some(end)) if start < end => &from[start + 1..end],

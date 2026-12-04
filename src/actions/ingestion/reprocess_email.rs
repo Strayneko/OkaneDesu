@@ -3,7 +3,7 @@ use laravel::model::update;
 use crate::jobs::ProcessEmail;
 use crate::models::{EmailMessage, EmailStatus};
 
-/// Sends an email that was not recorded back through the parser. Recorded ones are left alone.
+/// Emails already recorded are left alone.
 pub async fn reprocess_email(mut email: EmailMessage) -> laravel::Result<()> {
     if !matches!(
         email.status,
