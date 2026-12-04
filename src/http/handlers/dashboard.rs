@@ -5,13 +5,14 @@ use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
-use laravel::time::{Timestamp, ToSpan};
+use laravel::time::Timestamp;
+use laravel::time::civil::Date;
 use serde::Serialize;
 
-use crate::actions::transactions::TIMEZONE;
-use crate::models::{
-    Category, EmailMessage, EmailStatus, FinancialAccount, Integration, Transaction, TransactionStatus, User,
+use crate::actions::transactions::{
+    PeriodKind, TIMEZONE, list_report_periods, resolve_report_period, sum_expenses_by_day,
 };
+use crate::models::{Category, FinancialAccount, Integration, Transaction, TransactionStatus, User};
 
 #[derive(Serialize)]
 struct AccountBalance {
@@ -24,7 +25,7 @@ struct AccountBalance {
 }
 
 #[derive(db::FromRow, Serialize)]
-struct MonthTotals {
+struct PeriodTotals {
     currency: String,
     income: Decimal,
     expense: Decimal,
@@ -37,15 +38,28 @@ struct CategorySpend {
     total: Decimal,
 }
 
-#[laravel::auth::page(home)]
-pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
-    head::merge(Head::new().title("Dashboard"));
+/// Any day inside the week or month to show; the current month when empty.
+#[laravel::query]
+#[derive(Serialize)]
+pub struct DashboardQuery {
+    period: Option<PeriodKind>,
+    date: Option<Date>,
+}
 
-    let month_start = laravel::now().in_tz(TIMEZONE)?.first_of_month()?.start_of_day()?;
-    let (from, until) = (month_start.timestamp(), month_start.plus(1.month()).timestamp());
+#[laravel::auth::page(home)]
+pub async fn show(
+    Authenticated(user): Authenticated<User>,
+    Query(query): Query<DashboardQuery>,
+) -> laravel::Result<Page> {
+    head::merge(Head::new().title("Overview"));
+
+    let period = resolve_report_period(query.period, query.date)?;
+    let periods = list_report_periods(&user, period.kind).await?;
+    let (from, until) = (period.from, period.until);
 
     let balances = balances(&user).await?;
-    let month = counted(&user)
+    let daily = sum_expenses_by_day(&user, &period).await?;
+    let totals = counted(&user)
         .filter(col("occurred_at").ge(from) & col("occurred_at").lt(until))
         .select((
             "currency",
@@ -54,7 +68,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
         ))
         .group_by(["currency"])
         .order_by("currency")
-        .get::<MonthTotals>()
+        .get::<PeriodTotals>()
         .await?;
     let spending = counted(&user)
         .filter(col("occurred_at").ge(from) & col("occurred_at").lt(until))
@@ -67,6 +81,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
 
     let recent = Transaction::query()
         .filter(Transaction::user_id.eq(user.id))
+        .filter(Transaction::occurred_at.ge(from) & Transaction::occurred_at.lt(until))
         .order_by(Transaction::occurred_at.desc())
         .order_by(Transaction::id.desc())
         .limit(10)
@@ -83,16 +98,10 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
         .order_by(Integration::created_at)
         .get()
         .await?;
-    let integration_ids: Vec<u64> = integrations.iter().map(|integration| integration.id).collect();
-    let review_count = EmailMessage::query()
-        .filter(EmailMessage::integration_id.is_in(&integration_ids))
-        .filter(EmailMessage::status.is_in([EmailStatus::NeedsReview, EmailStatus::Failed]))
-        .count()
-        .await?;
 
     Ok(inertia::render(
         "Dashboard",
-        props! { month_start => month_start.date(), balances, month, spending, recent, categories, integrations, review_count },
+        props! { period, periods, today => laravel::now().in_tz(TIMEZONE)?.date(), daily, balances, totals, spending, recent, categories, integrations },
     ))
 }
 
