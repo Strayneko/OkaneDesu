@@ -185,6 +185,9 @@
         "let_rules_decide": "Let rules decide",
         "when_legend": "When and where",
         "choose_account": "Choose an account",
+        "transfer_account": "To account",
+        "transfer_account_hint": "Pick one of yours to move the money into it",
+        "not_my_account": "Someone else's account",
         "occurred_at": "Date and time",
         "occurred_at_hint": "Western Indonesia Time (WIB)",
         "status_hint": "Reversed transactions are left out of totals"
@@ -352,6 +355,7 @@
         "history": "History",
         "columns": {
             "financial_account_id": "Account",
+            "transfer_account_id": "To account",
             "category_id": "Category",
             "category_source": "Category set by",
             "kind": "Type",

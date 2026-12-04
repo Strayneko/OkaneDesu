@@ -12,7 +12,7 @@ use serde::Serialize;
 use crate::actions::transactions::{
     PeriodKind, TIMEZONE, list_report_periods, resolve_custom_period, resolve_report_period, sum_expenses_by_day,
 };
-use crate::models::{Category, FinancialAccount, Integration, Transaction, TransactionStatus, User};
+use crate::models::{Category, FinancialAccount, Integration, Transaction, TransactionStatus, TransactionType, User};
 
 #[derive(Serialize)]
 struct AccountBalance {
@@ -119,10 +119,9 @@ async fn balances(user: &User) -> laravel::Result<Vec<AccountBalance>> {
         .order_by(FinancialAccount::name)
         .get()
         .await?;
-    let nets: HashMap<u64, Decimal> = counted(user)
+    let mut nets: HashMap<u64, Decimal> = counted(user)
         .select((
             "financial_account_id",
-            // A transfer has no destination account yet, so it only leaves its own account...
             db::raw!("sum(case when type = 'income' then amount - fee else -(amount + fee) end)").alias("net"),
         ))
         .group_by(["financial_account_id"])
@@ -130,6 +129,15 @@ async fn balances(user: &User) -> laravel::Result<Vec<AccountBalance>> {
         .await?
         .into_iter()
         .collect();
+    let received = counted(user)
+        .filter(col("type").eq(TransactionType::Transfer) & col("transfer_account_id").is_not_null())
+        .select(("transfer_account_id", db::raw!("sum(amount)").alias("received")))
+        .group_by(["transfer_account_id"])
+        .get::<(u64, Decimal)>()
+        .await?;
+    for (account_id, amount) in received {
+        *nets.entry(account_id).or_default() += amount;
+    }
 
     Ok(accounts
         .into_iter()

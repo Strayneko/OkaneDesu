@@ -37,6 +37,7 @@ fn form<'a>(account: &'a str, extra: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a
         ("occurred_at", "2026-12-04T10:30"),
         ("status", "confirmed"),
         ("category_id", ""),
+        ("transfer_account_id", ""),
     ];
     for (key, value) in extra {
         fields.retain(|(existing, _)| existing != key);
@@ -312,6 +313,77 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
             "transactions.next_page_url",
             "http://localhost:8000/transactions?from=2020-01-01&to=2030-12-31&kind=expense&page=2",
         );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_transfer_can_land_in_another_own_account(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let savings = create!(FinancialAccount::factory() { user: &user, currency: &account.currency }).await?;
+    let (account_id, savings_id) = (account.id.to_string(), savings.id.to_string());
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[("kind", "transfer"), ("transfer_account_id", &savings_id)],
+        ))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.transfer_account_id, Some(savings.id));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn only_transfers_keep_a_destination_account(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let savings = create!(FinancialAccount::factory() { user: &user, currency: &account.currency }).await?;
+    let (account_id, savings_id) = (account.id.to_string(), savings.id.to_string());
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(&account_id, &[("transfer_account_id", &savings_id)]))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.transfer_account_id, None);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_transfer_rejects_a_bad_destination(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let dollars = create!(FinancialAccount::factory() { user: &user, currency: "USD" }).await?;
+    let stranger = User::factory().create().await?;
+    let theirs = create!(FinancialAccount::factory() { user: &stranger }).await?;
+    let account_id = account.id.to_string();
+
+    for destination in [account.id, dollars.id, theirs.id] {
+        let destination = destination.to_string();
+        app.post("/transactions")
+            .acting_as(&user)
+            .form(form(
+                &account_id,
+                &[("kind", "transfer"), ("transfer_account_id", &destination)],
+            ))
+            .await
+            .assert_invalid(&["transfer_account_id"]);
+    }
+    assert!(
+        Transaction::first_where(Transaction::user_id.eq(user.id))
+            .await?
+            .is_none()
+    );
 
     Ok(())
 }

@@ -341,3 +341,33 @@ async fn a_custom_range_stops_at_today_and_keeps_its_start_before_its_end(app: A
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_transfer_between_own_accounts_moves_the_money(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let bca =
+        create!(FinancialAccount::factory() { user: &user, name: "BCA", opening_balance: idr("1000000") }).await?;
+    let jago = create!(FinancialAccount::factory() { user: &user, name: "Jago", opening_balance: idr("0") }).await?;
+    create!(Transaction::factory() {
+        user: &user,
+        financial_account: &bca,
+        transfer_account_id: jago.id,
+        kind: TransactionType::Transfer,
+        amount: idr("300000"),
+        fee: idr("2500"),
+    })
+    .await?;
+
+    app.get("/dashboard")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("balances.0.name", "BCA")
+        // The fee is spent, so only the amount lands...
+        .equals("balances.0.calculated", "697500.00")
+        .equals("balances.1.name", "Jago")
+        .equals("balances.1.calculated", "300000.00")
+        .equals("totals.0.expense", "0");
+
+    Ok(())
+}

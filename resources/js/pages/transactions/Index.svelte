@@ -193,7 +193,13 @@
                                             {/if}
                                         </span>
                                         <span class="truncate text-xs text-muted-foreground">
-                                            <span class="font-mono md:hidden">{time(transaction.occurred_at)} · </span>{[transaction.counterparty, accountName.get(transaction.financial_account_id)]
+                                            <span class="font-mono md:hidden">{time(transaction.occurred_at)} · </span>{[
+                                                transaction.counterparty,
+                                                [transaction.financial_account_id, transaction.transfer_account_id]
+                                                    .filter((id) => id !== null)
+                                                    .map((id) => accountName.get(id))
+                                                    .join(' → '),
+                                            ]
                                                 .filter(Boolean)
                                                 .join(' · ')}
                                         </span>

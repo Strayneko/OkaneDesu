@@ -58,6 +58,7 @@ export interface Rule {
 export interface Transaction {
     id: string;
     financial_account_id: number;
+    transfer_account_id: number | null;
     category_id: number | null;
     category_source: 'rule' | 'manual' | null;
     kind: TransactionType;

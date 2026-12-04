@@ -17,6 +17,7 @@ use crate::models::{
 pub struct TransactionInput {
     #[validate(required)]
     pub financial_account_id: u64,
+    pub transfer_account_id: Option<u64>,
     pub category_id: Option<u64>,
     #[validate(required)]
     pub kind: TransactionType,
@@ -45,6 +46,10 @@ impl ValidatesRequest for TransactionInput {
         Ok(rules
             .field(
                 "financial_account_id",
+                [Rule::exists(FinancialAccount::id).filter(FinancialAccount::user_id.eq(user.id))],
+            )
+            .field(
+                "transfer_account_id",
                 [Rule::exists(FinancialAccount::id).filter(FinancialAccount::user_id.eq(user.id))],
             )
             .field(
@@ -81,7 +86,11 @@ pub async fn index(
         .filter(Transaction::user_id.eq(user.id))
         .filter(from.map(|at| Transaction::occurred_at.ge(at)))
         .filter(until.map(|at| Transaction::occurred_at.lt(at)))
-        .filter(filters.account.map(|id| Transaction::financial_account_id.eq(id)))
+        .filter(
+            filters
+                .account
+                .map(|id| Transaction::financial_account_id.eq(id) | Transaction::transfer_account_id.eq(id)),
+        )
         .filter(filters.category.map(|id| Transaction::category_id.eq(id)))
         .filter(filters.kind.map(|kind| Transaction::kind.eq(kind)))
         .filter(filters.status.map(|status| Transaction::status.eq(status)))

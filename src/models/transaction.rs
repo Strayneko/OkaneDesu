@@ -45,6 +45,7 @@ pub struct Transaction {
     pub id: Uuid,
     pub user_id: u64,
     pub financial_account_id: u64,
+    pub transfer_account_id: Option<u64>,
     pub email_message_id: Option<u64>,
     pub category_id: Option<u64>,
     pub category_source: Option<CategorySource>,

@@ -24,7 +24,9 @@
     let kind = $state<TransactionType | undefined>(values.kind ?? (guess ? 'expense' : undefined));
 
     const selectableAccounts = $derived(
-        accounts.filter((account) => !account.archived_at || account.id === values.financial_account_id),
+        accounts.filter(
+            (account) => !account.archived_at || account.id === values.financial_account_id || account.id === values.transfer_account_id,
+        ),
     );
     const kinds: { value: TransactionType; label: string }[] = [
         { value: 'expense', label: t('transaction_fields.kinds.expense') },
@@ -108,6 +110,16 @@
                     {/each}
                 </NativeSelect.Root>
             </Field>
+            {#if kind === 'transfer'}
+                <Field id="transfer_account_id" label={t('transaction_fields.transfer_account')} hint={t('transaction_fields.transfer_account_hint')} error={errors.transfer_account_id}>
+                    <NativeSelect.Root id="transfer_account_id" name="transfer_account_id" value={String(values.transfer_account_id ?? '')} class="w-full">
+                        <NativeSelect.Option value="">{t('transaction_fields.not_my_account')}</NativeSelect.Option>
+                        {#each selectableAccounts as account (account.id)}
+                            <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
+                        {/each}
+                    </NativeSelect.Root>
+                </Field>
+            {/if}
             <Field id="occurred_at" label={t('transaction_fields.occurred_at')} required hint={t('transaction_fields.occurred_at_hint')} error={errors.occurred_at}>
                 <DateTimePicker
                     id="occurred_at"
