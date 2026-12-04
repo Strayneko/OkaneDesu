@@ -383,3 +383,86 @@ async fn editing_a_rule_applies_it_to_imported_transactions_by_sender(app: Appli
 
     Ok(())
 }
+
+fn preview_body(category: &Category, value: &str) -> serde_json::Value {
+    // Strings, as the rule form sends them.
+    json!({
+        "category_id": category.id.to_string(),
+        "priority": "10",
+        "condition_groups": [{ "conditions": [{ "field": "counterparty", "operator": "contains", "value": value }] }],
+        "active": "1",
+    })
+}
+
+#[laravel::test]
+async fn a_preview_counts_the_transactions_a_rule_would_change_without_saving(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    for (counterparty, source) in [
+        ("GOJEK RIDE", None),
+        ("GOJEK FOOD", None),
+        ("GOJEK MART", Some(CategorySource::Manual)),
+        ("Indomaret", None),
+    ] {
+        create!(Transaction::factory() {
+            user: &user,
+            counterparty: counterparty,
+            category_source: source,
+        })
+        .await?;
+    }
+
+    app.post("/transaction-rule-previews")
+        .acting_as(&user)
+        .json(preview_body(&category, "gojek"))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "count": 2 }));
+
+    app.assert_database_count("transaction_rules", 0).await;
+    let untouched = Transaction::query()
+        .filter(Transaction::user_id.eq(user.id) & Transaction::category_id.is_not_null())
+        .count()
+        .await?;
+    assert_eq!(untouched, 0);
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_preview_for_an_edit_replaces_the_saved_rule(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    let rule = rule_with(
+        &user,
+        vec![group(vec![condition(
+            RuleField::Counterparty,
+            RuleOperator::Contains,
+            "gojek",
+        )])],
+    )
+    .await?;
+    create!(Transaction::factory() {
+        user: &user,
+        counterparty: "GOJEK RIDE",
+        category_id: rule.category_id,
+        category_source: CategorySource::Rule,
+    })
+    .await?;
+
+    // Moving the rule to another category changes the transaction it already sorted.
+    app.post(format!("/transaction-rule-previews?rule={}", rule.id))
+        .acting_as(&user)
+        .json(preview_body(&category, "gojek"))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "count": 1 }));
+
+    let stranger = User::factory().create().await?;
+    let strangers_category = create!(Category::factory() { user: &stranger }).await?;
+    app.post(format!("/transaction-rule-previews?rule={}", rule.id))
+        .acting_as(&stranger)
+        .json(preview_body(&strangers_category, "gojek"))
+        .await
+        .assert_not_found();
+    Ok(())
+}

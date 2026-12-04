@@ -5,7 +5,7 @@ use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
     categories, dashboard, email_messages, email_reprocessings, financial_accounts, gmail_callbacks, gmail_connections,
-    integrations, registrations, sessions, transaction_rules, transactions,
+    integrations, registrations, sessions, transaction_rule_previews, transaction_rules, transactions,
 };
 
 pub fn routes(route: &mut Router) {
@@ -25,6 +25,7 @@ pub fn routes(route: &mut Router) {
         resource!(financial_accounts).except([Action::Show]);
         resource!(categories::{index, store, update, destroy});
         resource!(transaction_rules::{index, store, update, destroy});
+        resource!(transaction_rule_previews::{store});
         resource!(transactions).except([Action::Show]);
 
         route.get("/integrations/gmail/connect", gmail_connections::create);

@@ -38,6 +38,48 @@
     let editing = $state<Rule | 'new' | null>(null);
     let deleting = $state<Rule | null>(null);
 
+    let ruleForm: Form | undefined = $state();
+    /** Open while the person confirms the save; `changes` stays null until the count arrives */
+    let confirming = $state(false);
+    let changes = $state<number | null>(null);
+    let confirmed = false;
+
+    /** Saving opens the confirmation instead; its button submits again with `confirmed` set. */
+    function beforeSave(): boolean {
+        if (confirmed) {
+            confirmed = false;
+            return true;
+        }
+        changes = null;
+        confirming = true;
+        void countChanges();
+        return false;
+    }
+
+    async function countChanges() {
+        if (!ruleForm) return;
+        const query = current ? `?rule=${current.id}` : '';
+        const xsrf = decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
+        const response = await fetch(`/transaction-rule-previews${query}`, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf },
+            body: JSON.stringify(ruleForm.getData()),
+        }).catch(() => null);
+        if (!confirming) return;
+        if (response?.ok) {
+            changes = ((await response.json()) as { count: number }).count;
+        } else {
+            // Invalid input: submit anyway, so the form shows the errors.
+            save();
+        }
+    }
+
+    function save() {
+        confirming = false;
+        confirmed = true;
+        ruleForm?.submit();
+    }
+
     type DraftCondition = RuleCondition & { key: number };
     type DraftGroup = { key: number; conditions: DraftCondition[] };
     let nextKey = 0;
@@ -151,6 +193,8 @@
         {#if editing !== null}
             {@const selectedCategory = categoryById.get(Number(draft.category_id))}
             <Form
+                bind:this={ruleForm}
+                onBefore={beforeSave}
                 action={current ? `/transaction-rules/${current.id}` : '/transaction-rules'}
                 method={current ? 'put' : 'post'}
                 options={{ preserveScroll: true }}
@@ -304,12 +348,33 @@
                         </div>
                         <div class="flex flex-col-reverse gap-2 sm:flex-row">
                             <Button variant="ghost" onclick={() => (editing = null)}>{t('common.cancel')}</Button>
-                            <Button type="submit" disabled={processing}>{current ? t('common.save_changes') : t('rules.add')}</Button>
+                            <Button type="submit" disabled={processing || confirming}>{current ? t('common.save_changes') : t('rules.add')}</Button>
                         </div>
                     </Dialog.Footer>
                 {/snippet}
             </Form>
         {/if}
+    </Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root open={confirming} onOpenChange={(open) => !open && (confirming = false)}>
+    <Dialog.Content class="sm:max-w-md">
+        <Dialog.Header>
+            <Dialog.Title>{t('rules.apply_title')}</Dialog.Title>
+            <Dialog.Description>
+                {#if changes === null}
+                    {t('rules.apply_checking')}
+                {:else if changes === 0}
+                    {t('rules.apply_none')}
+                {:else}
+                    {t('rules.apply_count', { count: changes })}
+                {/if}
+            </Dialog.Description>
+        </Dialog.Header>
+        <Dialog.Footer>
+            <Button variant="ghost" onclick={() => (confirming = false)}>{t('common.cancel')}</Button>
+            <Button disabled={changes === null} onclick={save}>{t('rules.apply_confirm')}</Button>
+        </Dialog.Footer>
     </Dialog.Content>
 </Dialog.Root>
 

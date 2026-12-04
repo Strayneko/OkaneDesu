@@ -8,5 +8,6 @@ pub mod gmail_connections;
 pub mod integrations;
 pub mod registrations;
 pub mod sessions;
+pub mod transaction_rule_previews;
 pub mod transaction_rules;
 pub mod transactions;

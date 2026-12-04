@@ -474,7 +474,15 @@
         "a_category": "a category",
         "active": "Rule is active",
         "delete_title": "Delete this rule?",
-        "delete_body": "Transactions it already categorised keep their category. New ones won't match it."
+        "delete_body": "Transactions it already categorised keep their category. New ones won't match it.",
+        "apply_title": "Save this rule?",
+        "apply_checking": "Checking which of your transactions it matches…",
+        "apply_none": "No existing transactions change category. New and imported ones will follow the rule.",
+        "apply_count": {
+            "one": "{count} existing transaction matches your rules and moves to a new category. Categories you picked by hand stay as they are.",
+            "other": "{count} existing transactions match your rules and move to a new category. Categories you picked by hand stay as they are."
+        },
+        "apply_confirm": "Save and apply"
     },
     "email_review": {
         "title": "Email review",
