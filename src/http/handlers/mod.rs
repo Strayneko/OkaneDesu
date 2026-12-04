@@ -1,6 +1,7 @@
 pub mod categories;
 pub mod dashboard;
 pub mod email_messages;
+pub mod email_reprocessings;
 pub mod financial_accounts;
 pub mod gmail_callbacks;
 pub mod gmail_connections;

@@ -155,7 +155,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, transaction: Tran
     Ok(redirect!(index))
 }
 
-async fn choices(user: &User) -> laravel::Result<(Vec<FinancialAccount>, Vec<Category>)> {
+pub(crate) async fn choices(user: &User) -> laravel::Result<(Vec<FinancialAccount>, Vec<Category>)> {
     let accounts = FinancialAccount::query()
         .filter(FinancialAccount::user_id.eq(user.id))
         .order_by(FinancialAccount::name)
