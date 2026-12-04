@@ -1,0 +1,277 @@
+use app::models::{
+    AuditAction, Category, CategorySource, FinancialAccount, Transaction, TransactionAudit, TransactionRule,
+    TransactionType, User,
+};
+use laravel::model::create;
+use laravel::testing::prelude::*;
+
+async fn user_with_account() -> laravel::Result<(User, FinancialAccount)> {
+    let user = User::factory().create().await?;
+    let account = FinancialAccount::factory()
+        .for_(FinancialAccount::user, &user)
+        .create()
+        .await?;
+
+    Ok((user, account))
+}
+
+fn form<'a>(account: &'a str, extra: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+    let mut fields = vec![
+        ("financial_account_id", account),
+        ("kind", "expense"),
+        ("amount", "25000"),
+        ("fee", ""),
+        ("description", "QRIS payment"),
+        ("counterparty", "Indomaret Sudirman"),
+        ("occurred_at", "2026-12-04T10:30"),
+        ("status", "confirmed"),
+        ("category_id", ""),
+    ];
+    for (key, value) in extra {
+        fields.retain(|(existing, _)| existing != key);
+        fields.push((key, value));
+    }
+    fields
+}
+
+async fn audits(transaction_id: laravel::str::Uuid) -> laravel::Result<Vec<TransactionAudit>> {
+    TransactionAudit::query()
+        .filter(TransactionAudit::transaction_id.eq(transaction_id))
+        .order_by(TransactionAudit::id)
+        .get()
+        .await
+}
+
+#[laravel::test]
+async fn guests_cannot_see_transactions(app: Application) {
+    app.get("/transactions").await.assert_redirect_to("/login");
+}
+
+#[laravel::test]
+async fn users_can_record_a_manual_transaction(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    let account_id = account.id.to_string();
+    let category_id = category.id.to_string();
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(&account_id, &[("category_id", &category_id), ("fee", "1000")]))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.amount.to_string(), "25000.00");
+    assert_eq!(transaction.fee.to_string(), "1000.00");
+    assert_eq!(transaction.currency, account.currency);
+    assert_eq!(transaction.category_id, Some(category.id));
+    assert_eq!(transaction.category_source, Some(CategorySource::Manual));
+    // 10:30 WIB is 03:30 UTC...
+    assert_eq!(transaction.occurred_at.to_string(), "2026-12-04T03:30:00Z");
+
+    let audits = audits(transaction.id).await?;
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0].action, AuditAction::Created);
+    assert_eq!(audits[0].changes["description"], "QRIS payment");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_transaction_needs_a_positive_amount_and_the_users_own_account(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let (_, foreign_account) = user_with_account().await?;
+    let foreign_id = foreign_account.id.to_string();
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(&foreign_id, &[("amount", "0")]))
+        .await
+        .assert_invalid(&["financial_account_id", "amount"]);
+
+    assert_eq!(Transaction::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_first_matching_rule_by_priority_categorizes(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let groceries = create!(Category::factory() { user: &user }).await?;
+    let shopping = create!(Category::factory() { user: &user }).await?;
+    let ignored = create!(Category::factory() { user: &user }).await?;
+
+    create!(TransactionRule::factory() { user: &user, category: &ignored, priority: 1, value: "indomaret", active: false })
+        .await?;
+    create!(TransactionRule::factory() {
+        user: &user,
+        category: &ignored,
+        priority: 2,
+        value: "indomaret",
+        transaction_type: TransactionType::Income,
+    })
+    .await?;
+    create!(TransactionRule::factory() { user: &user, category: &shopping, priority: 20, value: "indo" }).await?;
+    create!(TransactionRule::factory() { user: &user, category: &groceries, priority: 10, value: "INDOMARET  sudirman" })
+        .await?;
+
+    let account_id = account.id.to_string();
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(&account_id, &[]))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.category_id, Some(groceries.id));
+    assert_eq!(transaction.category_source, Some(CategorySource::Rule));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn updating_audits_only_the_changed_columns(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    let transaction = create!(Transaction::factory() {
+        user: &user,
+        financial_account: &account,
+        category_id: category.id,
+        category_source: CategorySource::Rule,
+        amount: "25000".parse::<laravel::numeric::Decimal>().unwrap(),
+        description: "QRIS payment",
+        counterparty: "Indomaret Sudirman",
+        occurred_at: "2026-12-04T03:30:00Z".parse::<laravel::time::Timestamp>().unwrap(),
+    })
+    .await?;
+    let (account_id, category_id) = (account.id.to_string(), category.id.to_string());
+
+    app.put(format!("/transactions/{}", transaction.id))
+        .acting_as(&user)
+        .form(form(&account_id, &[("amount", "30000"), ("category_id", &category_id)]))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let updated = Transaction::find_or_fail(transaction.id).await?;
+    assert_eq!(updated.amount.to_string(), "30000.00");
+    assert_eq!(updated.category_source, Some(CategorySource::Rule));
+
+    let audits = audits(transaction.id).await?;
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0].action, AuditAction::Updated);
+    assert_eq!(
+        audits[0].changes,
+        json!({ "amount": { "from": "25000.00", "to": "30000.00" } })
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn deleting_keeps_an_audit_of_the_transaction(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let transaction = create!(Transaction::factory() { user: &user, financial_account: &account }).await?;
+
+    app.delete(format!("/transactions/{}", transaction.id))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/transactions");
+
+    app.assert_model_missing(&transaction).await;
+    let audits = audits(transaction.id).await?;
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0].action, AuditAction::Deleted);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn other_users_transactions_are_not_found(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let (owner, owner_account) = user_with_account().await?;
+    let transaction = create!(Transaction::factory() { user: &owner, financial_account: &owner_account }).await?;
+    let url = format!("/transactions/{}", transaction.id);
+    let account_id = account.id.to_string();
+
+    app.get(format!("{url}/edit")).acting_as(&user).await.assert_not_found();
+    app.put(&url)
+        .acting_as(&user)
+        .form(form(&account_id, &[]))
+        .await
+        .assert_not_found();
+    app.delete(&url).acting_as(&user).await.assert_not_found();
+
+    app.assert_model_exists(&transaction).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let (stranger, stranger_account) = user_with_account().await?;
+    let at = |value: &str| value.parse::<laravel::time::Timestamp>().unwrap();
+
+    create!(Transaction::factory() {
+        user: &user,
+        financial_account: &account,
+        description: "Gaji Desember",
+        kind: TransactionType::Income,
+        occurred_at: at("2026-12-01T02:00:00Z"),
+    })
+    .await?;
+    create!(Transaction::factory() {
+        user: &user,
+        financial_account: &account,
+        description: "Kopi",
+        counterparty: "Kopi Kenangan",
+        occurred_at: at("2026-11-30T18:00:00Z"),
+    })
+    .await?;
+    create!(Transaction::factory() { user: &stranger, financial_account: &stranger_account, description: "Kopi" })
+        .await?;
+
+    app.get("/transactions")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("transactions/Index")
+        .equals("transactions.total", 2);
+
+    app.get("/transactions?search=kenangan")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("transactions.data", 1)
+        .equals("transactions.data.0.description", "Kopi");
+
+    app.get("/transactions?kind=income&kind_typo=1")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("transactions.data", 1)
+        .equals("transactions.data.0.description", "Gaji Desember");
+
+    // 2026-11-30T18:00Z is already 1 December in WIB...
+    app.get("/transactions?from=2026-12-01&to=2026-12-01")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("transactions.data", 2);
+
+    for _ in 0..25 {
+        create!(Transaction::factory() { user: &user, financial_account: &account }).await?;
+    }
+    app.get("/transactions?page=2")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("transactions.current_page", 2)
+        .has_count("transactions.data", 2);
+
+    Ok(())
+}
