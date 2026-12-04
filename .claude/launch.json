@@ -2,7 +2,7 @@
     "version": "0.0.1",
     "configurations": [
         {
-            "name": "fintrack",
+            "name": "okanedesu",
             "url": "http://localhost:8000"
         }
     ]

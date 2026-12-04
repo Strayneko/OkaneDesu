@@ -1,6 +1,6 @@
 x-app: &app
     build: .
-    image: fintrack
+    image: okanedesu
     env_file: .env
     environment:
         DATABASE_URL: postgres://fintrack:${DB_PASSWORD:?set DB_PASSWORD in .env}@postgres:5432/fintrack
