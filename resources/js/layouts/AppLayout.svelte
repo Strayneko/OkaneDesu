@@ -1,14 +1,11 @@
 <script lang="ts">
     import { Link, page } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
-    import ChartPie from '@lucide/svelte/icons/chart-pie';
     import Landmark from '@lucide/svelte/icons/landmark';
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import ListFilter from '@lucide/svelte/icons/list-filter';
     import LogOut from '@lucide/svelte/icons/log-out';
     import Mail from '@lucide/svelte/icons/mail';
-    import PiggyBank from '@lucide/svelte/icons/piggy-bank';
-    import Settings from '@lucide/svelte/icons/settings';
     import Tags from '@lucide/svelte/icons/tags';
     import type { Snippet } from 'svelte';
     import * as Sidebar from '@/components/ui/sidebar';
@@ -27,10 +24,7 @@
         { title: 'Accounts', href: '/financial-accounts', icon: Landmark },
         { title: 'Categories', href: '/categories', icon: Tags },
         { title: 'Rules', href: '/transaction-rules', icon: ListFilter },
-        { title: 'Analytics', href: '/analytics', icon: ChartPie },
-        { title: 'Budgets', href: '/budgets', icon: PiggyBank },
         { title: 'Integrations', href: '/integrations', icon: Mail },
-        { title: 'Settings', href: '/settings', icon: Settings },
     ];
 
     const user = $derived((page.props as unknown as SharedProps).auth.user);
