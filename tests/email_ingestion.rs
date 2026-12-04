@@ -1,8 +1,8 @@
 use app::actions;
 use app::jobs::ProcessEmail;
 use app::models::{
-    CategorySource, EmailMessage, EmailStatus, FinancialAccount, Integration, SyncKind, SyncRun, Transaction,
-    TransactionRule, TransactionSource, User,
+    AuditAction, CategorySource, EmailMessage, EmailStatus, FinancialAccount, Integration, SyncKind, SyncRun,
+    Transaction, TransactionAudit, TransactionRule, TransactionSource, TransactionType, User,
 };
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -393,5 +393,45 @@ async fn an_email_whose_processing_gave_up_shows_as_failed(_app: Application) ->
         EmailStatus::Processed,
         "a recorded email is not marked failed"
     );
+    Ok(())
+}
+
+#[laravel::test(app = with_gmail)]
+async fn an_email_for_a_hand_entered_transaction_links_to_it(app: Application) -> laravel::Result<()> {
+    let _http = fake_gmail(SAMPLE, SIGNED);
+    let (user, integration) = setup().await?;
+    let account = create!(FinancialAccount::factory() { user: &user, account_mask: "1234xxxx56" }).await?;
+    // Entered by hand later the same day, at a rounded time.
+    let manual = create!(Transaction::factory() {
+        user: &user,
+        financial_account: &account,
+        kind: TransactionType::Expense,
+        amount: "36000".parse::<laravel::numeric::Decimal>()?,
+        occurred_at: received_at() + 3.hours(),
+    })
+    .await?;
+    // A different amount is a different transaction.
+    create!(Transaction::factory() {
+        user: &user,
+        financial_account: &account,
+        kind: TransactionType::Expense,
+        amount: "36500".parse::<laravel::numeric::Decimal>()?,
+        occurred_at: received_at(),
+    })
+    .await?;
+    let email = pending_email(&integration, "m1").await?;
+
+    let email = process(&app, &email).await?;
+
+    assert_eq!(email.status, EmailStatus::Duplicate);
+    app.assert_database_count("transactions", 2).await;
+    let manual = Transaction::find(manual.id).await?.unwrap();
+    assert_eq!(manual.bank_reference.as_deref(), Some(REFERENCE));
+    assert_eq!(manual.email_message_id, Some(email.id));
+    assert_eq!(manual.source, TransactionSource::Manual);
+    let audit = TransactionAudit::first_where(TransactionAudit::transaction_id.eq(manual.id))
+        .await?
+        .unwrap();
+    assert_eq!(audit.action, AuditAction::Updated);
     Ok(())
 }

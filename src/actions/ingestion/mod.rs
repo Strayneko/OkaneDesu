@@ -1,6 +1,7 @@
 mod dismiss_email;
 mod fail_email_processing;
 mod find_or_create_bca_account;
+mod link_manual_transaction;
 mod parse_mybca_email;
 mod process_email;
 mod prune_old_sync_runs;
@@ -13,6 +14,7 @@ mod settle_email;
 pub use dismiss_email::dismiss_email;
 pub use fail_email_processing::fail_email_processing;
 pub use find_or_create_bca_account::find_or_create_bca_account;
+pub use link_manual_transaction::link_manual_transaction;
 pub use parse_mybca_email::{PARSER, PARSER_VERSION, ParsedTransaction, Rejection, parse_mybca_email};
 pub use process_email::process_email;
 pub use prune_old_sync_runs::prune_old_sync_runs;

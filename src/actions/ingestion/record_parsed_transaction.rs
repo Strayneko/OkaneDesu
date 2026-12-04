@@ -1,10 +1,10 @@
 use laravel::model::create;
 
-use crate::actions::ingestion::{ParsedTransaction, find_or_create_bca_account};
+use crate::actions::ingestion::{ParsedTransaction, find_or_create_bca_account, link_manual_transaction};
 use crate::actions::transactions::{AuditChange, RuleSubject, match_rule_category, record_transaction_audit};
 use crate::models::{CategorySource, EmailMessage, EmailStatus, Transaction, TransactionSource, User};
 
-/// Records a parsed email as a transaction unless its reference is already on that account.
+/// Records a parsed email as a transaction unless its reference, or a matching hand-entered one, is already on that account.
 /// Returns the email's new status and, for review, the reason. Run it inside a database transaction.
 pub async fn record_parsed_transaction(
     user: &User,
@@ -47,6 +47,10 @@ pub async fn record_parsed_transaction(
                 )),
             )
         });
+    }
+
+    if link_manual_transaction(user, email, parsed, &account).await? {
+        return Ok((EmailStatus::Duplicate, None));
     }
 
     let subject = RuleSubject {
