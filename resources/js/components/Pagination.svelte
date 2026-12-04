@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
+    import Trans from '@/components/Trans.svelte';
     import { Link } from '@inertiajs/svelte';
     import ChevronLeft from '@lucide/svelte/icons/chevron-left';
     import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -11,7 +13,7 @@
         noun?: string;
     }
 
-    let { paginator, noun = 'results' }: Props = $props();
+    let { paginator, noun = t('pagination.results') }: Props = $props();
 
     // The server's first and last links are previous and next; the rest are page numbers and gaps.
     const pages = $derived(paginator.links.slice(1, -1));
@@ -23,21 +25,22 @@
 <!-- Inertia's Link caches its href on mount, so remount when filters change the page URLs under preserveState -->
 {#key paginator.links}
 {#if paginator.total > 0}
-    <nav class="flex flex-col items-center justify-between gap-3 sm:flex-row" aria-label="Pagination">
+    <nav class="flex flex-col items-center justify-between gap-3 sm:flex-row" aria-label={t('pagination.label')}>
         <p class="text-sm text-subtle">
-            Showing <span class="font-mono text-foreground tabular-nums">{paginator.from}–{paginator.to}</span> of
-            <span class="font-mono text-foreground tabular-nums">{paginator.total.toLocaleString('id-ID')}</span>
-            {noun}
+            <Trans text={t('pagination.showing', { noun })}>
+                {#snippet range()}<span class="font-mono text-foreground tabular-nums">{paginator.from}–{paginator.to}</span>{/snippet}
+                {#snippet total()}<span class="font-mono text-foreground tabular-nums">{paginator.total.toLocaleString('id-ID')}</span>{/snippet}
+            </Trans>
         </p>
 
         {#if paginator.last_page > 1}
             <div class="flex items-center gap-1">
                 {#if paginator.prev_page_url}
                     <Link href={paginator.prev_page_url} class={cn(step, idle, 'gap-1 pr-3 pl-2')} rel="prev">
-                        <ChevronLeft class="size-4" />Newer
+                        <ChevronLeft class="size-4" />{t('pagination.newer')}
                     </Link>
                 {:else}
-                    <span class={cn(step, off, 'gap-1 pr-3 pl-2')} aria-disabled="true"><ChevronLeft class="size-4" />Newer</span>
+                    <span class={cn(step, off, 'gap-1 pr-3 pl-2')} aria-disabled="true"><ChevronLeft class="size-4" />{t('pagination.newer')}</span>
                 {/if}
 
                 <ol class="hidden items-center gap-1 sm:flex">
@@ -56,7 +59,7 @@
                                 <Link
                                     href={link.url ?? ''}
                                     class={cn(step, idle, 'min-w-8 px-2 font-mono tabular-nums')}
-                                    aria-label="Page {link.page}"
+                                    aria-label={t('pagination.page', { page: link.page ?? '' })}
                                 >
                                     {link.page}
                                 </Link>
@@ -65,16 +68,18 @@
                     {/each}
                 </ol>
                 <span class="px-2 text-sm text-subtle sm:hidden">
-                    Page <span class="font-mono text-foreground tabular-nums">{paginator.current_page}</span> of
-                    <span class="font-mono tabular-nums">{paginator.last_page}</span>
+                    <Trans text={t('pagination.page_of')}>
+                        {#snippet current()}<span class="font-mono text-foreground tabular-nums">{paginator.current_page}</span>{/snippet}
+                        {#snippet last()}<span class="font-mono tabular-nums">{paginator.last_page}</span>{/snippet}
+                    </Trans>
                 </span>
 
                 {#if paginator.next_page_url}
                     <Link href={paginator.next_page_url} class={cn(step, idle, 'gap-1 pr-2 pl-3')} rel="next">
-                        Older<ChevronRight class="size-4" />
+                        {t('pagination.older')}<ChevronRight class="size-4" />
                     </Link>
                 {:else}
-                    <span class={cn(step, off, 'gap-1 pr-2 pl-3')} aria-disabled="true">Older<ChevronRight class="size-4" /></span>
+                    <span class={cn(step, off, 'gap-1 pr-2 pl-3')} aria-disabled="true">{t('pagination.older')}<ChevronRight class="size-4" /></span>
                 {/if}
             </div>
         {/if}

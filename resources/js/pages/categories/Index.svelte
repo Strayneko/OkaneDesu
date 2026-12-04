@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Form, page, router } from '@inertiajs/svelte';
     import Pencil from '@lucide/svelte/icons/pencil';
     import Plus from '@lucide/svelte/icons/plus';
@@ -28,26 +29,23 @@
     let deleting = $state<Category | null>(null);
 
     const deleteError = $derived((page.props.errors as Record<string, string> | undefined)?.category);
-    const groups: { kind: CategoryKind; title: string; description: string }[] = [
-        { kind: 'expense', title: 'Spending', description: 'Where money goes' },
-        { kind: 'income', title: 'Income', description: 'Where money comes from' },
-    ];
+    const kinds: CategoryKind[] = ['expense', 'income'];
     const current = $derived(editing === 'new' ? null : editing);
 </script>
 
 <AppLayout>
-    <PageHeader title="Categories" description="Group transactions so the overview can show where your money goes. Rules fill them in automatically.">
+    <PageHeader title={t('categories.title')} description={t('categories.description')}>
         {#snippet actions()}
-            <Button onclick={() => (editing = 'new')}><Plus />New category</Button>
+            <Button onclick={() => (editing = 'new')}><Plus />{t('categories.new')}</Button>
         {/snippet}
     </PageHeader>
 
     {#if deleteError}<Notice tone="negative">{deleteError}</Notice>{/if}
 
     <div class="grid items-start gap-6 lg:grid-cols-2">
-        {#each groups as group (group.kind)}
-            {@const rows = categories.filter((category) => category.kind === group.kind)}
-            <Panel title={group.title} description={group.description} flush>
+        {#each kinds as kind (kind)}
+            {@const rows = categories.filter((category) => category.kind === kind)}
+            <Panel title={t(`categories.groups.${kind}.title`)} description={t(`categories.groups.${kind}.description`)} flush>
                 {#if rows.length}
                     <ul class="border-t">
                         {#each rows as category (category.id)}
@@ -55,10 +53,10 @@
                                 <span class="size-2.5 shrink-0 rounded-full" style:background-color={category.color ?? 'var(--chart-4)'}></span>
                                 <span class="min-w-0 flex-1 truncate text-sm">{category.name}</span>
                                 <div class="flex gap-0.5 opacity-100 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
-                                    <Button variant="ghost" size="icon-sm" aria-label="Edit {category.name}" onclick={() => (editing = category)}>
+                                    <Button variant="ghost" size="icon-sm" aria-label={t('categories.edit', { name: category.name })} onclick={() => (editing = category)}>
                                         <Pencil />
                                     </Button>
-                                    <Button variant="ghost" size="icon-sm" aria-label="Delete {category.name}" onclick={() => (deleting = category)}>
+                                    <Button variant="ghost" size="icon-sm" aria-label={t('categories.delete', { name: category.name })} onclick={() => (deleting = category)}>
                                         <Trash />
                                     </Button>
                                 </div>
@@ -66,7 +64,7 @@
                         {/each}
                     </ul>
                 {:else}
-                    <EmptyState icon={Tags} title="No {group.title.toLowerCase()} categories" />
+                    <EmptyState icon={Tags} title={t(`categories.groups.${kind}.empty`)} />
                 {/if}
             </Panel>
         {/each}
@@ -76,7 +74,7 @@
 <Dialog.Root open={editing !== null} onOpenChange={(open) => !open && (editing = null)}>
     <Dialog.Content>
         <Dialog.Header>
-            <Dialog.Title>{current ? `Edit ${current.name}` : 'New category'}</Dialog.Title>
+            <Dialog.Title>{current ? t('categories.edit', { name: current.name }) : t('categories.new')}</Dialog.Title>
         </Dialog.Header>
         {#if editing !== null}
             <Form
@@ -88,22 +86,23 @@
             >
                 {#snippet children({ errors, processing })}
                     <div class="grid gap-4 sm:grid-cols-[1fr_4.5rem]">
-                        <Field id="name" label="Name" error={errors.name}>
+                        <Field id="name" label={t('common.name')} error={errors.name}>
                             <Input id="name" name="name" value={current?.name ?? ''} required />
                         </Field>
-                        <Field id="color" label="Colour" error={errors.color}>
+                        <Field id="color" label={t('categories.colour')} error={errors.color}>
                             <Input id="color" name="color" type="color" value={current?.color ?? '#737373'} class="cursor-pointer p-1" />
                         </Field>
                     </div>
-                    <Field id="kind" label="Used for" error={errors.kind}>
+                    <Field id="kind" label={t('categories.used_for')} error={errors.kind}>
                         <NativeSelect.Root id="kind" name="kind" value={current?.kind ?? 'expense'} class="w-full">
-                            <NativeSelect.Option value="expense">Spending</NativeSelect.Option>
-                            <NativeSelect.Option value="income">Income</NativeSelect.Option>
+                            {#each kinds as kind (kind)}
+                                <NativeSelect.Option value={kind}>{t(`categories.groups.${kind}.title`)}</NativeSelect.Option>
+                            {/each}
                         </NativeSelect.Root>
                     </Field>
                     <Dialog.Footer>
-                        <Button variant="ghost" onclick={() => (editing = null)}>Cancel</Button>
-                        <Button type="submit" disabled={processing}>{current ? 'Save changes' : 'Add category'}</Button>
+                        <Button variant="ghost" onclick={() => (editing = null)}>{t('common.cancel')}</Button>
+                        <Button type="submit" disabled={processing}>{current ? t('common.save_changes') : t('categories.add')}</Button>
                     </Dialog.Footer>
                 {/snippet}
             </Form>
@@ -113,9 +112,9 @@
 
 <ConfirmDialog
     open={deleting !== null}
-    title="Delete {deleting?.name}?"
-    description="This can't be undone. A category that transactions or rules still use can't be deleted."
-    confirmLabel="Delete category"
+    title={t('categories.delete_title', { name: deleting?.name ?? '' })}
+    description={t('categories.delete_body')}
+    confirmLabel={t('categories.delete_confirm')}
     onConfirm={() => {
         if (deleting) router.delete(`/categories/${deleting.id}`, { preserveScroll: true, onFinish: () => (deleting = null) });
     }}

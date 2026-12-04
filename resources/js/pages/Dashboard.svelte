@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Link, router } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -95,9 +96,8 @@
     const index = $derived(periods.indexOf(period.start));
     const older = $derived(periods[index + 1]);
     const newer = $derived(index > 0 ? periods[index - 1] : undefined);
-    const noun = $derived(period.kind === 'week' ? 'week' : 'month');
-    const named = $derived(isCurrent ? `this ${noun}` : label);
-    const title = $derived(isCurrent ? `This ${noun}` : label);
+    const named = $derived(isCurrent ? t(`dashboard.period.${period.kind}.this_lower`) : label);
+    const title = $derived(isCurrent ? t(`dashboard.period.${period.kind}.this`) : label);
 
     const href = (kind: PeriodKind, date: string) => `/dashboard?period=${kind}&date=${date}`;
     const visit = (url: string) => router.visit(url, { preserveScroll: true });
@@ -124,7 +124,7 @@
                 const partial = from > monday || to < sunday;
                 result.push({
                     key: iso(from),
-                    label: `Week ${result.length + 1}`,
+                    label: t('dashboard.week_number', { number: result.length + 1 }),
                     range,
                     from,
                     to,
@@ -194,7 +194,7 @@
                     const category = row.category_id ? categoryById.get(row.category_id) : undefined;
                     return {
                         key: `${row.category_id}-${row.currency}`,
-                        name: category?.name ?? 'Uncategorized',
+                        name: category?.name ?? t('common.uncategorized'),
                         color: category?.color ?? UNCATEGORIZED,
                         total: row.total,
                         share: total ? Number(row.total) / total : 0,
@@ -206,19 +206,18 @@
 
     const direction = { income: 'in', expense: 'out', transfer: 'move' } as const;
     const integrationTone = { active: 'positive', revoked: 'negative', error: 'negative' } as const;
-    const integrationLabel = { active: 'Connected', revoked: 'Access revoked', error: 'Sync error' } as const;
 </script>
 
 <AppLayout>
-    <PageHeader title={label} description="What you spent and earned in a week or month, what's in each account, and anything that needs you.">
+    <PageHeader title={label} description={t('dashboard.description')}>
         {#snippet actions()}
-            <Link href="/transactions/create" class={buttonVariants()}><Plus />New transaction</Link>
+            <Link href="/transactions/create" class={buttonVariants()}><Plus />{t('common.new_transaction')}</Link>
         {/snippet}
     </PageHeader>
 
-    <nav class="flex flex-wrap items-center gap-2" aria-label="Period">
-        <div class="flex rounded-lg border p-0.5" role="group" aria-label="Show by">
-            {#each [{ kind: 'week', text: 'Week' }, { kind: 'month', text: 'Month' }] as option (option.kind)}
+    <nav class="flex flex-wrap items-center gap-2" aria-label={t('dashboard.period_nav')}>
+        <div class="flex rounded-lg border p-0.5" role="group" aria-label={t('dashboard.show_by')}>
+            {#each [{ kind: 'week', text: t('dashboard.week') }, { kind: 'month', text: t('dashboard.month') }] as option (option.kind)}
                 <Link
                     href={href(option.kind as PeriodKind, period.kind === option.kind ? period.start : isCurrent ? today : period.start)}
                     preserveScroll
@@ -234,7 +233,7 @@
         </div>
         <div class="flex items-center gap-1">
             {#if older}
-                <Link href={href(period.kind, older)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label="Previous {noun}">
+                <Link href={href(period.kind, older)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${period.kind}.previous`)}>
                     <ChevronLeft />
                 </Link>
             {:else}
@@ -242,17 +241,21 @@
             {/if}
             <NativeSelect.Root
                 value={period.start}
-                aria-label="Choose a {noun}"
+                aria-label={t(`dashboard.period.${period.kind}.choose`)}
                 onchange={(event: Event) => visit(href(period.kind, (event.currentTarget as HTMLSelectElement).value))}
             >
                 {#each periods as start, position (start)}
                     <NativeSelect.Option value={start}>
-                        {position === 0 ? `This ${noun}` : position === 1 ? `Last ${noun}` : periodLabel(period.kind, start)}
+                        {position === 0
+                            ? t(`dashboard.period.${period.kind}.this`)
+                            : position === 1
+                              ? t(`dashboard.period.${period.kind}.last`)
+                              : periodLabel(period.kind, start)}
                     </NativeSelect.Option>
                 {/each}
             </NativeSelect.Root>
             {#if newer}
-                <Link href={href(period.kind, newer)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label="Next {noun}">
+                <Link href={href(period.kind, newer)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${period.kind}.next`)}>
                     <ChevronRight />
                 </Link>
             {:else}
@@ -260,28 +263,28 @@
             {/if}
         </div>
         {#if !isCurrent}
-            <Link href={href(period.kind, today)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'sm' })}>Back to this {noun}</Link>
+            <Link href={href(period.kind, today)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t(`dashboard.period.${period.kind}.back`)}</Link>
         {/if}
     </nav>
 
     {#if review_count > 0}
         <Notice tone="warning">
-            {review_count} imported email{review_count === 1 ? '' : 's'} couldn't be recorded automatically.
+            {t('dashboard.review_notice', { count: review_count })}
             {#snippet actions()}
-                <Link href="/email-messages" class={buttonVariants({ variant: 'outline', size: 'sm' })}>Review emails</Link>
+                <Link href="/email-messages" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('dashboard.review_emails')}</Link>
             {/snippet}
         </Notice>
     {/if}
 
     <div class="grid gap-6 lg:grid-cols-3">
         <Panel
-            title="Spending"
-            description="Expenses {period.kind === 'week' ? 'per day' : 'per week'} in {named}, leaving out transfers and reversed payments{period.kind === 'month' ? '. Weeks stop at the edges of the month.' : ''}"
+            title={t('dashboard.spending.title')}
+            description={t(`dashboard.spending.description.${period.kind}`, { period: named })}
             class="lg:col-span-2"
         >
             {#each spendingBars as group (group.currency)}
                 <div class="flex flex-col gap-5">
-                    <ul class="flex flex-col gap-4" aria-label="Spending in {group.currency}">
+                    <ul class="flex flex-col gap-4" aria-label={t('dashboard.spending.in_currency', { currency: group.currency })}>
                         {#each group.bars as bar (bar.key)}
                             <li class={cn('flex flex-col gap-1.5', bar.future && 'opacity-50')}>
                                 <div class="flex items-baseline justify-between gap-3">
@@ -298,10 +301,10 @@
                                             <span class="text-sm font-medium">{bar.label}</span>
                                         {/if}
                                         <span class="truncate text-xs text-muted-foreground">
-                                            {bar.range}{bar.partOf ? ` · part of ${bar.partOf}` : ''}
+                                            {bar.range}{bar.partOf ? ` · ${t('dashboard.part_of', { range: bar.partOf })}` : ''}
                                         </span>
                                         {#if bar.current}
-                                            <Tag tone="stamp">{period.kind === 'week' ? 'Today' : 'This week'}</Tag>
+                                            <Tag tone="stamp">{t(`dashboard.spending.current.${period.kind}`)}</Tag>
                                         {/if}
                                     </div>
                                     <Money amount={bar.total} currency={group.currency} class="text-sm font-medium" />
@@ -319,16 +322,16 @@
                     </ul>
                     <dl class="grid grid-cols-2 gap-4 border-t pt-4 sm:grid-cols-3">
                         <div class="flex flex-col gap-1">
-                            <dt class="text-xs text-muted-foreground">Total</dt>
+                            <dt class="text-xs text-muted-foreground">{t('common.total')}</dt>
                             <dd><Money amount={group.total} currency={group.currency} class="text-lg font-medium" /></dd>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <dt class="text-xs text-muted-foreground">Daily average over {elapsedDays} day{elapsedDays === 1 ? '' : 's'}</dt>
+                            <dt class="text-xs text-muted-foreground">{t('dashboard.spending.daily_average', { count: elapsedDays })}</dt>
                             <dd><Money amount={group.dailyAverage} currency={group.currency} class="text-lg font-medium" /></dd>
                         </div>
                         {#if group.today !== null}
                             <div class="flex flex-col gap-1">
-                                <dt class="text-xs text-muted-foreground">Today</dt>
+                                <dt class="text-xs text-muted-foreground">{t('common.today')}</dt>
                                 <dd><Money amount={group.today} currency={group.currency} class="text-lg font-medium" /></dd>
                             </div>
                         {/if}
@@ -337,20 +340,20 @@
             {/each}
         </Panel>
 
-        <Panel {title} description="Money in and out in {named}">
+        <Panel {title} description={t('dashboard.totals.description', { period: named })}>
             {#each totalRows as row (row.currency)}
                 {@const net = Number(row.income) - Number(row.expense)}
                 <dl class="flex flex-col">
                     <div class="flex h-11 items-center justify-between gap-3 border-b">
-                        <dt class="text-sm text-subtle">Money in</dt>
+                        <dt class="text-sm text-subtle">{t('dashboard.totals.money_in')}</dt>
                         <dd><Money amount={row.income} currency={row.currency} direction={Number(row.income) > 0 ? 'in' : undefined} class="text-sm" /></dd>
                     </div>
                     <div class="flex h-11 items-center justify-between gap-3 border-b">
-                        <dt class="text-sm text-subtle">Money out</dt>
+                        <dt class="text-sm text-subtle">{t('dashboard.totals.money_out')}</dt>
                         <dd><Money amount={row.expense} currency={row.currency} direction={Number(row.expense) > 0 ? 'out' : undefined} class="text-sm" /></dd>
                     </div>
                     <div class="flex flex-col gap-2 pt-4">
-                        <dt class="text-sm text-subtle">Net</dt>
+                        <dt class="text-sm text-subtle">{t('dashboard.totals.net')}</dt>
                         <dd class="w-fit ledger-total">
                             <Money
                                 amount={Math.abs(net)}
@@ -366,10 +369,10 @@
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        <Panel title="Where it went" description="Spending by category in {named}" class="lg:col-span-2">
+        <Panel title={t('dashboard.where.title')} description={t('dashboard.where.description', { period: named })} class="lg:col-span-2">
             {#each spendingByCurrency as group (group.currency)}
                 <div class="flex flex-col gap-5">
-                    <div class="flex h-3 w-full gap-0.5 overflow-hidden rounded-md" role="img" aria-label="Share of spending by category">
+                    <div class="flex h-3 w-full gap-0.5 overflow-hidden rounded-md" role="img" aria-label={t('dashboard.where.share')}>
                         {#each group.rows as row (row.key)}
                             <div
                                 class="h-full first:rounded-l-md last:rounded-r-md"
@@ -394,15 +397,15 @@
                     </ol>
                 </div>
             {:else}
-                <EmptyState icon={ArrowLeftRight} title="No spending in {named}">
-                    Expenses show up here, split by category, as emails are imported or you add them.
+                <EmptyState icon={ArrowLeftRight} title={t('dashboard.where.empty_title', { period: named })}>
+                    {t('dashboard.where.empty_body')}
                 </EmptyState>
             {/each}
         </Panel>
 
-        <Panel title="Balances" description="Calculated from your transactions" flush>
+        <Panel title={t('dashboard.balances.title')} description={t('dashboard.balances.description')} flush>
             {#snippet actions()}
-                <Link href="/financial-accounts" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>Accounts</Link>
+                <Link href="/financial-accounts" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('dashboard.balances.accounts')}</Link>
             {/snippet}
             {#if balances.length}
                 <ul class="flex flex-col border-t">
@@ -414,9 +417,12 @@
                             </div>
                             {#if balance.confirmed !== null}
                                 <span class="text-xs text-muted-foreground">
-                                    Bank showed {money(balance.confirmed, balance.currency)}{balance.confirmed_at
-                                        ? ` on ${dateTime(balance.confirmed_at)}`
-                                        : ''}
+                                    {balance.confirmed_at
+                                        ? t('dashboard.balances.bank_showed_on', {
+                                              amount: money(balance.confirmed, balance.currency),
+                                              date: dateTime(balance.confirmed_at),
+                                          })
+                                        : t('dashboard.balances.bank_showed', { amount: money(balance.confirmed, balance.currency) })}
                                 </span>
                             {/if}
                         </li>
@@ -425,16 +431,16 @@
                 <div class="flex flex-col gap-1 px-5 py-4">
                     {#each balanceTotals as [currency, total] (currency)}
                         <div class="flex items-baseline justify-between gap-3">
-                            <span class="text-sm text-subtle">Total</span>
+                            <span class="text-sm text-subtle">{t('common.total')}</span>
                             <span class="ledger-total"><Money amount={total} {currency} class="text-lg font-medium" /></span>
                         </div>
                     {/each}
                 </div>
             {:else}
-                <EmptyState icon={Landmark} title="No accounts yet">
-                    Add your bank account so imported emails have somewhere to land.
+                <EmptyState icon={Landmark} title={t('dashboard.balances.empty_title')}>
+                    {t('dashboard.balances.empty_body')}
                     {#snippet action()}
-                        <Link href="/financial-accounts/create" class={buttonVariants({ variant: 'outline', size: 'sm' })}>Add account</Link>
+                        <Link href="/financial-accounts/create" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('common.add_account')}</Link>
                     {/snippet}
                 </EmptyState>
             {/if}
@@ -442,10 +448,10 @@
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        <Panel title="Latest transactions" description="In {named}" flush class="lg:col-span-2">
+        <Panel title={t('dashboard.latest.title')} description={t('dashboard.latest.description', { period: named })} flush class="lg:col-span-2">
             {#snippet actions()}
                 <Link href="/transactions?from={period.start}&to={period.end}" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-                    All transactions<ChevronRight />
+                    {t('dashboard.latest.all')}<ChevronRight />
                 </Link>
             {/snippet}
             {#if recent.length}
@@ -470,7 +476,7 @@
                                     </span>
                                 </div>
                                 {#if transaction.status !== 'confirmed'}
-                                    <Tag tone={transaction.status === 'pending' ? 'warning' : 'neutral'} class="capitalize">{transaction.status}</Tag>
+                                    <Tag tone={transaction.status === 'pending' ? 'warning' : 'neutral'}>{t(`enums.transaction_status.${transaction.status}`)}</Tag>
                                 {/if}
                                 <Money amount={transaction.amount} currency={transaction.currency} direction={direction[transaction.kind]} class="text-sm" />
                             </Link>
@@ -478,34 +484,34 @@
                     {/each}
                 </ul>
             {:else}
-                <EmptyState icon={ArrowLeftRight} title="No transactions in {named}">
-                    Connect Gmail to import bank emails, or add one by hand.
+                <EmptyState icon={ArrowLeftRight} title={t('dashboard.latest.empty_title', { period: named })}>
+                    {t('dashboard.latest.empty_body')}
                 </EmptyState>
             {/if}
         </Panel>
 
-        <Panel title="Gmail sync" description="Imports bank notification emails">
+        <Panel title={t('dashboard.gmail.title')} description={t('dashboard.gmail.description')}>
             {#snippet actions()}
-                <Link href="/integrations" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>Manage</Link>
+                <Link href="/integrations" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('dashboard.gmail.manage')}</Link>
             {/snippet}
             {#each integrations as integration (integration.id)}
                 <div class="flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
                         <span class="truncate text-sm">{integration.email}</span>
-                        <Tag tone={integrationTone[integration.status]} dot>{integrationLabel[integration.status]}</Tag>
+                        <Tag tone={integrationTone[integration.status]} dot>{t(`enums.integration_status.${integration.status}`)}</Tag>
                     </div>
                     <span class="text-xs text-muted-foreground">
-                        {integration.last_synced_at ? `Last synced ${ago(integration.last_synced_at)}` : 'Not synced yet'}
+                        {integration.last_synced_at ? t('common.last_synced', { ago: ago(integration.last_synced_at) }) : t('common.not_synced')}
                     </span>
                     {#if integration.last_error}
                         <span class="text-xs text-negative">{integration.last_error}</span>
                     {/if}
                 </div>
             {:else}
-                <EmptyState icon={RefreshCw} title="Gmail isn't connected">
-                    Connect it to import bank emails automatically.
+                <EmptyState icon={RefreshCw} title={t('dashboard.gmail.empty_title')}>
+                    {t('dashboard.gmail.empty_body')}
                     {#snippet action()}
-                        <Link href="/integrations" class={buttonVariants({ variant: 'outline', size: 'sm' })}>Connect Gmail</Link>
+                        <Link href="/integrations" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('common.connect_gmail')}</Link>
                     {/snippet}
                 </EmptyState>
             {/each}

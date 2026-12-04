@@ -1,7 +1,9 @@
+import { DATE_LOCALE, LANGUAGE, t } from '@/lib/i18n';
+
+export { DATE_LOCALE };
+
 export const TIMEZONE = 'Asia/Jakarta';
 const LOCALE = 'id-ID';
-/** Dates and day names read in English; day-month order and 24-hour time stay as in Indonesia. */
-export const DATE_LOCALE = 'en-GB';
 
 export function money(amount: string | number, currency = 'IDR'): string {
     const digits = currency === 'IDR' ? 0 : 2;
@@ -42,8 +44,8 @@ export function time(timestamp: string): string {
 /** "2 hours ago", falling back to a full date after a week. */
 export function ago(timestamp: string): string {
     const seconds = (Date.now() - Date.parse(timestamp)) / 1000;
-    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-    if (seconds < 60) return 'just now';
+    const rtf = new Intl.RelativeTimeFormat(LANGUAGE, { numeric: 'auto' });
+    if (seconds < 60) return t('common.just_now');
     if (seconds < 3600) return rtf.format(-Math.round(seconds / 60), 'minute');
     if (seconds < 86_400) return rtf.format(-Math.round(seconds / 3600), 'hour');
     if (seconds < 7 * 86_400) return rtf.format(-Math.round(seconds / 86_400), 'day');

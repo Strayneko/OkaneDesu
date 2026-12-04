@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Button } from '@/components/ui/button';
     import * as Dialog from '@/components/ui/dialog';
 
@@ -21,7 +22,7 @@
             <Dialog.Description>{description}</Dialog.Description>
         </Dialog.Header>
         <Dialog.Footer>
-            <Button variant="ghost" onclick={onCancel}>Cancel</Button>
+            <Button variant="ghost" onclick={onCancel}>{t('common.cancel')}</Button>
             <Button variant="destructive" onclick={onConfirm}>{confirmLabel}</Button>
         </Dialog.Footer>
     </Dialog.Content>

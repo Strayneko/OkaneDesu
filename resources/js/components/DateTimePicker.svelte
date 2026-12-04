@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { type CalendarDate, parseDate } from '@internationalized/date';
     import CalendarDays from '@lucide/svelte/icons/calendar-days';
     import { Button } from '@/components/ui/button';
@@ -53,7 +54,7 @@
             )}
         >
             <CalendarDays class="size-4 shrink-0 text-muted-foreground" />
-            <span class="truncate">{label ?? 'Pick a date'}</span>
+            <span class="truncate">{label ?? t('date_time.pick')}</span>
         </Popover.Trigger>
         <Popover.Content align="start" class="w-auto overflow-hidden p-0">
             <Calendar
@@ -67,9 +68,9 @@
                 class="bg-transparent"
             />
             <div class="flex items-center gap-2 border-t px-3 py-2.5">
-                <Button variant="outline" size="sm" onclick={now}>Use current time</Button>
+                <Button variant="outline" size="sm" onclick={now}>{t('date_time.now')}</Button>
             </div>
         </Popover.Content>
     </Popover.Root>
-    <Input type="time" bind:value={time} aria-label="Time" class="w-32 shrink-0 font-mono tabular-nums" required />
+    <Input type="time" bind:value={time} aria-label={t('date_time.time')} class="w-32 shrink-0 font-mono tabular-nums" required />
 </div>

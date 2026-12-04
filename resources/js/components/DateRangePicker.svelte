@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { type CalendarDate, endOfMonth, parseDate, startOfMonth, startOfYear, today } from '@internationalized/date';
     import CalendarRange from '@lucide/svelte/icons/calendar-range';
     import X from '@lucide/svelte/icons/x';
@@ -34,11 +35,11 @@
     // svelte-ignore state_referenced_locally
     let placeholder = $state(startOfMonth((range.end ?? now) as CalendarDate).subtract({ months: mobile.current ? 0 : 1 }));
     const presets: { label: string; start: CalendarDate; end: CalendarDate }[] = [
-        { label: 'This month', start: startOfMonth(now), end: now },
-        { label: 'Last month', start: startOfMonth(now.subtract({ months: 1 })), end: endOfMonth(now.subtract({ months: 1 })) },
-        { label: 'Last 7 days', start: now.subtract({ days: 6 }), end: now },
-        { label: 'Last 30 days', start: now.subtract({ days: 29 }), end: now },
-        { label: 'This year', start: startOfYear(now), end: now },
+        { label: t('date_range.presets.this_month'), start: startOfMonth(now), end: now },
+        { label: t('date_range.presets.last_month'), start: startOfMonth(now.subtract({ months: 1 })), end: endOfMonth(now.subtract({ months: 1 })) },
+        { label: t('date_range.presets.last_7_days'), start: now.subtract({ days: 6 }), end: now },
+        { label: t('date_range.presets.last_30_days'), start: now.subtract({ days: 29 }), end: now },
+        { label: t('date_range.presets.this_year'), start: startOfYear(now), end: now },
     ];
 
     const short = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', timeZone: TIMEZONE });
@@ -53,7 +54,9 @@
             const sameYear = start.year === end.year;
             return `${show(start as CalendarDate, sameYear ? short : long)} – ${show(end as CalendarDate, long)}`;
         }
-        return start ? `From ${show(start as CalendarDate, long)}` : `Until ${show(end as CalendarDate, long)}`;
+        return start
+            ? t('date_range.from', { date: show(start as CalendarDate, long) })
+            : t('date_range.until', { date: show(end as CalendarDate, long) });
     });
     const activePreset = $derived(
         presets.find((preset) => range.start?.compare(preset.start) === 0 && range.end?.compare(preset.end) === 0)?.label,
@@ -86,10 +89,10 @@
                 'flex h-9 w-full min-w-56 items-center gap-2 rounded-lg border border-input bg-transparent pr-9 pl-3 text-left text-sm shadow-xs transition-colors duration-150 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-ring dark:bg-input/30',
                 !label && 'text-muted-foreground',
             )}
-            aria-label="Date range"
+            aria-label={t('date_range.label')}
         >
             <CalendarRange class="size-4 shrink-0 text-muted-foreground" />
-            <span class="truncate tabular-nums">{label ?? 'Any date'}</span>
+            <span class="truncate tabular-nums">{label ?? t('date_range.any')}</span>
         </Popover.Trigger>
         <Popover.Content align="end" collisionPadding={16} class="w-auto max-w-[calc(100vw-2rem)] overflow-hidden p-0">
             <div class="grid sm:flex">
@@ -121,9 +124,9 @@
                     />
                     <div class="flex items-center justify-between gap-2 border-t px-3 py-2.5">
                         <span class="text-xs text-muted-foreground">
-                            {range.start && !range.end ? 'Pick an end date' : 'Both days are included'}
+                            {range.start && !range.end ? t('date_range.pick_end') : t('date_range.inclusive')}
                         </span>
-                        <Button size="sm" disabled={!range.start} onclick={() => (open = false)}>Done</Button>
+                        <Button size="sm" disabled={!range.start} onclick={() => (open = false)}>{t('common.done')}</Button>
                     </div>
                 </div>
             </div>
@@ -133,7 +136,7 @@
         <button
             type="button"
             class="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Clear dates"
+            aria-label={t('date_range.clear')}
             onclick={() => (range = { start: undefined, end: undefined })}
         >
             <X class="size-3.5" />

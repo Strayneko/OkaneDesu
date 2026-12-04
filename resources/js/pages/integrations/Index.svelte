@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
+    import Trans from '@/components/Trans.svelte';
     import { Form, Link, router } from '@inertiajs/svelte';
     import CalendarClock from '@lucide/svelte/icons/calendar-clock';
     import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -52,7 +54,7 @@
 
     function sendersLabel(integration: Integration): string {
         const names = [...new Set(sendersOf(integration).map((sender) => bankName(sender.bank)))];
-        return names.length ? `Reads ${names.join(', ')}` : 'No bank set';
+        return names.length ? t('integrations.reads', { banks: names.join(', ') }) : t('integrations.no_bank');
     }
 
     function editBanks(integration: Integration) {
@@ -69,12 +71,7 @@
     let editingPeriod = $state<Integration | null>(null);
     let period = $state<ImportPeriod>('month');
 
-    const periods: { value: ImportPeriod; label: string; hint: string }[] = [
-        { value: 'day', label: 'Last day', hint: 'The past 24 hours' },
-        { value: 'week', label: 'Last 7 days', hint: 'The past week' },
-        { value: 'month', label: 'Last 30 days', hint: 'The past month' },
-        { value: 'range', label: 'Date range', hint: 'Pick the first and last day' },
-    ];
+    const periods: ImportPeriod[] = ['day', 'week', 'month', 'range'];
 
     const day = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: TIMEZONE });
 
@@ -82,10 +79,9 @@
         if (integration.import_period === 'range' && integration.import_from && integration.import_until) {
             const from = day.format(new Date(`${integration.import_from}T00:00:00+07:00`));
             const until = day.format(new Date(`${integration.import_until}T00:00:00+07:00`));
-            return `Imports ${from} – ${until}`;
+            return t('integrations.imports_range', { from, until });
         }
-        const label = periods.find((option) => option.value === integration.import_period)?.label ?? '';
-        return `Imports the ${label.toLowerCase()}`;
+        return t(`integrations.imports.${integration.import_period}`);
     }
 
     function editPeriod(integration: Integration) {
@@ -94,10 +90,7 @@
     }
 
     const integrationTone = { active: 'positive', revoked: 'negative', error: 'negative' } as const;
-    const integrationLabel = { active: 'Connected', revoked: 'Access revoked', error: 'Sync error' } as const;
     const runTone = { running: 'stamp', succeeded: 'positive', failed: 'negative' } as const;
-    const runLabel = { running: 'Running', succeeded: 'Done', failed: 'Failed' } as const;
-    const kindLabel = { initial: 'Import', incremental: 'New emails', resync: 'Full resync' } as const;
 
     function emailOf(run: SyncRun): string {
         return integrations.find((integration) => integration.id === run.integration_id)?.email ?? '';
@@ -110,16 +103,18 @@
     function duration(run: SyncRun): string {
         if (!run.finished_at) return '—';
         const seconds = Math.round((Date.parse(run.finished_at) - Date.parse(run.started_at)) / 1000);
-        return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+        return seconds < 60
+            ? t('integrations.seconds', { seconds })
+            : t('integrations.minutes', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
     }
 </script>
 
 <AppLayout>
-    <PageHeader title="Gmail sync" description="OkaneDesu reads bank notification emails from Gmail with read-only access and records them as transactions.">
+    <PageHeader title={t('integrations.title')} description={t('integrations.description')}>
         {#snippet actions()}
             {#if google_configured}
                 <a href="/integrations/gmail/connect" class={buttonVariants({ variant: integrations.length ? 'outline' : 'default' })}>
-                    <Plus />{integrations.length ? 'Connect another account' : 'Connect Gmail'}
+                    <Plus />{integrations.length ? t('integrations.connect_another') : t('common.connect_gmail')}
                 </a>
             {/if}
         {/snippet}
@@ -127,17 +122,21 @@
 
     {#if !google_configured}
         <Notice tone="warning">
-            Gmail can't be connected yet. Set <code class="font-mono text-xs">GOOGLE_CLIENT_ID</code> and
-            <code class="font-mono text-xs">GOOGLE_CLIENT_SECRET</code> in the server environment.
+            <Trans text={t('integrations.not_configured')}>
+                {#snippet id()}<code class="font-mono text-xs">GOOGLE_CLIENT_ID</code>{/snippet}
+                {#snippet secret()}<code class="font-mono text-xs">GOOGLE_CLIENT_SECRET</code>{/snippet}
+            </Trans>
         </Notice>
     {/if}
     {#if missingSender}
         <Notice tone="warning">
-            Some accounts don't know which emails to import. Add a bank to each one with <span class="font-medium">Banks</span>.
+            <Trans text={t('integrations.missing_sender')}>
+                {#snippet banks()}<span class="font-medium">{t('integrations.banks')}</span>{/snippet}
+            </Trans>
         </Notice>
     {/if}
 
-    <Panel title="Connected accounts" flush>
+    <Panel title={t('integrations.connected')} flush>
         {#if integrations.length}
             <ul class="border-t">
                 {#each integrations as integration (integration.id)}
@@ -148,10 +147,10 @@
                         <div class="flex min-w-0 flex-1 flex-col gap-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="truncate text-sm font-medium">{integration.email}</span>
-                                <Tag tone={integrationTone[integration.status]} dot>{integrationLabel[integration.status]}</Tag>
+                                <Tag tone={integrationTone[integration.status]} dot>{t(`enums.integration_status.${integration.status}`)}</Tag>
                             </div>
                             <span class="text-xs text-muted-foreground">
-                                {integration.last_synced_at ? `Last synced ${ago(integration.last_synced_at)}` : 'Not synced yet'}
+                                {integration.last_synced_at ? t('common.last_synced', { ago: ago(integration.last_synced_at) }) : t('common.not_synced')}
                                 · {periodLabel(integration)}
                                 · <span class={sendersOf(integration).length ? '' : 'text-negative'}>{sendersLabel(integration)}</span>
                             </span>
@@ -166,46 +165,46 @@
                                     size="sm"
                                     onclick={() => router.post(`/integrations/${integration.id}/sync-runs`, {}, { preserveScroll: true })}
                                 >
-                                    <RefreshCw />Sync now
+                                    <RefreshCw />{t('integrations.sync_now')}
                                 </Button>
                             {:else}
-                                <a href="/integrations/gmail/connect" class={buttonVariants({ size: 'sm' })}>Reconnect</a>
+                                <a href="/integrations/gmail/connect" class={buttonVariants({ size: 'sm' })}>{t('integrations.reconnect')}</a>
                             {/if}
                             <Button variant="ghost" size="sm" class="text-subtle" onclick={() => editPeriod(integration)}>
-                                <CalendarClock />Import period
+                                <CalendarClock />{t('integrations.import_period')}
                             </Button>
                             <Button variant="ghost" size="sm" class="text-subtle" onclick={() => editBanks(integration)}>
-                                <Landmark />Banks
+                                <Landmark />{t('integrations.banks')}
                             </Button>
-                            <Button variant="ghost" size="sm" class="text-subtle" onclick={() => (disconnecting = integration)}>Disconnect</Button>
+                            <Button variant="ghost" size="sm" class="text-subtle" onclick={() => (disconnecting = integration)}>{t('integrations.disconnect')}</Button>
                         </div>
                     </li>
                 {/each}
             </ul>
         {:else}
-            <EmptyState icon={Mail} title="No Gmail account connected">
-                Connect the inbox that receives your bank notifications.
+            <EmptyState icon={Mail} title={t('integrations.empty_title')}>
+                {t('integrations.empty_body')}
                 {#snippet action()}
                     {#if google_configured}
-                        <a href="/integrations/gmail/connect" class={buttonVariants({ variant: 'outline', size: 'sm' })}>Connect Gmail</a>
+                        <a href="/integrations/gmail/connect" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('common.connect_gmail')}</a>
                     {/if}
                 {/snippet}
             </EmptyState>
         {/if}
     </Panel>
 
-    <Panel title="Sync history" description="The last syncs, newest first" flush>
+    <Panel title={t('integrations.history.title')} description={t('integrations.history.description')} flush>
         {#if runs.length}
             <div class="border-t">
                 <Table.Root>
                     <Table.Header>
                         <Table.Row class="hover:bg-transparent">
-                            <Table.Head class="h-9 pl-5 text-xs font-normal text-muted-foreground">Started</Table.Head>
-                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">Account</Table.Head>
-                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">Kind</Table.Head>
-                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">Status</Table.Head>
-                            <Table.Head class="h-9 text-right text-xs font-normal text-muted-foreground">Took</Table.Head>
-                            <Table.Head class="h-9 pr-5 text-right text-xs font-normal text-muted-foreground">New emails</Table.Head>
+                            <Table.Head class="h-9 pl-5 text-xs font-normal text-muted-foreground">{t('integrations.history.started')}</Table.Head>
+                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">{t('integrations.history.account')}</Table.Head>
+                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">{t('integrations.history.kind')}</Table.Head>
+                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">{t('common.status')}</Table.Head>
+                            <Table.Head class="h-9 text-right text-xs font-normal text-muted-foreground">{t('integrations.history.took')}</Table.Head>
+                            <Table.Head class="h-9 pr-5 text-right text-xs font-normal text-muted-foreground">{t('integrations.history.new_emails')}</Table.Head>
                         </Table.Row>
                     </Table.Header>
                     <Table.Body>
@@ -216,14 +215,14 @@
                                 <Table.Cell class="max-w-48 truncate">{emailOf(run)}</Table.Cell>
                                 <Table.Cell class="text-subtle">
                                     <span class="flex items-center gap-2">
-                                        {kindLabel[run.kind]}
+                                        {t(`enums.run_kind.${run.kind}`)}
                                         {#if run.scheduled}
-                                            <Tag tone="neutral">Scheduled</Tag>
+                                            <Tag tone="neutral">{t('integrations.history.scheduled')}</Tag>
                                         {/if}
                                     </span>
                                 </Table.Cell>
                                 <Table.Cell>
-                                    <Tag tone={runTone[run.status]} dot live={run.status === 'running'}>{runLabel[run.status]}</Tag>
+                                    <Tag tone={runTone[run.status]} dot live={run.status === 'running'}>{t(`enums.run_status.${run.status}`)}</Tag>
                                     {#if run.error}
                                         <span class="mt-1 block max-w-xs truncate text-xs text-negative" title={run.error}>{run.error}</span>
                                     {/if}
@@ -233,7 +232,7 @@
                                     <Link
                                         href={runUrl(run)}
                                         class="inline-flex items-center gap-1 font-mono tabular-nums"
-                                        aria-label="View the {run.messages_found} emails from this sync"
+                                        aria-label={t('integrations.history.view', { count: run.messages_found })}
                                     >
                                         {run.messages_found}<ChevronRight class="size-3.5 text-muted-foreground" />
                                     </Link>
@@ -244,7 +243,7 @@
                 </Table.Root>
             </div>
         {:else}
-            <EmptyState icon={History} title="No syncs yet">Syncs run every day at midnight once Gmail is connected, or when you press Sync now.</EmptyState>
+            <EmptyState icon={History} title={t('integrations.history.empty_title')}>{t('integrations.history.empty_body')}</EmptyState>
         {/if}
     </Panel>
 </AppLayout>
@@ -252,11 +251,8 @@
 <Dialog.Root open={editingPeriod !== null} onOpenChange={(open) => !open && (editingPeriod = null)}>
     <Dialog.Content>
         <Dialog.Header>
-            <Dialog.Title>Import period</Dialog.Title>
-            <Dialog.Description>
-                How far back OkaneDesu looks in {editingPeriod?.email}. Saving imports that period now. Emails already imported are skipped,
-                and new ones keep arriving with the daily sync.
-            </Dialog.Description>
+            <Dialog.Title>{t('integrations.import_period')}</Dialog.Title>
+            <Dialog.Description>{t('integrations.period_dialog.description', { email: editingPeriod?.email ?? '' })}</Dialog.Description>
         </Dialog.Header>
         {#if editingPeriod}
             <Form
@@ -268,18 +264,18 @@
             >
                 {#snippet children({ errors, processing })}
                     <fieldset class="grid gap-2 sm:grid-cols-2">
-                        <legend class="sr-only">Period</legend>
-                        {#each periods as option (option.value)}
+                        <legend class="sr-only">{t('integrations.period_dialog.legend')}</legend>
+                        {#each periods as option (option)}
                             <label
                                 class={cn(
                                     'flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring',
-                                    period === option.value ? 'border-primary bg-primary/10' : 'hover:bg-muted/60',
+                                    period === option ? 'border-primary bg-primary/10' : 'hover:bg-muted/60',
                                 )}
                             >
-                                <input type="radio" name="import_period" value={option.value} bind:group={period} class="mt-0.5 accent-primary" />
+                                <input type="radio" name="import_period" value={option} bind:group={period} class="mt-0.5 accent-primary" />
                                 <span class="flex flex-col gap-0.5">
-                                    <span class="text-sm font-medium">{option.label}</span>
-                                    <span class="text-xs text-muted-foreground">{option.hint}</span>
+                                    <span class="text-sm font-medium">{t(`integrations.periods.${option}.label`)}</span>
+                                    <span class="text-xs text-muted-foreground">{t(`integrations.periods.${option}.hint`)}</span>
                                 </span>
                             </label>
                         {/each}
@@ -290,7 +286,7 @@
 
                     {#if period === 'range'}
                         <div class="grid gap-1.5">
-                            <span class="text-sm font-medium">Dates</span>
+                            <span class="text-sm font-medium">{t('integrations.period_dialog.dates')}</span>
                             <DateRangePicker
                                 from={editingPeriod?.import_from ?? null}
                                 to={editingPeriod?.import_until ?? null}
@@ -300,14 +296,14 @@
                             {#if errors.import_from || errors.import_until}
                                 <p class="text-xs text-negative">{errors.import_from ?? errors.import_until}</p>
                             {:else}
-                                <p class="text-xs text-muted-foreground">Both days are included.</p>
+                                <p class="text-xs text-muted-foreground">{t('integrations.period_dialog.inclusive')}</p>
                             {/if}
                         </div>
                     {/if}
 
                     <Dialog.Footer>
-                        <Button variant="ghost" onclick={() => (editingPeriod = null)}>Cancel</Button>
-                        <Button type="submit" disabled={processing}>Save and import</Button>
+                        <Button variant="ghost" onclick={() => (editingPeriod = null)}>{t('common.cancel')}</Button>
+                        <Button type="submit" disabled={processing}>{t('integrations.period_dialog.submit')}</Button>
                     </Dialog.Footer>
                 {/snippet}
             </Form>
@@ -318,11 +314,8 @@
 <Dialog.Root open={editingBanks !== null} onOpenChange={(open) => !open && (editingBanks = null)}>
     <Dialog.Content>
         <Dialog.Header>
-            <Dialog.Title>Banks</Dialog.Title>
-            <Dialog.Description>
-                Only emails from these addresses in {editingBanks?.email} are imported, each read by its bank. Adding one imports the chosen
-                period from it now. Removing one keeps the emails already imported.
-            </Dialog.Description>
+            <Dialog.Title>{t('integrations.banks')}</Dialog.Title>
+            <Dialog.Description>{t('integrations.banks_dialog.description', { email: editingBanks?.email ?? '' })}</Dialog.Description>
         </Dialog.Header>
         {#if editingBanks}
             {#if editingSenders.length}
@@ -337,13 +330,13 @@
                                 class="text-subtle"
                                 onclick={() => router.delete(`/integrations/${sender.integration_id}/senders/${sender.id}`, { preserveScroll: true })}
                             >
-                                Remove
+                                {t('common.remove')}
                             </Button>
                         </li>
                     {/each}
                 </ul>
             {:else}
-                <p class="text-sm text-negative">No bank yet, so nothing is imported from this account.</p>
+                <p class="text-sm text-negative">{t('integrations.banks_dialog.none')}</p>
             {/if}
 
             <Form
@@ -355,20 +348,20 @@
             >
                 {#snippet children({ errors, processing })}
                     <div class="grid gap-4 sm:grid-cols-[10rem_1fr]">
-                        <Field id="bank" label="Bank" error={errors.bank}>
+                        <Field id="bank" label={t('common.bank')} error={errors.bank}>
                             <NativeSelect.Root id="bank" name="bank" value={newBank} onchange={(event) => pickBank(event.currentTarget.value)} class="w-full">
                                 {#each banks as bank (bank.key)}
                                     <NativeSelect.Option value={bank.key}>{bank.name}</NativeSelect.Option>
                                 {/each}
                             </NativeSelect.Root>
                         </Field>
-                        <Field id="sender" label="Sender address" error={errors.sender}>
+                        <Field id="sender" label={t('integrations.banks_dialog.sender')} error={errors.sender}>
                             <Input id="sender" name="sender" type="email" bind:value={newSender} required class="font-mono" />
                         </Field>
                     </div>
                     <Dialog.Footer>
-                        <Button variant="ghost" onclick={() => (editingBanks = null)}>Done</Button>
-                        <Button type="submit" disabled={processing}><Plus />Add and import</Button>
+                        <Button variant="ghost" onclick={() => (editingBanks = null)}>{t('common.done')}</Button>
+                        <Button type="submit" disabled={processing}><Plus />{t('integrations.banks_dialog.submit')}</Button>
                     </Dialog.Footer>
                 {/snippet}
             </Form>
@@ -379,8 +372,8 @@
 <Dialog.Root open={disconnecting !== null} onOpenChange={(open) => !open && (disconnecting = null)}>
     <Dialog.Content>
         <Dialog.Header>
-            <Dialog.Title>Disconnect {disconnecting?.email}?</Dialog.Title>
-            <Dialog.Description>OkaneDesu's access is revoked at Google and the emails it imported are removed.</Dialog.Description>
+            <Dialog.Title>{t('integrations.disconnect_dialog.title', { email: disconnecting?.email ?? '' })}</Dialog.Title>
+            <Dialog.Description>{t('integrations.disconnect_dialog.description')}</Dialog.Description>
         </Dialog.Header>
         {#if disconnecting}
             <Form
@@ -394,13 +387,13 @@
                     <div class="flex items-start gap-2 rounded-lg border p-3">
                         <Checkbox id="delete_transactions" name="delete_transactions" value="1" class="mt-0.5" />
                         <Label for="delete_transactions" class="flex flex-col items-start gap-0.5 font-normal">
-                            Also delete transactions imported from this account
-                            <span class="text-xs text-muted-foreground">Transactions you added by hand are kept either way.</span>
+                            {t('integrations.disconnect_dialog.delete_transactions')}
+                            <span class="text-xs text-muted-foreground">{t('integrations.disconnect_dialog.delete_transactions_hint')}</span>
                         </Label>
                     </div>
                     <Dialog.Footer>
-                        <Button variant="ghost" onclick={() => (disconnecting = null)}>Cancel</Button>
-                        <Button type="submit" variant="destructive" disabled={processing}>Disconnect</Button>
+                        <Button variant="ghost" onclick={() => (disconnecting = null)}>{t('common.cancel')}</Button>
+                        <Button type="submit" variant="destructive" disabled={processing}>{t('integrations.disconnect')}</Button>
                     </Dialog.Footer>
                 {/snippet}
             </Form>

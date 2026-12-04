@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import DateTimePicker from '@/components/DateTimePicker.svelte';
     import Field from '@/components/Field.svelte';
     import { Input } from '@/components/ui/input';
@@ -26,16 +27,16 @@
         accounts.filter((account) => !account.archived_at || account.id === values.financial_account_id),
     );
     const kinds: { value: TransactionType; label: string }[] = [
-        { value: 'expense', label: 'Money out' },
-        { value: 'income', label: 'Money in' },
-        { value: 'transfer', label: 'Transfer' },
+        { value: 'expense', label: t('transaction_fields.kinds.expense') },
+        { value: 'income', label: t('transaction_fields.kinds.income') },
+        { value: 'transfer', label: t('transaction_fields.kinds.transfer') },
     ];
 </script>
 
     <fieldset class="flex flex-col gap-4">
-        <legend class="mb-4 text-[15px] font-medium">Amount</legend>
+        <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.amount_legend')}</legend>
         <div class="grid gap-1.5">
-            <span id="kind-label" class="text-sm font-medium">Type<span class="text-muted-foreground" aria-hidden="true">*</span></span>
+            <span id="kind-label" class="text-sm font-medium">{t('transaction_fields.type')}<span class="text-muted-foreground" aria-hidden="true">*</span></span>
             <div role="radiogroup" aria-labelledby="kind-label" class="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
                 {#each kinds as option (option.value)}
                     <label
@@ -49,7 +50,7 @@
             {#if errors.kind}<p class="text-xs text-negative">{errors.kind}</p>{/if}
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
-            <Field id="amount" label="Amount" required error={errors.amount}>
+            <Field id="amount" label={t('transaction_fields.amount')} required error={errors.amount}>
                 <Input
                     id="amount"
                     name="amount"
@@ -62,24 +63,24 @@
                     required
                 />
             </Field>
-            <Field id="fee" label="Fee" hint="Admin or transfer fee, if any" error={errors.fee}>
+            <Field id="fee" label={t('transaction_fields.fee')} hint={t('transaction_fields.fee_hint')} error={errors.fee}>
                 <Input id="fee" name="fee" type="number" step="0.01" min="0" inputmode="decimal" value={values.fee ?? ''} class="font-mono tabular-nums" />
             </Field>
         </div>
     </fieldset>
 
     <fieldset class="flex flex-col gap-4">
-        <legend class="mb-4 text-[15px] font-medium">Details</legend>
-        <Field id="description" label="Description" required error={errors.description}>
+        <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.details_legend')}</legend>
+        <Field id="description" label={t('transaction_fields.description')} required error={errors.description}>
             <Textarea id="description" name="description" rows={2} value={values.description ?? ''} required />
         </Field>
         <div class="grid gap-4 sm:grid-cols-2">
-            <Field id="counterparty" label="Counterparty" hint="Who you paid or who paid you" error={errors.counterparty}>
+            <Field id="counterparty" label={t('transaction_fields.counterparty')} hint={t('transaction_fields.counterparty_hint')} error={errors.counterparty}>
                 <Input id="counterparty" name="counterparty" value={values.counterparty ?? ''} />
             </Field>
-            <Field id="category_id" label="Category" error={errors.category_id}>
+            <Field id="category_id" label={t('common.category')} error={errors.category_id}>
                 <NativeSelect.Root id="category_id" name="category_id" value={String(values.category_id ?? '')} class="w-full">
-                    <NativeSelect.Option value="">Let rules decide</NativeSelect.Option>
+                    <NativeSelect.Option value="">{t('transaction_fields.let_rules_decide')}</NativeSelect.Option>
                     {#each categories as category (category.id)}
                         <NativeSelect.Option value={String(category.id)}>{category.name}</NativeSelect.Option>
                     {/each}
@@ -89,9 +90,9 @@
     </fieldset>
 
     <fieldset class="flex flex-col gap-4">
-        <legend class="mb-4 text-[15px] font-medium">When and where</legend>
+        <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.when_legend')}</legend>
         <div class="grid gap-4 sm:grid-cols-2">
-            <Field id="financial_account_id" label="Account" required error={errors.financial_account_id}>
+            <Field id="financial_account_id" label={t('common.account')} required error={errors.financial_account_id}>
                 <NativeSelect.Root
                     id="financial_account_id"
                     name="financial_account_id"
@@ -100,14 +101,14 @@
                     required
                 >
                     {#if !guess && !values.financial_account_id}
-                        <NativeSelect.Option value="" disabled>Choose an account</NativeSelect.Option>
+                        <NativeSelect.Option value="" disabled>{t('transaction_fields.choose_account')}</NativeSelect.Option>
                     {/if}
                     {#each selectableAccounts as account (account.id)}
                         <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
                     {/each}
                 </NativeSelect.Root>
             </Field>
-            <Field id="occurred_at" label="Date and time" required hint="Western Indonesia Time (WIB)" error={errors.occurred_at}>
+            <Field id="occurred_at" label={t('transaction_fields.occurred_at')} required hint={t('transaction_fields.occurred_at_hint')} error={errors.occurred_at}>
                 <DateTimePicker
                     id="occurred_at"
                     name="occurred_at"
@@ -115,12 +116,12 @@
                     invalid={Boolean(errors.occurred_at)}
                 />
             </Field>
-            <Field id="status" label="Status" required hint="Reversed transactions are left out of totals" error={errors.status}>
+            <Field id="status" label={t('common.status')} required hint={t('transaction_fields.status_hint')} error={errors.status}>
                 <NativeSelect.Root id="status" name="status" value={values.status ?? 'confirmed'} class="w-full">
-                    <NativeSelect.Option value="confirmed">Confirmed</NativeSelect.Option>
-                    <NativeSelect.Option value="pending">Pending</NativeSelect.Option>
-                    <NativeSelect.Option value="reversed">Reversed</NativeSelect.Option>
-                    <NativeSelect.Option value="refunded">Refunded</NativeSelect.Option>
+                    <NativeSelect.Option value="confirmed">{t('enums.transaction_status.confirmed')}</NativeSelect.Option>
+                    <NativeSelect.Option value="pending">{t('enums.transaction_status.pending')}</NativeSelect.Option>
+                    <NativeSelect.Option value="reversed">{t('enums.transaction_status.reversed')}</NativeSelect.Option>
+                    <NativeSelect.Option value="refunded">{t('enums.transaction_status.refunded')}</NativeSelect.Option>
                 </NativeSelect.Root>
             </Field>
         </div>

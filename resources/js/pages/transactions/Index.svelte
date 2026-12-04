@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Form, Link } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -57,6 +58,8 @@
 
     const direction = { income: 'in', expense: 'out', transfer: 'move' } as const;
     const statusTone = { confirmed: 'neutral', pending: 'warning', reversed: 'neutral', refunded: 'stamp' } as const;
+    const types: TransactionType[] = ['expense', 'income', 'transfer'];
+    const statuses: TransactionStatus[] = ['confirmed', 'pending', 'reversed', 'refunded'];
 
     const days = $derived(
         transactions.data.reduce<{ key: string; label: string; net: Map<string, number>; rows: Transaction[] }[]>(
@@ -81,13 +84,16 @@
 
 <AppLayout>
     <PageHeader
-        title="Transactions"
+        title={t('transactions.title')}
         description={transactions.total
-            ? `${transactions.total.toLocaleString('id-ID')} transaction${transactions.total === 1 ? '' : 's'}${filtering ? ' match your filters' : ' across all accounts'}`
+            ? t(filtering ? 'transactions.count_filtered' : 'transactions.count_all', {
+                  count: transactions.total,
+                  total: transactions.total.toLocaleString('id-ID'),
+              })
             : undefined}
     >
         {#snippet actions()}
-            <Link href="/transactions/create" class={buttonVariants()}><Plus />New transaction</Link>
+            <Link href="/transactions/create" class={buttonVariants()}><Plus />{t('common.new_transaction')}</Link>
         {/snippet}
     </PageHeader>
 
@@ -105,10 +111,10 @@
                 <Input
                     name="search"
                     type="search"
-                    placeholder="Search description or counterparty"
+                    placeholder={t('transactions.search_placeholder')}
                     value={filters.search ?? ''}
                     class="pl-9"
-                    aria-label="Search"
+                    aria-label={t('transactions.search')}
                     oninput={applySearchSoon}
                     onkeydown={(event: KeyboardEvent) => event.key === 'Enter' && clearTimeout(searchTimer)}
                 />
@@ -116,33 +122,32 @@
             <DateRangePicker from={filters.from} to={filters.to} class="lg:w-72" onchange={applyFilters} />
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <NativeSelect.Root name="account" value={String(filters.account ?? '')} aria-label="Account">
-                <NativeSelect.Option value="">All accounts</NativeSelect.Option>
+            <NativeSelect.Root name="account" value={String(filters.account ?? '')} aria-label={t('common.account')}>
+                <NativeSelect.Option value="">{t('transactions.all_accounts')}</NativeSelect.Option>
                 {#each accounts as account (account.id)}
                     <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
                 {/each}
             </NativeSelect.Root>
-            <NativeSelect.Root name="category" value={String(filters.category ?? '')} aria-label="Category">
-                <NativeSelect.Option value="">All categories</NativeSelect.Option>
+            <NativeSelect.Root name="category" value={String(filters.category ?? '')} aria-label={t('common.category')}>
+                <NativeSelect.Option value="">{t('transactions.all_categories')}</NativeSelect.Option>
                 {#each categories as category (category.id)}
                     <NativeSelect.Option value={String(category.id)}>{category.name}</NativeSelect.Option>
                 {/each}
             </NativeSelect.Root>
-            <NativeSelect.Root name="kind" value={filters.kind ?? ''} aria-label="Type">
-                <NativeSelect.Option value="">All types</NativeSelect.Option>
-                <NativeSelect.Option value="expense">Expense</NativeSelect.Option>
-                <NativeSelect.Option value="income">Income</NativeSelect.Option>
-                <NativeSelect.Option value="transfer">Transfer</NativeSelect.Option>
+            <NativeSelect.Root name="kind" value={filters.kind ?? ''} aria-label={t('transactions.type')}>
+                <NativeSelect.Option value="">{t('transactions.all_types')}</NativeSelect.Option>
+                {#each types as type (type)}
+                    <NativeSelect.Option value={type}>{t(`enums.transaction_type.${type}`)}</NativeSelect.Option>
+                {/each}
             </NativeSelect.Root>
-            <NativeSelect.Root name="status" value={filters.status ?? ''} aria-label="Status">
-                <NativeSelect.Option value="">All statuses</NativeSelect.Option>
-                <NativeSelect.Option value="confirmed">Confirmed</NativeSelect.Option>
-                <NativeSelect.Option value="pending">Pending</NativeSelect.Option>
-                <NativeSelect.Option value="reversed">Reversed</NativeSelect.Option>
-                <NativeSelect.Option value="refunded">Refunded</NativeSelect.Option>
+            <NativeSelect.Root name="status" value={filters.status ?? ''} aria-label={t('common.status')}>
+                <NativeSelect.Option value="">{t('transactions.all_statuses')}</NativeSelect.Option>
+                {#each statuses as status (status)}
+                    <NativeSelect.Option value={status}>{t(`enums.transaction_status.${status}`)}</NativeSelect.Option>
+                {/each}
             </NativeSelect.Root>
             {#if filtering}
-                <Link href="/transactions" class={cn(buttonVariants({ variant: 'ghost' }), 'ml-auto')}>Clear filters</Link>
+                <Link href="/transactions" class={cn(buttonVariants({ variant: 'ghost' }), 'ml-auto')}>{t('common.clear_filters')}</Link>
             {/if}
         </div>
     </Form>
@@ -184,7 +189,7 @@
                                                 {transaction.description}
                                             </span>
                                             {#if transaction.source === 'email'}
-                                                <Mail class="size-3.5 shrink-0 text-muted-foreground" aria-label="Imported from email" />
+                                                <Mail class="size-3.5 shrink-0 text-muted-foreground" aria-label={t('transactions.from_email')} />
                                             {/if}
                                         </span>
                                         <span class="truncate text-xs text-muted-foreground">
@@ -198,15 +203,15 @@
                                             <span class="size-2 shrink-0 rounded-full" style:background-color={category.color ?? 'var(--chart-4)'}></span>
                                             <span class="truncate">{category.name}</span>
                                             {#if transaction.category_source === 'rule'}
-                                                <span class="shrink-0 text-xs text-muted-foreground">by rule</span>
+                                                <span class="shrink-0 text-xs text-muted-foreground">{t('transactions.by_rule')}</span>
                                             {/if}
                                         {:else}
-                                            <span class="text-muted-foreground">Uncategorized</span>
+                                            <span class="text-muted-foreground">{t('common.uncategorized')}</span>
                                         {/if}
                                     </span>
                                     <span class="hidden justify-end md:flex">
                                         {#if transaction.status !== 'confirmed'}
-                                            <Tag tone={statusTone[transaction.status]} class="capitalize">{transaction.status}</Tag>
+                                            <Tag tone={statusTone[transaction.status]}>{t(`enums.transaction_status.${transaction.status}`)}</Tag>
                                         {/if}
                                     </span>
                                     <span class="flex items-center justify-end gap-2">
@@ -227,20 +232,18 @@
         </div>
     {:else}
         <div class="rounded-xl border bg-card">
-            <EmptyState icon={ArrowLeftRight} title={filtering ? 'Nothing matches these filters' : 'No transactions yet'}>
-                {filtering
-                    ? 'Try a wider date range or clear the filters.'
-                    : 'Connect Gmail to import bank emails, or add a transaction by hand.'}
+            <EmptyState icon={ArrowLeftRight} title={filtering ? t('transactions.empty_filtered_title') : t('transactions.empty_title')}>
+                {filtering ? t('transactions.empty_filtered_body') : t('transactions.empty_body')}
                 {#snippet action()}
                     {#if filtering}
-                        <Link href="/transactions" class={buttonVariants({ variant: 'outline', size: 'sm' })}>Clear filters</Link>
+                        <Link href="/transactions" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('common.clear_filters')}</Link>
                     {:else}
-                        <Link href="/transactions/create" class={buttonVariants({ variant: 'outline', size: 'sm' })}>New transaction</Link>
+                        <Link href="/transactions/create" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('common.new_transaction')}</Link>
                     {/if}
                 {/snippet}
             </EmptyState>
         </div>
     {/if}
 
-    <Pagination paginator={transactions} noun="transactions" />
+    <Pagination paginator={transactions} noun={t('transactions.noun')} />
 </AppLayout>

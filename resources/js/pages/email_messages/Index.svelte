@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
+    import Trans from '@/components/Trans.svelte';
     import { Form, InfiniteScroll, page, router } from '@inertiajs/svelte';
     import ExternalLink from '@lucide/svelte/icons/external-link';
     import PenLine from '@lucide/svelte/icons/pen-line';
@@ -71,16 +73,16 @@
 
 <AppLayout>
     <PageHeader
-        title="Email review"
-        description="Bank emails that couldn't be recorded on their own. Fix the cause, like a missing account or rule, then reprocess, or record one with Manual process. Click cards to reprocess several at once."
+        title={t('email_review.title')}
+        description={t('email_review.description')}
     >
         {#snippet actions()}
             {#if selected.size}
-                <Button variant="ghost" onclick={() => selected.clear()}>Clear</Button>
-                <Button onclick={() => reprocessMany({ ids: [...selected] })}><RotateCw />Reprocess {selected.size} selected</Button>
+                <Button variant="ghost" onclick={() => selected.clear()}>{t('email_review.clear')}</Button>
+                <Button onclick={() => reprocessMany({ ids: [...selected] })}><RotateCw />{t('email_review.reprocess_selected', { count: selected.size })}</Button>
             {/if}
             {#if emails.data.length}
-                <Button variant="outline" onclick={() => reprocessMany({ all: true })}><RotateCw />Reprocess all</Button>
+                <Button variant="outline" onclick={() => reprocessMany({ all: true })}><RotateCw />{t('email_review.reprocess_all')}</Button>
             {/if}
         {/snippet}
     </PageHeader>
@@ -91,9 +93,9 @@
                 {#if hasMore}
                     <div class="mt-4 flex flex-col items-center gap-2">
                         <Button variant="outline" onclick={fetch} disabled={loading}>
-                            {loading ? 'Loading…' : 'Load more'}
+                            {loading ? t('email_review.loading') : t('email_review.load_more')}
                         </Button>
-                        <span class="text-xs text-muted-foreground">Showing {emails.data.length} of {waiting}</span>
+                        <span class="text-xs text-muted-foreground">{t('email_review.showing', { shown: emails.data.length, total: waiting })}</span>
                     </div>
                 {/if}
             {/snippet}
@@ -115,18 +117,20 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                             <span class="flex" onclick={(event) => event.stopPropagation()}>
-                                <Checkbox checked={isSelected} onCheckedChange={() => toggle(email.id)} aria-label="Select {email.subject}" />
+                                <Checkbox checked={isSelected} onCheckedChange={() => toggle(email.id)} aria-label={t('email_review.select', { subject: email.subject })} />
                             </span>
                             <Tag tone={email.status === 'failed' ? 'negative' : 'warning'} dot>
-                                {email.status === 'failed' ? 'Failed' : 'Needs review'}
+                                {t(email.status === 'failed' ? 'enums.email_status.failed' : 'enums.email_status.needs_review')}
                             </Tag>
                             <Tag tone="neutral">{email.bank.toUpperCase()}</Tag>
                             <span class="text-xs text-muted-foreground">{dateTime(email.received_at)}</span>
                         </div>
                         <h2 class="truncate text-sm font-medium" title={email.subject}>{email.subject}</h2>
                         <p class="truncate text-xs text-muted-foreground">
-                            From <span class="font-mono">{email.sender}</span>{#if manyMailboxes && mailboxes[email.integration_id]}
-                                &nbsp;to <span class="font-mono">{mailboxes[email.integration_id]}</span>{/if}
+                            <Trans text={manyMailboxes && mailboxes[email.integration_id] ? t('email_review.from_to') : t('email_review.from')}>
+                                {#snippet sender()}<span class="font-mono">{email.sender}</span>{/snippet}
+                                {#snippet mailbox()}<span class="font-mono">{mailboxes[email.integration_id]}</span>{/snippet}
+                            </Trans>
                         </p>
                         {#if email.error}
                             <p class="rounded-lg bg-muted px-3 py-2 text-sm text-subtle">{email.error}</p>
@@ -140,18 +144,18 @@
                             rel="noopener noreferrer"
                             class={buttonVariants({ variant: 'ghost', size: 'sm' })}
                         >
-                            <ExternalLink />Open in Gmail
+                            <ExternalLink />{t('email_review.open_gmail')}
                         </a>
-                        <Button variant="outline" size="sm" onclick={() => (manual = email)}><PenLine />Manual process</Button>
-                        <Button variant="outline" size="sm" onclick={() => post(email, 'reprocessings')}><RotateCw />Reprocess</Button>
-                        <Button variant="ghost" size="sm" onclick={() => post(email, 'dismissals')}>Dismiss</Button>
+                        <Button variant="outline" size="sm" onclick={() => (manual = email)}><PenLine />{t('email_review.manual')}</Button>
+                        <Button variant="outline" size="sm" onclick={() => post(email, 'reprocessings')}><RotateCw />{t('email_review.reprocess')}</Button>
+                        <Button variant="ghost" size="sm" onclick={() => post(email, 'dismissals')}>{t('email_review.dismiss')}</Button>
                     </div>
                 </li>
             {/each}
         </InfiniteScroll>
     {:else}
         <div class="rounded-xl border bg-card">
-            <EmptyState icon={MailCheck} title="Nothing to review">Every imported email was recorded as a transaction.</EmptyState>
+            <EmptyState icon={MailCheck} title={t('email_review.empty_title')}>{t('email_review.empty_body')}</EmptyState>
         </div>
     {/if}
 </AppLayout>
@@ -160,10 +164,8 @@
 <Dialog.Root open={manual !== null} onOpenChange={(open) => !open && (manual = null)}>
     <Dialog.Content class="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <Dialog.Header>
-            <Dialog.Title>Manual process</Dialog.Title>
-            <Dialog.Description>
-                Filled in from the email where it could be read. Fill in what's empty, check the rest, then add the transaction. The email is marked processed.
-            </Dialog.Description>
+            <Dialog.Title>{t('email_review.manual')}</Dialog.Title>
+            <Dialog.Description>{t('email_review.manual_description')}</Dialog.Description>
         </Dialog.Header>
         {#if manual}
             <Form
@@ -176,8 +178,8 @@
                 {#snippet children({ errors, processing })}
                     <TransactionFields {errors} {accounts} {categories} values={prefill(manual!)} guess={false} />
                     <Dialog.Footer>
-                        <Button variant="ghost" onclick={() => (manual = null)}>Cancel</Button>
-                        <Button type="submit" disabled={processing}>Add transaction</Button>
+                        <Button variant="ghost" onclick={() => (manual = null)}>{t('common.cancel')}</Button>
+                        <Button type="submit" disabled={processing}>{t('common.add_transaction')}</Button>
                     </Dialog.Footer>
                 {/snippet}
             </Form>

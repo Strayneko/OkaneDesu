@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Link } from '@inertiajs/svelte';
     import ArrowLeft from '@lucide/svelte/icons/arrow-left';
     import Inbox from '@lucide/svelte/icons/inbox';
@@ -21,24 +22,25 @@
     let { integration, run, emails }: Props = $props();
 
     const runTone = { running: 'stamp', succeeded: 'positive', failed: 'negative' } as const;
-    const runLabel = { running: 'Running', succeeded: 'Done', failed: 'Failed' } as const;
-    const kindLabel = { initial: 'Import', incremental: 'New emails', resync: 'Full resync' } as const;
 
-    const emailStatus = {
-        pending: { label: 'Pending', tone: 'neutral' },
-        processed: { label: 'Recorded', tone: 'positive' },
-        ignored: { label: 'Ignored', tone: 'neutral' },
-        duplicate: { label: 'Duplicate', tone: 'neutral' },
-        needs_review: { label: 'Needs review', tone: 'warning' },
-        failed: { label: 'Failed', tone: 'negative' },
+    const emailTone = {
+        pending: 'neutral',
+        processed: 'positive',
+        ignored: 'neutral',
+        duplicate: 'neutral',
+        needs_review: 'warning',
+        failed: 'negative',
     } as const;
 </script>
 
 <AppLayout>
-    <PageHeader title="Sync details" description="{kindLabel[run.kind]} on {integration.email}, started {dateTime(run.started_at)}.">
+    <PageHeader
+        title={t('sync_run.title')}
+        description={t('sync_run.description', { kind: t(`enums.run_kind.${run.kind}`), email: integration.email, date: dateTime(run.started_at) })}
+    >
         {#snippet back()}
             <Link href="/integrations" class="inline-flex items-center gap-1.5 text-sm text-subtle transition-colors duration-150 hover:text-foreground">
-                <ArrowLeft class="size-4" />Gmail sync
+                <ArrowLeft class="size-4" />{t('sync_run.back')}
             </Link>
         {/snippet}
     </PageHeader>
@@ -47,19 +49,19 @@
         <Notice tone="negative">{run.error}</Notice>
     {/if}
 
-    <Panel title="Imported emails" description="The {emails.length} new emails this sync found, newest first" flush>
+    <Panel title={t('sync_run.emails_title')} description={t('sync_run.emails_description', { count: emails.length })} flush>
         {#snippet actions()}
-            <Tag tone={runTone[run.status]} dot live={run.status === 'running'}>{runLabel[run.status]}</Tag>
+            <Tag tone={runTone[run.status]} dot live={run.status === 'running'}>{t(`enums.run_status.${run.status}`)}</Tag>
         {/snippet}
         {#if emails.length}
             <div class="border-t">
                 <Table.Root>
                     <Table.Header>
                         <Table.Row class="hover:bg-transparent">
-                            <Table.Head class="h-9 pl-5 text-xs font-normal text-muted-foreground">Received</Table.Head>
-                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">Subject</Table.Head>
-                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">From</Table.Head>
-                            <Table.Head class="h-9 pr-5 text-xs font-normal text-muted-foreground">Status</Table.Head>
+                            <Table.Head class="h-9 pl-5 text-xs font-normal text-muted-foreground">{t('sync_run.received')}</Table.Head>
+                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">{t('sync_run.subject')}</Table.Head>
+                            <Table.Head class="h-9 text-xs font-normal text-muted-foreground">{t('sync_run.from')}</Table.Head>
+                            <Table.Head class="h-9 pr-5 text-xs font-normal text-muted-foreground">{t('common.status')}</Table.Head>
                         </Table.Row>
                     </Table.Header>
                     <Table.Body>
@@ -69,7 +71,7 @@
                                 <Table.Cell class="max-w-md truncate" title={email.subject}>{email.subject}</Table.Cell>
                                 <Table.Cell class="max-w-56 truncate font-mono text-xs text-subtle" title={email.sender}>{email.sender}</Table.Cell>
                                 <Table.Cell class="pr-5">
-                                    <Tag tone={emailStatus[email.status].tone} dot>{emailStatus[email.status].label}</Tag>
+                                    <Tag tone={emailTone[email.status]} dot>{t(`enums.email_status.${email.status}`)}</Tag>
                                     {#if email.error}
                                         <span class="mt-1 block max-w-xs truncate text-xs text-negative" title={email.error}>{email.error}</span>
                                     {/if}
@@ -80,8 +82,8 @@
                 </Table.Root>
             </div>
         {:else}
-            <EmptyState icon={Inbox} title="No emails listed">
-                This sync found no new emails, or it ran before syncs kept track of the emails they import.
+            <EmptyState icon={Inbox} title={t('sync_run.empty_title')}>
+                {t('sync_run.empty_body')}
             </EmptyState>
         {/if}
     </Panel>

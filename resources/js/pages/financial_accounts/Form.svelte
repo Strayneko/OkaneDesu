@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Form, Link } from '@inertiajs/svelte';
     import ArrowLeft from '@lucide/svelte/icons/arrow-left';
     import Field from '@/components/Field.svelte';
@@ -7,7 +8,7 @@
     import { Input } from '@/components/ui/input';
     import * as NativeSelect from '@/components/ui/native-select';
     import AppLayout from '@/layouts/AppLayout.svelte';
-    import type { Account, Bank } from '@/types';
+    import type { Account, AccountKind, Bank } from '@/types';
 
     interface Props {
         account: Account | null;
@@ -15,16 +16,18 @@
     }
 
     let { account, banks }: Props = $props();
+
+    const kinds: AccountKind[] = ['bank', 'cash', 'ewallet'];
 </script>
 
 <AppLayout>
     <PageHeader
-        title={account ? `Edit ${account.name}` : 'New account'}
-        description="Where your money sits. Add the bank and masked account number so bank emails find it."
+        title={account ? t('account_form.edit_title', { name: account.name }) : t('account_form.new_title')}
+        description={t('account_form.description')}
     >
         {#snippet back()}
             <Link href="/financial-accounts" class="inline-flex items-center gap-1.5 text-sm text-subtle transition-colors duration-150 hover:text-foreground">
-                <ArrowLeft class="size-4" />Accounts
+                <ArrowLeft class="size-4" />{t('account_form.back')}
             </Link>
         {/snippet}
     </PageHeader>
@@ -36,57 +39,57 @@
     >
         {#snippet children({ errors, processing })}
             <fieldset class="flex flex-col gap-4">
-                <legend class="mb-4 text-[15px] font-medium">Account</legend>
+                <legend class="mb-4 text-[15px] font-medium">{t('account_form.account_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <Field id="name" label="Name" hint="For example: BCA Tahapan" error={errors.name}>
+                    <Field id="name" label={t('common.name')} hint={t('account_form.name_hint')} error={errors.name}>
                         <Input id="name" name="name" value={account?.name ?? ''} required />
                     </Field>
-                    <Field id="kind" label="Kind" error={errors.kind}>
+                    <Field id="kind" label={t('account_form.kind')} error={errors.kind}>
                         <NativeSelect.Root id="kind" name="kind" value={account?.kind ?? 'bank'} class="w-full">
-                            <NativeSelect.Option value="bank">Bank</NativeSelect.Option>
-                            <NativeSelect.Option value="cash">Cash</NativeSelect.Option>
-                            <NativeSelect.Option value="ewallet">E-wallet</NativeSelect.Option>
+                            {#each kinds as kind (kind)}
+                                <NativeSelect.Option value={kind}>{t(`enums.account_kind.${kind}`)}</NativeSelect.Option>
+                            {/each}
                         </NativeSelect.Root>
                     </Field>
                 </div>
             </fieldset>
 
             <fieldset class="flex flex-col gap-4">
-                <legend class="mb-1 text-[15px] font-medium">Email matching</legend>
-                <p class="mb-3 text-sm text-subtle">Bank emails show a masked account number. Enter it exactly as the email does.</p>
+                <legend class="mb-1 text-[15px] font-medium">{t('account_form.matching_legend')}</legend>
+                <p class="mb-3 text-sm text-subtle">{t('account_form.matching_body')}</p>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <Field id="bank" label="Bank" error={errors.bank}>
+                    <Field id="bank" label={t('common.bank')} error={errors.bank}>
                         <NativeSelect.Root id="bank" name="bank" value={account?.bank ?? ''} class="w-full">
-                            <NativeSelect.Option value="">None</NativeSelect.Option>
+                            <NativeSelect.Option value="">{t('account_form.no_bank')}</NativeSelect.Option>
                             {#each banks as bank (bank.key)}
                                 <NativeSelect.Option value={bank.key}>{bank.name}</NativeSelect.Option>
                             {/each}
                         </NativeSelect.Root>
                     </Field>
-                    <Field id="account_mask" label="Masked account number" error={errors.account_mask}>
+                    <Field id="account_mask" label={t('account_form.mask')} error={errors.account_mask}>
                         <Input id="account_mask" name="account_mask" value={account?.account_mask ?? ''} placeholder="9392xxxx34" class="font-mono" />
                     </Field>
                 </div>
             </fieldset>
 
             <fieldset class="flex flex-col gap-4">
-                <legend class="mb-4 text-[15px] font-medium">Balances</legend>
+                <legend class="mb-4 text-[15px] font-medium">{t('account_form.balances_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <Field id="currency" label="Currency" error={errors.currency}>
+                    <Field id="currency" label={t('account_form.currency')} error={errors.currency}>
                         <Input id="currency" name="currency" value={account?.currency ?? 'IDR'} maxlength={3} class="font-mono uppercase" required />
                     </Field>
-                    <Field id="opening_balance" label="Opening balance" hint="Before your first transaction" error={errors.opening_balance}>
+                    <Field id="opening_balance" label={t('account_form.opening_balance')} hint={t('account_form.opening_balance_hint')} error={errors.opening_balance}>
                         <Input id="opening_balance" name="opening_balance" type="number" step="0.01" inputmode="decimal" value={account?.opening_balance ?? '0'} class="font-mono tabular-nums" required />
                     </Field>
-                    <Field id="confirmed_balance" label="Balance in the bank app" hint="Today's balance, to check against" error={errors.confirmed_balance}>
+                    <Field id="confirmed_balance" label={t('account_form.confirmed_balance')} hint={t('account_form.confirmed_balance_hint')} error={errors.confirmed_balance}>
                         <Input id="confirmed_balance" name="confirmed_balance" type="number" step="0.01" inputmode="decimal" value={account?.confirmed_balance ?? ''} class="font-mono tabular-nums" />
                     </Field>
                 </div>
             </fieldset>
 
             <div class="flex items-center gap-2 border-t pt-6">
-                <Button type="submit" disabled={processing}>{account ? 'Save changes' : 'Add account'}</Button>
-                <Link href="/financial-accounts" class={buttonVariants({ variant: 'ghost' })}>Cancel</Link>
+                <Button type="submit" disabled={processing}>{account ? t('common.save_changes') : t('common.add_account')}</Button>
+                <Link href="/financial-accounts" class={buttonVariants({ variant: 'ghost' })}>{t('common.cancel')}</Link>
             </div>
         {/snippet}
     </Form>

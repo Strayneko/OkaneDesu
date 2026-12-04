@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { t } from '@/lib/i18n';
     import { Link, page } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import Inbox from '@lucide/svelte/icons/inbox';
@@ -24,20 +25,20 @@
 
     const sections = [
         {
-            label: 'Money',
+            label: t('nav.money'),
             items: [
-                { title: 'Overview', href: '/dashboard', icon: LayoutDashboard },
-                { title: 'Transactions', href: '/transactions', icon: ArrowLeftRight },
-                { title: 'Accounts', href: '/financial-accounts', icon: Landmark },
+                { title: t('nav.overview'), href: '/dashboard', icon: LayoutDashboard },
+                { title: t('nav.transactions'), href: '/transactions', icon: ArrowLeftRight },
+                { title: t('nav.accounts'), href: '/financial-accounts', icon: Landmark },
             ],
         },
         {
-            label: 'Automation',
+            label: t('nav.automation'),
             items: [
-                { title: 'Categories', href: '/categories', icon: Tags },
-                { title: 'Rules', href: '/transaction-rules', icon: ListFilter },
-                { title: 'Email review', href: '/email-messages', icon: Inbox, badge: 'review' as const },
-                { title: 'Gmail sync', href: '/integrations', icon: RefreshCw },
+                { title: t('nav.categories'), href: '/categories', icon: Tags },
+                { title: t('nav.rules'), href: '/transaction-rules', icon: ListFilter },
+                { title: t('nav.email_review'), href: '/email-messages', icon: Inbox, badge: 'review' as const },
+                { title: t('nav.gmail_sync'), href: '/integrations', icon: RefreshCw },
             ],
         },
     ];
@@ -83,7 +84,7 @@
                                 {#if item.badge === 'review' && shared.review_count > 0}
                                     <Sidebar.MenuBadge
                                         class="h-5 min-w-5 rounded-md bg-primary/12 px-1.5 font-mono text-xs font-medium text-stamp tabular-nums peer-hover/menu-button:text-stamp peer-data-active/menu-button:text-stamp"
-                                        aria-label="{shared.review_count} emails need review"
+                                        aria-label={t('nav.review_badge', { count: shared.review_count })}
                                     >
                                         {shared.review_count > 99 ? '99+' : shared.review_count}
                                     </Sidebar.MenuBadge>
@@ -101,7 +102,7 @@
                             class="h-8 gap-2.5 px-2 text-subtle transition-colors duration-150 hover:text-foreground [&_svg]:text-muted-foreground"
                         >
                             <CircleHelp />
-                            <span>How to use OkaneDesu</span>
+                            <span>{t('nav.how_to_use')}</span>
                         </Sidebar.MenuButton>
                     </Sidebar.MenuItem>
                 </Sidebar.Menu>
@@ -120,8 +121,8 @@
                     href="/logout"
                     method="post"
                     as="button"
-                    aria-label="Log out"
-                    title="Log out"
+                    aria-label={t('nav.log_out')}
+                    title={t('nav.log_out')}
                     class="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <LogOut class="size-4" />

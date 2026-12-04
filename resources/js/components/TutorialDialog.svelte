@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { messages, t } from '@/lib/i18n';
     import { router } from '@inertiajs/svelte';
     import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
     import { Button } from '@/components/ui/button';
@@ -11,46 +12,39 @@
 
     let { open, onClose }: Props = $props();
 
-    const steps = [
+    const steps: { key: keyof typeof messages.tutorial.steps; image: string; href: string }[] = [
         {
-            title: 'Welcome to OkaneDesu',
-            body: 'The overview shows what you spent and earned this week or month, what is in each account, and anything waiting for you. The next steps set it up.',
+            key: 'dashboard',
             image: 'dashboard',
             href: '/dashboard',
         },
         {
-            title: 'Add your accounts',
-            body: 'Add each bank account, e-wallet and cash wallet with its masked number. Imported emails are matched to an account by that number.',
+            key: 'accounts',
             image: 'financial-accounts',
             href: '/financial-accounts',
         },
         {
-            title: 'Connect Gmail',
-            body: 'Connect the Gmail account that gets your bank notifications, pick its bank under Banks, then press Sync now. Access is read-only.',
+            key: 'gmail',
             image: 'integrations',
             href: '/integrations',
         },
         {
-            title: 'Set up categories',
-            body: 'Categories group your transactions so the overview can show where your money goes.',
+            key: 'categories',
             image: 'categories',
             href: '/categories',
         },
         {
-            title: 'Let rules sort for you',
-            body: 'Rules set the category of new and imported transactions by matching text like the counterparty. They run from the lowest priority number up, and the first match wins.',
+            key: 'rules',
             image: 'transaction-rules',
             href: '/transaction-rules',
         },
         {
-            title: 'Review stuck emails',
-            body: 'Emails that could not be recorded on their own wait here. Fix the cause, like a missing account, then reprocess, or record one with Manual process.',
+            key: 'email_review',
             image: 'email-messages',
             href: '/email-messages',
         },
         {
-            title: 'Check your transactions',
-            body: 'Every transaction, imported or added by hand, grouped by day. Search, filter by date, account or category, or add one with New transaction.',
+            key: 'transactions',
             image: 'transactions',
             href: '/transactions',
         },
@@ -58,6 +52,7 @@
 
     let index = $state(0);
     const step = $derived(steps[index]);
+    const title = $derived(t(`tutorial.steps.${step.key}.title`));
     const last = $derived(index === steps.length - 1);
 
     function close() {
@@ -74,14 +69,14 @@
 <Dialog.Root {open} onOpenChange={(next) => !next && close()}>
     <Dialog.Content class="sm:max-w-2xl">
         <Dialog.Header>
-            <p class="font-mono text-xs text-muted-foreground tabular-nums">Step {index + 1} of {steps.length}</p>
-            <Dialog.Title>{step.title}</Dialog.Title>
-            <Dialog.Description>{step.body}</Dialog.Description>
+            <p class="font-mono text-xs text-muted-foreground tabular-nums">{t('tutorial.step', { current: index + 1, total: steps.length })}</p>
+            <Dialog.Title>{title}</Dialog.Title>
+            <Dialog.Description>{t(`tutorial.steps.${step.key}.body`)}</Dialog.Description>
         </Dialog.Header>
 
         <img
             src="/tutorial/{step.image}.png"
-            alt="The {step.title.toLowerCase()} screen"
+            alt={title}
             width="1024"
             height="576"
             class="aspect-video w-full rounded-lg border object-cover object-top"
@@ -95,17 +90,17 @@
 
         <Dialog.Footer class="sm:justify-between">
             <Button variant="ghost" class="text-stamp hover:text-stamp" onclick={() => go(step.href)}>
-                Open this page
+                {t('tutorial.open_page')}
                 <ArrowUpRight />
             </Button>
             <div class="flex gap-2">
                 {#if index > 0}
-                    <Button variant="outline" onclick={() => index--}>Back</Button>
+                    <Button variant="outline" onclick={() => index--}>{t('tutorial.back')}</Button>
                 {/if}
                 {#if last}
-                    <Button onclick={close}>Finish</Button>
+                    <Button onclick={close}>{t('tutorial.finish')}</Button>
                 {:else}
-                    <Button onclick={() => index++}>Next</Button>
+                    <Button onclick={() => index++}>{t('tutorial.next')}</Button>
                 {/if}
             </div>
         </Dialog.Footer>
