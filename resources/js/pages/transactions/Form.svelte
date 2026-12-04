@@ -29,7 +29,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader
+    <PageHeader guide="transaction_form"
         title={transaction ? t('transaction_form.edit_title') : t('transaction_form.new_title')}
         description={transaction
             ? transaction.source === 'email'

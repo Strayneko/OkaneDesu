@@ -139,6 +139,115 @@
             }
         }
     },
+    "guide": {
+        "open": "How it works",
+        "title": "About {page}",
+        "done": "Got it"
+    },
+    "guides": {
+        "transactions": {
+            "summary": "Every transaction across your accounts, imported from bank emails or added by hand, grouped by day.",
+            "steps": {
+                "search": "Search by description or counterparty, or narrow the list by date range, account, category, type and status.",
+                "add": "Press New transaction to record cash spending or anything the bank emails missed.",
+                "edit": "Open a transaction to fix its category, amount or account. Every change is kept in its history.",
+                "edges": "The coloured edge on each row shows its type: green for money in, red for money out, blue for a transfer."
+            }
+        },
+        "transaction_form": {
+            "summary": "Record or correct one transaction. Its balance and spending totals update when you save.",
+            "steps": {
+                "account": "Pick the account the money moved in or out of. For a transfer, also pick the account it went to.",
+                "type": "Choose money out, money in or transfer, then enter the amount and any fee.",
+                "category": "Pick a category, or leave it for your rules. A category you pick by hand is never changed by rules.",
+                "history": "When editing, the history below shows every change made to this transaction."
+            }
+        },
+        "accounts": {
+            "summary": "Your bank accounts, cash and e-wallets, with their balances. Imported emails are matched to an account by its masked number.",
+            "steps": {
+                "add": "Press New account and enter its kind, bank and masked account number exactly as the bank email shows it.",
+                "balance": "Set the opening balance from before your first transaction. Add the balance from your bank app to check the two agree.",
+                "archive": "Archive an account you no longer use. It leaves the pickers, but its history and totals stay."
+            }
+        },
+        "account_form": {
+            "summary": "Where your money sits. The bank and masked number let imported emails find this account.",
+            "steps": {
+                "name": "Give it a name you recognise, like BCA Tahapan, and pick its kind.",
+                "matching": "Under email matching, pick the bank and type the masked account number exactly as the bank email writes it.",
+                "balances": "Enter the opening balance from before your first transaction, and today's balance from the bank app to check against."
+            }
+        },
+        "categories": {
+            "summary": "Categories group your transactions so the overview can show where money goes and where it comes from.",
+            "steps": {
+                "groups": "Spending categories are for money out, income categories for money in.",
+                "add": "Press New category, give it a name and a colour. The colour shows in the overview's spending chart.",
+                "rules": "Let rules fill categories in for you, so you rarely pick one by hand.",
+                "delete": "A category that transactions or rules still use can't be deleted. Move them first."
+            }
+        },
+        "rules": {
+            "summary": "Rules set the category of new and imported transactions by matching their text, so you don't sort them by hand.",
+            "steps": {
+                "add": "Press New rule. Add conditions like counterparty contains GOJEK, then pick the category to set.",
+                "groups": "Conditions in a group must all match. Add an or group to match any of several groups.",
+                "priority": "Rules run from the lowest priority number up, and the first match wins.",
+                "apply": "Saving applies the rules to your existing transactions too, except ones you categorised by hand."
+            }
+        },
+        "email_review": {
+            "summary": "Bank emails that couldn't be recorded on their own wait here until you fix or dismiss them.",
+            "steps": {
+                "cause": "Each card says why the email got stuck, for example no account matches its masked number.",
+                "fix": "Fix the cause, like adding the missing account, then press Reprocess. Select several cards to reprocess them at once.",
+                "manual": "Use Manual process to record one yourself. The form is filled in from what the email shows.",
+                "dismiss": "Dismiss an email that isn't a transaction."
+            }
+        },
+        "integrations": {
+            "summary": "Connect the Gmail inbox that receives your bank notifications. OkaneDesu reads it with read-only access and records each email as a transaction.",
+            "steps": {
+                "connect": "Connect the Gmail account that gets your bank emails.",
+                "banks": "Under Banks, add each bank whose emails you want imported. Nothing is imported until one is set.",
+                "period": "Set the import period to choose how far back to look. Emails already imported are skipped.",
+                "sync": "Syncs run every day at midnight. Press Sync now to import right away, and open a sync in the history to see its emails."
+            }
+        },
+        "sync_run": {
+            "summary": "The details of one Gmail sync: when it ran, how long it took, and the new emails it found.",
+            "steps": {
+                "error": "If the sync failed, the error is shown at the top.",
+                "emails": "The list shows each new email this sync imported, newest first.",
+                "review": "An email that couldn't become a transaction waits in Email review."
+            }
+        },
+        "budgets": {
+            "summary": "Spending limits per category over a period, with how much is left of each.",
+            "steps": {
+                "add": "Press New budget, pick the days it covers, and add a limit for each category you want to watch.",
+                "progress": "Each limit shows what you've spent so far and how much is left, or how far over you are.",
+                "current": "The budget covering today is marked Current."
+            }
+        },
+        "budget_form": {
+            "summary": "A budget covers a range of days and sets a spending limit for each category you choose.",
+            "steps": {
+                "period": "Name the budget and pick its first and last day.",
+                "limits": "Press Add limit for each spending category you want to watch, and enter how much you allow.",
+                "categories": "Only spending categories can have a limit. Add more under Categories if one is missing."
+            }
+        },
+        "settings": {
+            "summary": "Change the name shown in OkaneDesu and the password you log in with.",
+            "steps": {
+                "name": "Edit your name and press Save name.",
+                "password": "To change your password, enter the current one and the new one twice. We email you a link to confirm it.",
+                "logout": "Once you open the link, every device has to log in again."
+            }
+        }
+    },
     "pagination": {
         "label": "Pagination",
         "results": "results",

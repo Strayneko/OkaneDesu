@@ -21,7 +21,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader
+    <PageHeader guide="account_form"
         title={account ? t('account_form.edit_title', { name: account.name }) : t('account_form.new_title')}
         description={t('account_form.description')}
     >

@@ -83,7 +83,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader
+    <PageHeader guide="transactions"
         title={t('transactions.title')}
         description={transactions.total
             ? t(filtering ? 'transactions.count_filtered' : 'transactions.count_all', {

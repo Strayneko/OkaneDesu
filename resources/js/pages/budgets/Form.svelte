@@ -50,7 +50,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader title={budget ? t('budget_form.edit_title', { name: budget.name }) : t('budget_form.new_title')} description={t('budget_form.description')}>
+    <PageHeader guide="budget_form" title={budget ? t('budget_form.edit_title', { name: budget.name }) : t('budget_form.new_title')} description={t('budget_form.description')}>
         {#snippet back()}
             <Link href="/budgets" class="inline-flex items-center gap-1.5 text-sm text-subtle transition-colors duration-150 hover:text-foreground">
                 <ArrowLeft class="size-4" />{t('budget_form.back')}

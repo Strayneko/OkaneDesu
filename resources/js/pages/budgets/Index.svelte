@@ -53,7 +53,7 @@
 
 <AppLayout>
     <div class="flex flex-col gap-8">
-        <PageHeader title={t('budgets.title')} description={t('budgets.description')}>
+        <PageHeader guide="budgets" title={t('budgets.title')} description={t('budgets.description')}>
             {#snippet actions()}
                 <Link href="/budgets/create" class={buttonVariants()}><Plus />{t('budgets.new')}</Link>
             {/snippet}

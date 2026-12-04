@@ -137,7 +137,7 @@
 {/snippet}
 
 <AppLayout>
-    <PageHeader
+    <PageHeader guide="rules"
         title={t('rules.title')}
         description={t('rules.description')}
     >

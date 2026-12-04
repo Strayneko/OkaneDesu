@@ -34,7 +34,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader
+    <PageHeader guide="sync_run"
         title={t('sync_run.title')}
         description={t('sync_run.description', { kind: t(`enums.run_kind.${run.kind}`), email: integration.email, date: dateTime(run.started_at) })}
     >

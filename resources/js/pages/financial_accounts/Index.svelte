@@ -74,7 +74,7 @@
 {/snippet}
 
 <AppLayout>
-    <PageHeader title={t('accounts.title')} description={t('accounts.description')}>
+    <PageHeader guide="accounts" title={t('accounts.title')} description={t('accounts.description')}>
         {#snippet actions()}
             <Link href="/financial-accounts/create" class={buttonVariants()}><Plus />{t('accounts.new')}</Link>
         {/snippet}

@@ -14,7 +14,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader title={t('settings.title')} description={t('settings.description')} />
+    <PageHeader guide="settings" title={t('settings.title')} description={t('settings.description')} />
 
     <div class="flex max-w-2xl flex-col gap-6">
         <Panel title={t('settings.profile.title')} description={t('settings.profile.description', { email: user?.email ?? '' })}>

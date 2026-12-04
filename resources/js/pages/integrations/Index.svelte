@@ -110,7 +110,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader title={t('integrations.title')} description={t('integrations.description')}>
+    <PageHeader guide="integrations" title={t('integrations.title')} description={t('integrations.description')}>
         {#snippet actions()}
             {#if google_configured}
                 <a href="/integrations/gmail/connect" class={buttonVariants({ variant: integrations.length ? 'outline' : 'default' })}>

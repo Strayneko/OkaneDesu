@@ -34,7 +34,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader title={t('categories.title')} description={t('categories.description')}>
+    <PageHeader guide="categories" title={t('categories.title')} description={t('categories.description')}>
         {#snippet actions()}
             <Button onclick={() => (editing = 'new')}><Plus />{t('categories.new')}</Button>
         {/snippet}

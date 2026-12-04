@@ -72,7 +72,7 @@
 </script>
 
 <AppLayout>
-    <PageHeader
+    <PageHeader guide="email_review"
         title={t('email_review.title')}
         description={t('email_review.description')}
     >
