@@ -1,4 +1,6 @@
 <script lang="ts">
+    import Logo from '@/components/Logo.svelte';
+
     interface Props {
         error: {
             status: number;
@@ -9,11 +11,11 @@
     let { error }: Props = $props();
 </script>
 
-<div class="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-    <main class="flex items-center gap-4 text-[#706f6c]">
-        <span class="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-            {error.status}
-        </span>
-        <p class="text-sm">{error.message}</p>
-    </main>
-</div>
+<main class="flex min-h-svh flex-col items-center justify-center gap-8 bg-background px-6">
+    <Logo />
+    <div class="flex items-center gap-4">
+        <span class="border-r pr-4 font-mono text-lg font-medium">{error.status}</span>
+        <p class="text-sm text-subtle">{error.message}</p>
+    </div>
+    <a href="/dashboard" class="text-sm text-stamp underline-offset-4 hover:underline">Back to overview</a>
+</main>

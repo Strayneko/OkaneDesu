@@ -1,14 +1,14 @@
 <script lang="ts">
     import { Form, Link, router } from '@inertiajs/svelte';
-    import Field from '@/components/Field.svelte';
-    import { Badge } from '@/components/ui/badge';
+    import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+    import ConfirmDialog from '@/components/ConfirmDialog.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import Tag from '@/components/Tag.svelte';
+    import TransactionFields from '@/components/TransactionFields.svelte';
     import { Button, buttonVariants } from '@/components/ui/button';
-    import * as Card from '@/components/ui/card';
-    import { Input } from '@/components/ui/input';
-    import * as NativeSelect from '@/components/ui/native-select';
-    import { Textarea } from '@/components/ui/textarea';
     import AppLayout from '@/layouts/AppLayout.svelte';
-    import { dateTime, toLocalInput } from '@/lib/format';
+    import { dateTime } from '@/lib/format';
     import type { Account, Audit, Category, Transaction } from '@/types';
 
     interface Props {
@@ -20,116 +20,96 @@
 
     let { transaction, audits, accounts, categories }: Props = $props();
 
-    const selectableAccounts = $derived(
-        accounts.filter((account) => !account.archived_at || account.id === transaction?.financial_account_id),
-    );
+    let confirming = $state(false);
 
-    function destroy() {
-        if (transaction && confirm('Delete this transaction?')) {
-            router.delete(`/transactions/${transaction.id}`);
-        }
-    }
+    const columnLabels: Record<string, string> = {
+        financial_account_id: 'Account',
+        category_id: 'Category',
+        category_source: 'Category set by',
+        kind: 'Type',
+        amount: 'Amount',
+        fee: 'Fee',
+        description: 'Description',
+        counterparty: 'Counterparty',
+        occurred_at: 'Date',
+        status: 'Status',
+    };
+    const auditTone = { created: 'positive', updated: 'neutral', deleted: 'negative' } as const;
 </script>
 
-<AppLayout title={transaction ? 'Edit transaction' : 'New transaction'}>
-    <Card.Root class="max-w-2xl">
-        <Card.Content>
-            <Form
-                action={transaction ? `/transactions/${transaction.id}` : '/transactions'}
-                method={transaction ? 'put' : 'post'}
-                class="flex flex-col gap-4"
-            >
-                {#snippet children({ errors, processing })}
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <Field id="financial_account_id" label="Account" error={errors.financial_account_id}>
-                            <NativeSelect.Root
-                                id="financial_account_id"
-                                name="financial_account_id"
-                                value={String(transaction?.financial_account_id ?? selectableAccounts[0]?.id ?? '')}
-                                class="w-full"
-                            >
-                                {#each selectableAccounts as account (account.id)}
-                                    <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
-                                {/each}
-                            </NativeSelect.Root>
-                        </Field>
-                        <Field id="kind" label="Type" error={errors.kind}>
-                            <NativeSelect.Root id="kind" name="kind" value={transaction?.kind ?? 'expense'} class="w-full">
-                                <NativeSelect.Option value="expense">Expense</NativeSelect.Option>
-                                <NativeSelect.Option value="income">Income</NativeSelect.Option>
-                                <NativeSelect.Option value="transfer">Transfer</NativeSelect.Option>
-                            </NativeSelect.Root>
-                        </Field>
-                        <Field id="amount" label="Amount" error={errors.amount}>
-                            <Input id="amount" name="amount" type="number" step="0.01" min="0.01" value={transaction?.amount ?? ''} required />
-                        </Field>
-                        <Field id="fee" label="Fee" error={errors.fee}>
-                            <Input id="fee" name="fee" type="number" step="0.01" min="0" value={transaction?.fee ?? ''} />
-                        </Field>
-                        <Field id="occurred_at" label="Date & time (WIB)" error={errors.occurred_at}>
-                            <Input
-                                id="occurred_at"
-                                name="occurred_at"
-                                type="datetime-local"
-                                value={toLocalInput(transaction?.occurred_at ?? new Date())}
-                                required
-                            />
-                        </Field>
-                        <Field id="status" label="Status" error={errors.status}>
-                            <NativeSelect.Root id="status" name="status" value={transaction?.status ?? 'confirmed'} class="w-full">
-                                <NativeSelect.Option value="confirmed">Confirmed</NativeSelect.Option>
-                                <NativeSelect.Option value="pending">Pending</NativeSelect.Option>
-                                <NativeSelect.Option value="reversed">Reversed</NativeSelect.Option>
-                                <NativeSelect.Option value="refunded">Refunded</NativeSelect.Option>
-                            </NativeSelect.Root>
-                        </Field>
-                    </div>
-                    <Field id="description" label="Description" error={errors.description}>
-                        <Textarea id="description" name="description" value={transaction?.description ?? ''} required />
-                    </Field>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <Field id="counterparty" label="Counterparty" error={errors.counterparty}>
-                            <Input id="counterparty" name="counterparty" value={transaction?.counterparty ?? ''} />
-                        </Field>
-                        <Field id="category_id" label="Category" error={errors.category_id}>
-                            <NativeSelect.Root id="category_id" name="category_id" value={String(transaction?.category_id ?? '')} class="w-full">
-                                <NativeSelect.Option value="">Let rules decide</NativeSelect.Option>
-                                {#each categories as category (category.id)}
-                                    <NativeSelect.Option value={String(category.id)}>{category.name}</NativeSelect.Option>
-                                {/each}
-                            </NativeSelect.Root>
-                        </Field>
-                    </div>
-                    <div class="flex gap-2">
-                        <Button type="submit" disabled={processing}>Save</Button>
-                        <Link href="/transactions" class={buttonVariants({ variant: 'ghost' })}>Cancel</Link>
-                        {#if transaction}
-                            <Button type="button" variant="destructive" class="ml-auto" onclick={destroy}>Delete</Button>
-                        {/if}
-                    </div>
-                {/snippet}
-            </Form>
-        </Card.Content>
-    </Card.Root>
+<AppLayout>
+    <PageHeader
+        title={transaction ? 'Edit transaction' : 'New transaction'}
+        description={transaction
+            ? transaction.source === 'email'
+                ? 'Imported from a bank email. Every change you make here is kept in its history.'
+                : 'Entered by hand. Every change you make here is kept in its history.'
+            : 'Record cash spending or anything the bank emails missed.'}
+    >
+        {#snippet back()}
+            <Link href="/transactions" class="inline-flex items-center gap-1.5 text-sm text-subtle transition-colors duration-150 hover:text-foreground">
+                <ArrowLeft class="size-4" />Transactions
+            </Link>
+        {/snippet}
+    </PageHeader>
 
-    {#if audits.length}
-        <Card.Root class="max-w-2xl">
-            <Card.Header><Card.Title>History</Card.Title></Card.Header>
-            <Card.Content class="flex flex-col gap-3 text-sm">
-                {#each audits as audit (audit.id)}
-                    <div>
-                        <Badge variant="outline">{audit.action}</Badge>
-                        <span class="text-muted-foreground">{dateTime(audit.created_at)}</span>
-                        {#if audit.action === 'updated'}
-                            <ul class="mt-1 list-inside list-disc text-muted-foreground">
-                                {#each Object.entries(audit.changes as Record<string, { from: unknown; to: unknown }>) as [column, change] (column)}
-                                    <li>{column}: {String(change.from ?? '—')} → {String(change.to ?? '—')}</li>
-                                {/each}
-                            </ul>
-                        {/if}
-                    </div>
-                {/each}
-            </Card.Content>
-        </Card.Root>
-    {/if}
+    <div class="grid items-start gap-6 lg:grid-cols-3">
+        <Form
+            action={transaction ? `/transactions/${transaction.id}` : '/transactions'}
+            method={transaction ? 'put' : 'post'}
+            class="flex flex-col gap-8 rounded-xl border bg-card p-5 sm:p-6 lg:col-span-2"
+        >
+            {#snippet children({ errors, processing })}
+                <TransactionFields {errors} {accounts} {categories} values={transaction ?? {}} />
+
+                <div class="flex items-center gap-2 border-t pt-6">
+                    <Button type="submit" disabled={processing}>{transaction ? 'Save changes' : 'Add transaction'}</Button>
+                    <Link href="/transactions" class={buttonVariants({ variant: 'ghost' })}>Cancel</Link>
+                    {#if transaction}
+                        <Button type="button" variant="ghost" class="ml-auto text-negative hover:bg-negative/10 hover:text-negative" onclick={() => (confirming = true)}>
+                            Delete
+                        </Button>
+                    {/if}
+                </div>
+            {/snippet}
+        </Form>
+
+        {#if audits.length}
+            <Panel title="History">
+                <ol class="flex flex-col gap-4 border-l pl-4">
+                    {#each audits as audit (audit.id)}
+                        <li class="relative flex flex-col gap-1.5">
+                            <span class="absolute top-1.5 -left-[21px] size-2 rounded-full border-2 border-card bg-muted-foreground"></span>
+                            <div class="flex items-center gap-2">
+                                <Tag tone={auditTone[audit.action]} class="capitalize">{audit.action}</Tag>
+                                <span class="text-xs text-muted-foreground">{dateTime(audit.created_at)}</span>
+                            </div>
+                            {#if audit.action === 'updated'}
+                                <dl class="flex flex-col gap-1 text-xs">
+                                    {#each Object.entries(audit.changes as Record<string, { from: unknown; to: unknown }>) as [column, change] (column)}
+                                        <div class="flex flex-wrap gap-x-1.5">
+                                            <dt class="text-subtle">{columnLabels[column] ?? column}</dt>
+                                            <dd class="font-mono break-all text-muted-foreground">
+                                                <span class="line-through">{String(change.from ?? '—')}</span>
+                                                → <span class="text-foreground">{String(change.to ?? '—')}</span>
+                                            </dd>
+                                        </div>
+                                    {/each}
+                                </dl>
+                            {/if}
+                        </li>
+                    {/each}
+                </ol>
+            </Panel>
+        {/if}
+    </div>
 </AppLayout>
+
+<ConfirmDialog
+    open={confirming}
+    title="Delete this transaction?"
+    description="It's removed from your balances and spending totals."
+    confirmLabel="Delete transaction"
+    onConfirm={() => transaction && router.delete(`/transactions/${transaction.id}`)}
+    onCancel={() => (confirming = false)}
+/>

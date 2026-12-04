@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
-    import * as Card from '@/components/ui/card';
+    import Logo from '@/components/Logo.svelte';
 
     interface Props {
         title: string;
@@ -12,17 +12,14 @@
     let { title, description, children, footer }: Props = $props();
 </script>
 
-<main class="flex min-h-svh items-center justify-center bg-muted/40 px-4">
-    <Card.Root class="w-full max-w-sm">
-        <Card.Header>
-            <Card.Title class="text-xl">{title}</Card.Title>
-            <Card.Description>{description}</Card.Description>
-        </Card.Header>
-        <Card.Content>
-            {@render children()}
-        </Card.Content>
-        <Card.Footer class="justify-center text-sm text-muted-foreground">
-            {@render footer()}
-        </Card.Footer>
-    </Card.Root>
+<main class="flex min-h-svh flex-col items-center justify-center gap-8 bg-background px-4 py-12">
+    <Logo />
+    <div class="flex w-full max-w-sm flex-col gap-6 rounded-xl border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-8">
+        <div class="flex flex-col gap-1">
+            <h1 class="text-xl font-medium">{title}</h1>
+            <p class="text-sm text-subtle">{description}</p>
+        </div>
+        {@render children()}
+    </div>
+    <p class="text-sm text-subtle">{@render footer()}</p>
 </main>

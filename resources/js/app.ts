@@ -4,7 +4,7 @@ import { createInertiaApp, router } from '@inertiajs/svelte';
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#F53003',
+        color: '#3f5fc8',
     },
 });
 
