@@ -1,10 +1,11 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    categories, dashboard, financial_accounts, registrations, sessions, transaction_rules, transactions,
+    categories, dashboard, financial_accounts, gmail_callbacks, gmail_connections, integrations, registrations,
+    sessions, transaction_rules, transactions,
 };
 
 pub fn routes(route: &mut Router) {
@@ -25,6 +26,11 @@ pub fn routes(route: &mut Router) {
         resource!(categories::{index, store, update, destroy});
         resource!(transaction_rules::{index, store, update, destroy});
         resource!(transactions).except([Action::Show]);
+
+        route.get("/integrations/gmail/connect", gmail_connections::create);
+        route.get("/integrations/gmail/callback", gmail_callbacks::show);
+        resource!(integrations::{index, destroy});
+        resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
     });
 
     route

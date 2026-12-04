@@ -79,3 +79,23 @@ export interface Paginator<T> {
     prev_page_url: string | null;
     next_page_url: string | null;
 }
+
+export interface Integration {
+    id: number;
+    provider: 'gmail';
+    email: string;
+    status: 'active' | 'revoked' | 'error';
+    last_synced_at: string | null;
+    last_error: string | null;
+}
+
+export interface SyncRun {
+    id: number;
+    integration_id: number;
+    kind: 'initial' | 'incremental' | 'resync';
+    status: 'running' | 'succeeded' | 'failed';
+    started_at: string;
+    finished_at: string | null;
+    messages_found: number;
+    error: string | null;
+}
