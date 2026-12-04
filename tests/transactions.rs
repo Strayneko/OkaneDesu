@@ -172,6 +172,26 @@ async fn updating_audits_only_the_changed_columns(app: Application) -> laravel::
 }
 
 #[laravel::test]
+async fn moving_to_another_account_takes_its_currency(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let dollars = create!(FinancialAccount::factory() { user: &user, currency: "USD" }).await?;
+    let transaction = create!(Transaction::factory() { user: &user, financial_account: &account }).await?;
+    let dollars_id = dollars.id.to_string();
+
+    app.put(format!("/transactions/{}", transaction.id))
+        .acting_as(&user)
+        .form(form(&dollars_id, &[]))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let updated = Transaction::find_or_fail(transaction.id).await?;
+    assert_eq!(updated.financial_account_id, dollars.id);
+    assert_eq!(updated.currency, "USD");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn deleting_keeps_an_audit_of_the_transaction(app: Application) -> laravel::Result<()> {
     let (user, account) = user_with_account().await?;
     let transaction = create!(Transaction::factory() { user: &user, financial_account: &account }).await?;
