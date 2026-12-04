@@ -1,0 +1,7 @@
+target
+node_modules
+public/build
+public/hot
+storage
+.env
+.git
