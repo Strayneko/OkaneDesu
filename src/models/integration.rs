@@ -1,7 +1,7 @@
 use laravel::auth::social::Token;
 use laravel::auth::{Access, policy};
 use laravel::crypt::Encrypted;
-use laravel::model::{BelongsTo, model};
+use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -41,6 +41,25 @@ pub struct Integration {
 
     #[belongs_to]
     pub user: BelongsTo<User>,
+}
+
+#[factory(Integration)]
+pub struct IntegrationFactory;
+
+impl IntegrationFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Integration> {
+        create!(Integration {
+            user: User::factory(),
+            provider: IntegrationProvider::Gmail,
+            email: fake.email(),
+            token: (Token {
+                access: "access-token".to_owned(),
+                refresh: Some("refresh-token".to_owned()),
+                expires_at: Some(laravel::now().plus(1.hours()).timestamp()),
+                scopes: vec!["https://www.googleapis.com/auth/gmail.readonly".to_owned()],
+            }),
+        })
+    }
 }
 
 pub struct IntegrationPolicy;
