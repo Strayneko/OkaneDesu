@@ -76,9 +76,9 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<RuleInput>,
 ) -> laravel::Result<Redirect> {
-    actions::transaction_rules::create_transaction_rule(&user, input).await?;
+    let changed = actions::transaction_rules::create_rule_and_apply(&user, input).await?;
 
-    Ok(redirect!(index))
+    Ok(redirect!(index).with("status", applied_status("Rule added.", changed)))
 }
 
 pub async fn update(
@@ -88,9 +88,9 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     user.authorize(TransactionRulePolicy::manage, &rule).await?;
 
-    actions::transaction_rules::update_transaction_rule(&mut rule, input).await?;
+    let changed = actions::transaction_rules::update_rule_and_apply(&user, &mut rule, input).await?;
 
-    Ok(redirect!(index))
+    Ok(redirect!(index).with("status", applied_status("Rule saved.", changed)))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, rule: TransactionRule) -> laravel::Result<Redirect> {
@@ -99,6 +99,14 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, rule: Transaction
     actions::transaction_rules::delete_transaction_rule(rule).await?;
 
     Ok(redirect!(index))
+}
+
+fn applied_status(saved: &str, changed: usize) -> String {
+    match changed {
+        0 => format!("{saved} No existing transactions changed."),
+        1 => format!("{saved} 1 existing transaction was recategorized."),
+        _ => format!("{saved} {changed} existing transactions were recategorized."),
+    }
 }
 
 async fn used_values(user_id: u64, column: &str) -> laravel::Result<Vec<String>> {

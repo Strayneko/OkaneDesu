@@ -440,7 +440,7 @@
         },
         "empty_title": "No rules yet",
         "empty_body": "Add one to categorise transactions automatically, for example: if counterparty contains GOJEK, set Transport.",
-        "dialog_description": "When a transaction matches, it gets this category.",
+        "dialog_description": "When a transaction matches, it gets this category. Saving also applies the rules to your existing transactions, except ones you categorised by hand.",
         "when": "When",
         "only_for": "Only for",
         "any_transaction": "Any transaction",

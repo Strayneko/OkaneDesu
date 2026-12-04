@@ -1,7 +1,7 @@
 use app::actions::transactions::{RuleSubject, match_rule_category};
 use app::models::{
-    Category, ConditionGroup, EmailMessage, Integration, RuleCondition, RuleField, RuleOperator, Transaction,
-    TransactionRule, TransactionType, User,
+    Category, CategorySource, ConditionGroup, EmailMessage, Integration, RuleCondition, RuleField, RuleOperator,
+    Transaction, TransactionRule, TransactionType, User,
 };
 use laravel::db::Json;
 use laravel::model::create;
@@ -281,5 +281,105 @@ async fn a_rule_can_be_saved_with_several_groups(app: Application) -> laravel::R
     assert_eq!(rule.condition_groups.0.len(), 2);
     assert_eq!(rule.condition_groups.0[0].conditions.len(), 2);
     assert_eq!(rule.condition_groups.0[1].conditions[0].value, "sender@mail.id");
+    Ok(())
+}
+
+#[laravel::test]
+async fn creating_a_rule_recategorizes_existing_transactions_except_hand_picked_ones(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let old = create!(Category::factory() { user: &user }).await?;
+    let new = create!(Category::factory() { user: &user }).await?;
+    let transaction = async |counterparty: &str, category: Option<&Category>, source: Option<CategorySource>| {
+        create!(Transaction::factory() {
+            user: &user,
+            counterparty: counterparty,
+            category_id: category.map(|category| category.id),
+            category_source: source,
+        })
+        .await
+    };
+    let uncategorized = transaction("GOJEK RIDE", None, None).await?;
+    let by_rule = transaction("GOJEK FOOD", Some(&old), Some(CategorySource::Rule)).await?;
+    let by_hand = transaction("GOJEK MART", Some(&old), Some(CategorySource::Manual)).await?;
+    let unmatched = transaction("Indomaret", None, None).await?;
+
+    app.post("/transaction-rules")
+        .acting_as(&user)
+        .form([
+            ("category_id", new.id.to_string().as_str()),
+            ("priority", "10"),
+            ("condition_groups[0][conditions][0][field]", "counterparty"),
+            ("condition_groups[0][conditions][0][operator]", "contains"),
+            ("condition_groups[0][conditions][0][value]", "gojek"),
+            ("active", "1"),
+        ])
+        .await
+        .assert_redirect_to("/transaction-rules")
+        .assert_session_present("status");
+
+    let category_of = async |transaction: &Transaction| {
+        let fresh = Transaction::find_or_fail(transaction.id).await?;
+        Ok::<_, laravel::Error>((fresh.category_id, fresh.category_source))
+    };
+    assert_eq!(
+        category_of(&uncategorized).await?,
+        (Some(new.id), Some(CategorySource::Rule))
+    );
+    assert_eq!(category_of(&by_rule).await?, (Some(new.id), Some(CategorySource::Rule)));
+    assert_eq!(
+        category_of(&by_hand).await?,
+        (Some(old.id), Some(CategorySource::Manual))
+    );
+    assert_eq!(category_of(&unmatched).await?, (None, None));
+    app.assert_database_count("transaction_audits", 2).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn editing_a_rule_applies_it_to_imported_transactions_by_sender(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    let rule = create!(TransactionRule::factory() {
+        user: &user,
+        category_id: category.id,
+        active: true,
+    })
+    .await?;
+    let integration = Integration::factory().for_(Integration::user, &user).create().await?;
+    let email = create!(EmailMessage {
+        integration_id: integration.id,
+        gmail_message_id: "m-1",
+        sender: "bca@klikbca.com",
+        bank: "bca",
+        subject: "Transaction",
+        received_at: laravel::now().timestamp(),
+    })
+    .await?;
+    let imported = create!(Transaction::factory() {
+        user: &user,
+        email_message_id: email.id,
+    })
+    .await?;
+
+    app.put(format!("/transaction-rules/{}", rule.id))
+        .acting_as(&user)
+        .form([
+            ("category_id", category.id.to_string().as_str()),
+            ("priority", "10"),
+            ("condition_groups[0][conditions][0][field]", "sender"),
+            ("condition_groups[0][conditions][0][operator]", "contains"),
+            ("condition_groups[0][conditions][0][value]", "klikbca"),
+            ("active", "1"),
+        ])
+        .await
+        .assert_redirect_to("/transaction-rules");
+
+    let imported = Transaction::find_or_fail(imported.id).await?;
+    assert_eq!(imported.category_id, Some(category.id));
+    assert_eq!(imported.category_source, Some(CategorySource::Rule));
+
     Ok(())
 }
