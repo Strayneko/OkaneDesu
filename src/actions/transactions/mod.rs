@@ -11,5 +11,5 @@ pub use delete_transaction::delete_transaction;
 pub use match_rule_category::{RuleSubject, match_rule_category};
 pub use record_transaction_audit::{AuditChange, record_transaction_audit};
 pub use resolve_category::resolve_category;
-pub use to_wib_timestamp::to_wib_timestamp;
+pub use to_wib_timestamp::{TIMEZONE, to_wib_timestamp};
 pub use update_transaction::update_transaction;
