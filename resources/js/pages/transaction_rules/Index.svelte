@@ -2,6 +2,7 @@
     import { t } from '@/lib/i18n';
     import Trans from '@/components/Trans.svelte';
     import { Form, router } from '@inertiajs/svelte';
+    import ArrowRight from '@lucide/svelte/icons/arrow-right';
     import ListFilter from '@lucide/svelte/icons/list-filter';
     import Pencil from '@lucide/svelte/icons/pencil';
     import Plus from '@lucide/svelte/icons/plus';
@@ -149,16 +150,19 @@
         <ol class="overflow-hidden rounded-xl border bg-card">
             {#each rules as rule (rule.id)}
                 {@const category = categoryById.get(rule.category_id)}
+                {@const name = category?.name ?? t('rules.missing_category')}
                 <li class="group flex min-h-14 items-center gap-4 border-b px-5 py-3 last:border-b-0">
                     <span class="w-10 shrink-0 font-mono text-xs text-muted-foreground tabular-nums" title={t('common.priority')}>{rule.priority}</span>
-                    <div class={['flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-3', !rule.active && 'opacity-50']}>
-                        <p class="min-w-0 text-sm leading-6 text-subtle">
+                    <div class={['flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4', !rule.active && 'opacity-50']}>
+                        <p class="min-w-0 flex-1 text-sm leading-6 text-subtle">
                             {@render sentence(rule.condition_groups, 'bg-muted')}
                         </p>
-                        <span class="hidden text-muted-foreground md:inline" aria-hidden="true">→</span>
-                        <span class="flex items-center gap-2 text-sm font-medium">
-                            <span class="size-2 rounded-full" style:background-color={category?.color ?? 'var(--chart-4)'}></span>
-                            {category?.name ?? t('rules.missing_category')}
+                        <span class="flex shrink-0 items-center gap-2" title={name}>
+                            <ArrowRight class="size-3.5 text-muted-foreground" aria-hidden="true" />
+                            <Tag class="max-w-48 border text-foreground">
+                                <span class="size-2 shrink-0 rounded-full" style:background-color={category?.color ?? 'var(--chart-4)'}></span>
+                                <span class="truncate">{name}</span>
+                            </Tag>
                         </span>
                     </div>
                     <div class="flex shrink-0 items-center gap-2">
