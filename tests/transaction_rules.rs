@@ -1,4 +1,9 @@
-use app::models::{Category, TransactionRule, User};
+use app::actions::transactions::{RuleSubject, match_rule_category};
+use app::models::{
+    Category, ConditionGroup, EmailMessage, Integration, RuleCondition, RuleField, RuleOperator, Transaction,
+    TransactionRule, TransactionType, User,
+};
+use laravel::db::Json;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -12,9 +17,12 @@ async fn users_can_create_a_rule(app: Application) -> laravel::Result<()> {
         .form([
             ("category_id", category.id.to_string().as_str()),
             ("priority", "10"),
-            ("field", "counterparty"),
-            ("operator", "contains"),
-            ("value", "Indomaret"),
+            ("condition_groups[0][conditions][0][field]", "counterparty"),
+            ("condition_groups[0][conditions][0][operator]", "equals"),
+            ("condition_groups[0][conditions][0][value]", "Indomaret"),
+            ("condition_groups[0][conditions][1][field]", "sender"),
+            ("condition_groups[0][conditions][1][operator]", "contains"),
+            ("condition_groups[0][conditions][1][value]", "bca.co.id"),
             ("transaction_type", "expense"),
             ("active", "1"),
         ])
@@ -26,6 +34,15 @@ async fn users_can_create_a_rule(app: Application) -> laravel::Result<()> {
         .unwrap();
     assert_eq!(rule.category_id, category.id);
     assert_eq!(rule.priority, 10);
+    assert_eq!(
+        rule.condition_groups.0,
+        [ConditionGroup {
+            conditions: vec![
+                condition(RuleField::Counterparty, RuleOperator::Equals, "Indomaret"),
+                condition(RuleField::Sender, RuleOperator::Contains, "bca.co.id"),
+            ],
+        }]
+    );
     assert!(rule.active);
 
     Ok(())
@@ -41,9 +58,9 @@ async fn a_rule_cannot_target_another_users_category(app: Application) -> larave
         .form([
             ("category_id", foreign.id.to_string().as_str()),
             ("priority", "10"),
-            ("field", "counterparty"),
-            ("operator", "contains"),
-            ("value", "x"),
+            ("condition_groups[0][conditions][0][field]", "counterparty"),
+            ("condition_groups[0][conditions][0][operator]", "contains"),
+            ("condition_groups[0][conditions][0][value]", "x"),
         ])
         .await
         .assert_invalid(&["category_id"]);
@@ -62,9 +79,9 @@ async fn other_users_rules_are_not_found(app: Application) -> laravel::Result<()
         .form([
             ("category_id", own_category.id.to_string().as_str()),
             ("priority", "1"),
-            ("field", "description"),
-            ("operator", "equals"),
-            ("value", "hijacked"),
+            ("condition_groups[0][conditions][0][field]", "description"),
+            ("condition_groups[0][conditions][0][operator]", "equals"),
+            ("condition_groups[0][conditions][0][value]", "hijacked"),
         ])
         .await
         .assert_not_found();
@@ -75,5 +92,194 @@ async fn other_users_rules_are_not_found(app: Application) -> laravel::Result<()
 
     app.assert_model_exists(&rule).await;
 
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_page_suggests_values_from_the_users_transactions(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let integration = Integration::factory().for_(Integration::user, &user).create().await?;
+    let email = create!(EmailMessage {
+        integration_id: integration.id,
+        gmail_message_id: "m-1",
+        sender: "bca@example.com",
+        bank: "bca",
+        subject: "Transaction",
+        received_at: laravel::now().timestamp(),
+    })
+    .await?;
+    for (counterparty, description) in [("GOJEK", "Ride"), ("GOJEK", "Food"), ("Indomaret", "Food")] {
+        create!(Transaction::factory() {
+            user: &user,
+            counterparty: counterparty,
+            description: description,
+        })
+        .await?;
+    }
+    create!(Transaction::factory() {
+        user: &user,
+        description: "Transfer",
+        email_message_id: email.id,
+    })
+    .await?;
+    create!(Transaction::factory() { counterparty: "Someone else's shop" }).await?;
+
+    app.get("/transaction-rules")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("suggestions.counterparty", json!(["GOJEK", "Indomaret"]))
+        .equals("suggestions.description", json!(["Food", "Ride", "Transfer"]))
+        .equals("suggestions.sender", json!(["bca@example.com"]));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_rule_needs_at_least_one_complete_condition(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    let category_id = category.id.to_string();
+
+    app.post("/transaction-rules")
+        .acting_as(&user)
+        .form([("category_id", category_id.as_str()), ("priority", "10")])
+        .await
+        .assert_invalid(&["condition_groups"]);
+    app.post("/transaction-rules")
+        .acting_as(&user)
+        .form([
+            ("category_id", category_id.as_str()),
+            ("priority", "10"),
+            ("condition_groups[0][conditions][0][field]", "counterparty"),
+            ("condition_groups[0][conditions][0][operator]", "contains"),
+            ("condition_groups[0][conditions][0][value]", ""),
+        ])
+        .await
+        .assert_invalid(&["condition_groups.0.conditions.0.value"]);
+
+    app.assert_database_count("transaction_rules", 0).await;
+    Ok(())
+}
+
+fn condition(field: RuleField, operator: RuleOperator, value: &str) -> RuleCondition {
+    RuleCondition {
+        field,
+        operator,
+        value: value.to_owned(),
+    }
+}
+
+fn group(conditions: Vec<RuleCondition>) -> ConditionGroup {
+    ConditionGroup { conditions }
+}
+
+async fn rule_with(user: &User, groups: Vec<ConditionGroup>) -> laravel::Result<TransactionRule> {
+    create!(TransactionRule::factory() {
+        user: user,
+        condition_groups: (Json(groups)),
+    })
+    .await
+}
+
+fn subject<'a>(counterparty: &'a str, description: &'a str, sender: Option<&'a str>) -> RuleSubject<'a> {
+    RuleSubject {
+        kind: TransactionType::Expense,
+        counterparty: Some(counterparty),
+        description,
+        sender,
+    }
+}
+
+#[laravel::test]
+async fn a_group_needs_every_condition(_app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let rule = rule_with(
+        &user,
+        vec![group(vec![
+            condition(RuleField::Counterparty, RuleOperator::Equals, "A"),
+            condition(RuleField::Description, RuleOperator::Equals, "Desc A"),
+            condition(RuleField::Sender, RuleOperator::Equals, "sender@mail.id"),
+        ])],
+    )
+    .await?;
+
+    let everything = subject("a", "desc a", Some("Sender@Mail.id"));
+    assert_eq!(match_rule_category(user.id, &everything).await?, Some(rule.category_id));
+
+    for partial in [
+        subject("B", "Desc A", Some("sender@mail.id")),
+        subject("A", "Desc B", Some("sender@mail.id")),
+        subject("A", "Desc A", None),
+    ] {
+        assert_eq!(match_rule_category(user.id, &partial).await?, None);
+    }
+    Ok(())
+}
+
+#[laravel::test]
+async fn any_group_can_match(_app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    // (counterparty is A and description is Desc A) or sender is sender@mail.id
+    let rule = rule_with(
+        &user,
+        vec![
+            group(vec![
+                condition(RuleField::Counterparty, RuleOperator::Equals, "A"),
+                condition(RuleField::Description, RuleOperator::Equals, "Desc A"),
+            ]),
+            group(vec![condition(
+                RuleField::Sender,
+                RuleOperator::Equals,
+                "sender@mail.id",
+            )]),
+        ],
+    )
+    .await?;
+
+    for matching in [
+        subject("A", "Desc A", None),
+        subject("Other", "Other", Some("sender@mail.id")),
+    ] {
+        assert_eq!(match_rule_category(user.id, &matching).await?, Some(rule.category_id));
+    }
+    for missing in [
+        subject("A", "Other", None),
+        subject("Other", "Desc A", Some("x@mail.id")),
+    ] {
+        assert_eq!(match_rule_category(user.id, &missing).await?, None);
+    }
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_rule_can_be_saved_with_several_groups(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+
+    app.post("/transaction-rules")
+        .acting_as(&user)
+        .form([
+            ("category_id", category.id.to_string().as_str()),
+            ("priority", "10"),
+            ("condition_groups[0][conditions][0][field]", "counterparty"),
+            ("condition_groups[0][conditions][0][operator]", "equals"),
+            ("condition_groups[0][conditions][0][value]", "A"),
+            ("condition_groups[0][conditions][1][field]", "description"),
+            ("condition_groups[0][conditions][1][operator]", "equals"),
+            ("condition_groups[0][conditions][1][value]", "Desc A"),
+            ("condition_groups[1][conditions][0][field]", "sender"),
+            ("condition_groups[1][conditions][0][operator]", "equals"),
+            ("condition_groups[1][conditions][0][value]", "sender@mail.id"),
+        ])
+        .await
+        .assert_redirect_to("/transaction-rules");
+
+    let rule = TransactionRule::first_where(TransactionRule::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(rule.condition_groups.0.len(), 2);
+    assert_eq!(rule.condition_groups.0[0].conditions.len(), 2);
+    assert_eq!(rule.condition_groups.0[1].conditions[0].value, "sender@mail.id");
     Ok(())
 }

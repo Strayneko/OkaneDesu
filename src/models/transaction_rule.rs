@@ -1,4 +1,5 @@
 use laravel::auth::{Access, policy};
+use laravel::db::{self, Json};
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -23,6 +24,25 @@ pub enum RuleOperator {
     StartsWith,
 }
 
+#[laravel::input]
+#[derive(Clone, Debug, PartialEq, Serialize, db::Json)]
+pub struct RuleCondition {
+    #[validate(required, label = "field")]
+    pub field: RuleField,
+    #[validate(required, label = "match")]
+    pub operator: RuleOperator,
+    #[validate(required, max_length(255), label = "text")]
+    pub value: String,
+}
+
+/// Every condition in a group must match (AND); a rule matches when any of its groups does (OR).
+#[laravel::input]
+#[derive(Clone, Debug, PartialEq, Serialize, db::Json)]
+pub struct ConditionGroup {
+    #[validate(required, min_items(1), max_items(10), label = "conditions")]
+    pub conditions: Vec<RuleCondition>,
+}
+
 #[model]
 pub struct TransactionRule {
     pub id: u64,
@@ -30,9 +50,7 @@ pub struct TransactionRule {
     pub category_id: u64,
     #[default]
     pub priority: i32,
-    pub field: RuleField,
-    pub operator: RuleOperator,
-    pub value: String,
+    pub condition_groups: Json<Vec<ConditionGroup>>,
     pub transaction_type: Option<TransactionType>,
     #[default]
     pub active: bool,
@@ -62,9 +80,13 @@ impl TransactionRuleFactory {
         create!(TransactionRule {
             user: User::factory(),
             category: Category::factory(),
-            field: RuleField::Counterparty,
-            operator: RuleOperator::Contains,
-            value: fake.word(),
+            condition_groups: (Json(vec![ConditionGroup {
+                conditions: vec![RuleCondition {
+                    field: RuleField::Counterparty,
+                    operator: RuleOperator::Contains,
+                    value: fake.word(),
+                }],
+            }])),
         })
     }
 }

@@ -1,23 +1,21 @@
+use laravel::db::{self, col};
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::{Rule, Rules, ValidatesRequest};
+use serde::Serialize;
 
 use crate::actions;
-use crate::models::{Category, RuleField, RuleOperator, TransactionRule, TransactionRulePolicy, TransactionType, User};
+use crate::models::{Category, ConditionGroup, TransactionRule, TransactionRulePolicy, TransactionType, User};
 
-#[laravel::input(fills = TransactionRule)]
+#[laravel::input]
 pub struct RuleInput {
     #[validate(required)]
     pub category_id: u64,
     #[validate(required, min_value(0), max_value(10000))]
     pub priority: i32,
-    #[validate(required)]
-    pub field: RuleField,
-    #[validate(required)]
-    pub operator: RuleOperator,
-    #[validate(required, max_length(255))]
-    pub value: String,
+    #[validate(required, min_items(1), max_items(10), label = "condition groups")]
+    pub condition_groups: Vec<ConditionGroup>,
     pub transaction_type: Option<TransactionType>,
     #[serde(default)]
     pub active: bool,
@@ -38,6 +36,15 @@ impl ValidatesRequest for RuleInput {
     }
 }
 
+#[derive(Serialize)]
+pub struct Suggestions {
+    counterparty: Vec<String>,
+    description: Vec<String>,
+    sender: Vec<String>,
+}
+
+const SUGGESTION_LIMIT: u64 = 300;
+
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     head::merge(Head::new().title("Rules"));
 
@@ -53,7 +60,16 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         .get()
         .await?;
 
-    Ok(inertia::render("transaction_rules/Index", props! { rules, categories }))
+    let suggestions = Suggestions {
+        counterparty: used_values(user.id, "t.counterparty").await?,
+        description: used_values(user.id, "t.description").await?,
+        sender: used_values(user.id, "e.sender").await?,
+    };
+
+    Ok(inertia::render(
+        "transaction_rules/Index",
+        props! { rules, categories, suggestions },
+    ))
 }
 
 pub async fn store(
@@ -83,4 +99,16 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, rule: Transaction
     actions::transaction_rules::delete_transaction_rule(rule).await?;
 
     Ok(redirect!(index))
+}
+
+async fn used_values(user_id: u64, column: &str) -> laravel::Result<Vec<String>> {
+    db::table("transactions as t")
+        .left_join("email_messages as e", col("e.id").eq(col("t.email_message_id")))
+        .filter(col("t.user_id").eq(user_id) & col(column).is_not_null() & col(column).ne(""))
+        .group_by([col(column)])
+        .order_by(col("*").count().desc())
+        .order_by(col(column))
+        .limit(SUGGESTION_LIMIT)
+        .pluck(column)
+        .await
 }

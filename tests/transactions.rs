@@ -1,9 +1,20 @@
 use app::models::{
-    AuditAction, Category, CategorySource, FinancialAccount, Transaction, TransactionAudit, TransactionRule,
-    TransactionType, User,
+    AuditAction, Category, CategorySource, ConditionGroup, FinancialAccount, RuleCondition, RuleField, RuleOperator,
+    Transaction, TransactionAudit, TransactionRule, TransactionType, User,
 };
+use laravel::db::Json;
 use laravel::model::create;
 use laravel::testing::prelude::*;
+
+fn counterparty_contains(value: &str) -> Json<Vec<ConditionGroup>> {
+    Json(vec![ConditionGroup {
+        conditions: vec![RuleCondition {
+            field: RuleField::Counterparty,
+            operator: RuleOperator::Contains,
+            value: value.to_owned(),
+        }],
+    }])
+}
 
 async fn user_with_account() -> laravel::Result<(User, FinancialAccount)> {
     let user = User::factory().create().await?;
@@ -103,18 +114,18 @@ async fn the_first_matching_rule_by_priority_categorizes(app: Application) -> la
     let shopping = create!(Category::factory() { user: &user }).await?;
     let ignored = create!(Category::factory() { user: &user }).await?;
 
-    create!(TransactionRule::factory() { user: &user, category: &ignored, priority: 1, value: "indomaret", active: false })
+    create!(TransactionRule::factory() { user: &user, category: &ignored, priority: 1, condition_groups: counterparty_contains("indomaret"), active: false })
         .await?;
     create!(TransactionRule::factory() {
         user: &user,
         category: &ignored,
         priority: 2,
-        value: "indomaret",
+        condition_groups: counterparty_contains("indomaret"),
         transaction_type: TransactionType::Income,
     })
     .await?;
-    create!(TransactionRule::factory() { user: &user, category: &shopping, priority: 20, value: "indo" }).await?;
-    create!(TransactionRule::factory() { user: &user, category: &groceries, priority: 10, value: "INDOMARET  sudirman" })
+    create!(TransactionRule::factory() { user: &user, category: &shopping, priority: 20, condition_groups: counterparty_contains("indo") }).await?;
+    create!(TransactionRule::factory() { user: &user, category: &groceries, priority: 10, condition_groups: counterparty_contains("INDOMARET  sudirman") })
         .await?;
 
     let account_id = account.id.to_string();
@@ -292,6 +303,15 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
         .assert_inertia()
         .equals("transactions.current_page", 2)
         .has_count("transactions.data", 2);
+
+    app.get("/transactions?from=2020-01-01&to=2030-12-31&search=&account=&kind=expense")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals(
+            "transactions.next_page_url",
+            "http://localhost:8000/transactions?from=2020-01-01&to=2030-12-31&kind=expense&page=2",
+        );
 
     Ok(())
 }
