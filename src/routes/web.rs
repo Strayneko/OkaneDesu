@@ -32,6 +32,7 @@ pub fn routes(route: &mut Router) {
         resource!(integrations::{index, update, destroy});
         resource!(integrations::senders::{store, destroy});
         resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
+        resource!(integrations::sync_runs::{show});
 
         resource!(email_messages::{index});
         resource!(email_messages::reprocessings::{store});

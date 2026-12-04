@@ -146,6 +146,7 @@ async fn the_initial_import_stores_matching_mail_across_pages(app: Application) 
     let run = last_run(&integration).await?;
     assert_eq!(run.status, SyncStatus::Succeeded);
     assert_eq!(run.messages_found, 2);
+    assert!(emails.iter().all(|email| email.sync_run_id == Some(run.id)));
     http.assert_sent(|request| request.url().contains("q=from"));
 
     let fetched = |http: &client::HttpFake| {
@@ -500,5 +501,53 @@ async fn a_scheduled_sync_is_recorded_as_scheduled(app: Application) -> laravel:
 
     app.job(sync(false)).await.assert_succeeded();
     assert!(!last_run(&integration).await?.scheduled);
+    Ok(())
+}
+
+#[laravel::test(app = with_gmail)]
+async fn a_sync_run_page_lists_the_emails_it_imported(app: Application) -> laravel::Result<()> {
+    let integration = integration(None, None).await?;
+    let user = User::find(integration.user_id).await?.unwrap();
+    let run = |integration: &Integration| {
+        create!(SyncRun {
+            integration_id: integration.id,
+            kind: SyncKind::Initial,
+            started_at: laravel::now().timestamp(),
+        })
+    };
+    let email = |run: &SyncRun, id: &str| {
+        create!(EmailMessage {
+            integration_id: run.integration_id,
+            sync_run_id: run.id,
+            gmail_message_id: id,
+            sender: SENDER,
+            bank: "bca",
+            subject: "Transfer Notification",
+            received_at: laravel::now().timestamp(),
+        })
+    };
+    let this = run(&integration).await?;
+    let earlier = run(&integration).await?;
+    email(&this, "m1").await?;
+    email(&earlier, "m2").await?;
+    let url = format!("/integrations/{}/sync-runs/{}", integration.id, this.id);
+
+    app.get(&url)
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("integrations/SyncRun")
+        .equals("run.id", this.id)
+        .has_count("emails", 1)
+        .equals("emails.0.gmail_message_id", "m1");
+
+    let stranger = User::factory().create().await?;
+    app.get(&url).acting_as(&stranger).await.assert_not_found();
+
+    let other = Integration::factory().for_(Integration::user, &user).create().await?;
+    app.get(format!("/integrations/{}/sync-runs/{}", other.id, this.id))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
     Ok(())
 }

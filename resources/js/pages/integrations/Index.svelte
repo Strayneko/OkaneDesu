@@ -1,6 +1,7 @@
 <script lang="ts">
-    import { Form, router } from '@inertiajs/svelte';
+    import { Form, Link, router } from '@inertiajs/svelte';
     import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+    import ChevronRight from '@lucide/svelte/icons/chevron-right';
     import History from '@lucide/svelte/icons/history';
     import Landmark from '@lucide/svelte/icons/landmark';
     import Mail from '@lucide/svelte/icons/mail';
@@ -100,6 +101,10 @@
 
     function emailOf(run: SyncRun): string {
         return integrations.find((integration) => integration.id === run.integration_id)?.email ?? '';
+    }
+
+    function runUrl(run: SyncRun): string {
+        return `/integrations/${run.integration_id}/sync-runs/${run.id}`;
     }
 
     function duration(run: SyncRun): string {
@@ -205,7 +210,8 @@
                     </Table.Header>
                     <Table.Body>
                         {#each runs as run (run.id)}
-                            <Table.Row>
+                            <!-- The link in the last cell is the keyboard path; clicking anywhere on the row is a shortcut for it. -->
+                            <Table.Row class="cursor-pointer" onclick={(event) => !(event.target as Element).closest('a') && router.visit(runUrl(run))}>
                                 <Table.Cell class="pl-5 text-subtle">{dateTime(run.started_at)}</Table.Cell>
                                 <Table.Cell class="max-w-48 truncate">{emailOf(run)}</Table.Cell>
                                 <Table.Cell class="text-subtle">
@@ -223,7 +229,15 @@
                                     {/if}
                                 </Table.Cell>
                                 <Table.Cell class="text-right font-mono text-xs text-subtle tabular-nums">{duration(run)}</Table.Cell>
-                                <Table.Cell class="pr-5 text-right font-mono tabular-nums">{run.messages_found}</Table.Cell>
+                                <Table.Cell class="pr-5 text-right">
+                                    <Link
+                                        href={runUrl(run)}
+                                        class="inline-flex items-center gap-1 font-mono tabular-nums"
+                                        aria-label="View the {run.messages_found} emails from this sync"
+                                    >
+                                        {run.messages_found}<ChevronRight class="size-3.5 text-muted-foreground" />
+                                    </Link>
+                                </Table.Cell>
                             </Table.Row>
                         {/each}
                     </Table.Body>
