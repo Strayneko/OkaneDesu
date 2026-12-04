@@ -27,6 +27,8 @@ fn without_sender() -> Application {
         .with_envs([
             ("GOOGLE_CLIENT_ID", "client-id"),
             ("GOOGLE_CLIENT_SECRET", "client-secret"),
+            // Blank rather than absent, so a sender in the developer's .env doesn't leak in...
+            ("MYBCA_SENDER", ""),
         ])
         .create()
 }
