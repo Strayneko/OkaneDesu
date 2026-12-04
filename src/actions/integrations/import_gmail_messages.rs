@@ -3,10 +3,11 @@ use laravel::prelude::*;
 
 use crate::actions::integrations::{ensure_fresh_gmail_token, resolve_import_window, store_new_gmail_messages};
 use crate::gmail;
-use crate::models::{Integration, IntegrationSender, SyncKind};
+use crate::models::{Integration, IntegrationSender, SyncKind, SyncRun};
 
 pub async fn import_gmail_messages(
     integration: &mut Integration,
+    run: &SyncRun,
     kind: SyncKind,
     senders: &[IntegrationSender],
 ) -> laravel::Result<u64> {
@@ -31,7 +32,7 @@ pub async fn import_gmail_messages(
     loop {
         let page = gmail::list_messages(&token, &query, page_token.as_deref()).await?;
         let ids = page.messages.into_iter().map(|message| message.id).collect();
-        stored += store_new_gmail_messages(integration, &token, ids, senders).await?;
+        stored += store_new_gmail_messages(integration, run, &token, ids, senders).await?;
 
         page_token = page.next_page_token;
         if page_token.is_none() {

@@ -2,10 +2,11 @@ use laravel::db::{self, values};
 use laravel::time::Timestamp;
 
 use crate::gmail;
-use crate::models::{EmailMessage, Integration, IntegrationSender};
+use crate::models::{EmailMessage, Integration, IntegrationSender, SyncRun};
 
 pub async fn store_new_gmail_messages(
     integration: &Integration,
+    run: &SyncRun,
     token: &str,
     ids: Vec<String>,
     senders: &[IntegrationSender],
@@ -37,6 +38,7 @@ pub async fn store_new_gmail_messages(
             .collect();
         rows.push(values! {
             integration_id: integration.id,
+            sync_run_id: run.id,
             gmail_message_id: message.id,
             thread_id: message.thread_id,
             sender: from,

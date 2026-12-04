@@ -153,6 +153,8 @@ export interface SyncRun {
 export interface EmailMessage {
     id: number;
     integration_id: number;
+    /** The sync that imported it; null once that run is pruned */
+    sync_run_id: number | null;
     gmail_message_id: string;
     thread_id: string | null;
     sender: string;

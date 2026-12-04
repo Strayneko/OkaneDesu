@@ -44,15 +44,15 @@ pub async fn sync_gmail(mut integration: Integration, kind: SyncKind, scheduled:
     }
 
     let result = match kind {
-        SyncKind::Incremental => match import_gmail_history(&mut integration, &senders).await {
+        SyncKind::Incremental => match import_gmail_history(&mut integration, &run, &senders).await {
             Ok(Some(stored)) => Ok(stored),
             Ok(None) => {
                 update!(run { kind: SyncKind::Resync }).await?;
-                import_gmail_messages(&mut integration, SyncKind::Resync, &senders).await
+                import_gmail_messages(&mut integration, &run, SyncKind::Resync, &senders).await
             }
             Err(error) => Err(error),
         },
-        SyncKind::Initial | SyncKind::Resync => import_gmail_messages(&mut integration, kind, &senders).await,
+        SyncKind::Initial | SyncKind::Resync => import_gmail_messages(&mut integration, &run, kind, &senders).await,
     };
 
     match result {

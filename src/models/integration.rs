@@ -154,6 +154,8 @@ pub enum EmailStatus {
 pub struct EmailMessage {
     pub id: u64,
     pub integration_id: u64,
+    /// The sync that imported it; `None` once that run is pruned.
+    pub sync_run_id: Option<u64>,
     pub gmail_message_id: String,
     pub thread_id: Option<String>,
     pub sender: String,

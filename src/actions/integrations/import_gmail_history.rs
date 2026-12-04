@@ -3,11 +3,12 @@ use laravel::model::update;
 
 use crate::actions::integrations::{ensure_fresh_gmail_token, store_new_gmail_messages};
 use crate::gmail;
-use crate::models::{Integration, IntegrationSender};
+use crate::models::{Integration, IntegrationSender, SyncRun};
 
 /// Returns `None` when there is no usable history cursor, so the caller must resync instead.
 pub async fn import_gmail_history(
     integration: &mut Integration,
+    run: &SyncRun,
     senders: &[IntegrationSender],
 ) -> laravel::Result<Option<u64>> {
     let Some(start) = integration.history_id.clone() else {
@@ -42,7 +43,7 @@ pub async fn import_gmail_history(
     }
 
     ids.dedup();
-    let stored = store_new_gmail_messages(integration, &token, ids, senders).await?;
+    let stored = store_new_gmail_messages(integration, run, &token, ids, senders).await?;
 
     // Saved only after the rows are in, so a crash re-reads the same window.
     update!(integration { history_id: latest }).await?;
