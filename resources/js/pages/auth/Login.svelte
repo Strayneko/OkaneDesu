@@ -18,7 +18,10 @@
                 {#if errors.email}<p class="text-xs text-negative">{errors.email}</p>{/if}
             </div>
             <div class="grid gap-1.5">
-                <Label for="password">{t('auth.password')}</Label>
+                <div class="flex items-center justify-between">
+                    <Label for="password">{t('auth.password')}</Label>
+                    <Link href="/forgot-password" class="text-sm text-stamp underline-offset-4 hover:underline">{t('auth.login.forgot_link')}</Link>
+                </div>
                 <Input id="password" name="password" type="password" autocomplete="current-password" required />
                 {#if errors.password}<p class="text-xs text-negative">{errors.password}</p>{/if}
             </div>

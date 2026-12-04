@@ -1,12 +1,13 @@
-use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::auth::{Authenticate, RedirectIfAuthenticated, RequireVerifiedEmail};
 use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    categories, dashboard, email_messages, email_reprocessings, financial_accounts, gmail_callbacks, gmail_connections,
-    integrations, passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules,
-    transactions,
+    categories, dashboard, email_messages, email_reprocessings, email_verifications, financial_accounts,
+    gmail_callbacks, gmail_connections, integrations, password_changes, password_reset_links, password_resets,
+    passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules, transactions,
+    verified_emails,
 };
 
 pub fn routes(route: &mut Router) {
@@ -17,35 +18,58 @@ pub fn routes(route: &mut Router) {
         route.post("/login", sessions::store);
         route.get("/register", registrations::create);
         route.post("/register", registrations::store);
+
+        route.get("/forgot-password", password_reset_links::create);
+        route
+            .post("/forgot-password", password_reset_links::store)
+            .middleware(Throttle::per_minute(6).bucket("password-reset-links"));
+        route.get("/reset-password/{token}", password_resets::create);
+        route.post("/reset-password", password_resets::store);
     });
+
+    route.get("/password-changes/{token}", password_changes::show);
+    route
+        .get("/verify-email/{id}/{hash}", verified_emails::show)
+        .middleware(Throttle::per_minute(6).bucket("verification-verify"));
 
     route.middleware(Authenticate).group(|route| {
-        route.get("/dashboard", dashboard::show);
         route.post("/logout", sessions::destroy);
 
-        route.get("/settings", profiles::edit);
-        route.put("/settings/profile", profiles::update);
-        route.put("/settings/password", passwords::update);
-
-        resource!(financial_accounts).except([Action::Show]);
-        resource!(categories::{index, store, update, destroy});
-        resource!(transaction_rules::{index, store, update, destroy});
-        resource!(transaction_rule_previews::{store});
-        resource!(transactions).except([Action::Show]);
-
-        route.get("/integrations/gmail/connect", gmail_connections::create);
-        route.get("/integrations/gmail/callback", gmail_callbacks::show);
-        resource!(integrations::{index, update, destroy});
-        resource!(integrations::senders::{store, destroy});
-        resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
-        resource!(integrations::sync_runs::{show});
-
-        resource!(email_messages::{index});
-        resource!(email_messages::reprocessings::{store});
-        resource!(email_messages::dismissals::{store});
-        resource!(email_messages::transactions::{store});
-        resource!(email_reprocessings::{store});
+        route.get("/verify-email", email_verifications::show);
+        route
+            .post("/verify-email", email_verifications::store)
+            .middleware(Throttle::per_minute(6).bucket("verification-resend"));
     });
+
+    route
+        .middleware(Authenticate)
+        .middleware(RequireVerifiedEmail)
+        .group(|route| {
+            route.get("/dashboard", dashboard::show);
+
+            route.get("/settings", profiles::edit);
+            route.put("/settings/profile", profiles::update);
+            route.put("/settings/password", passwords::update);
+
+            resource!(financial_accounts).except([Action::Show]);
+            resource!(categories::{index, store, update, destroy});
+            resource!(transaction_rules::{index, store, update, destroy});
+            resource!(transaction_rule_previews::{store});
+            resource!(transactions).except([Action::Show]);
+
+            route.get("/integrations/gmail/connect", gmail_connections::create);
+            route.get("/integrations/gmail/callback", gmail_callbacks::show);
+            resource!(integrations::{index, update, destroy});
+            resource!(integrations::senders::{store, destroy});
+            resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
+            resource!(integrations::sync_runs::{show});
+
+            resource!(email_messages::{index});
+            resource!(email_messages::reprocessings::{store});
+            resource!(email_messages::dismissals::{store});
+            resource!(email_messages::transactions::{store});
+            resource!(email_reprocessings::{store});
+        });
 
     route
         .fallback(async || laravel::abort(404))

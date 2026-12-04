@@ -7,6 +7,8 @@ export interface User {
 export interface SharedProps {
     name: string;
     status: string | null;
+    /** Seconds until another link email can be sent, flashed after each send. */
+    resend_in: number | null;
     auth: { user: User | null };
     review_count: number;
 }

@@ -16,6 +16,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         Ok(props! {
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
+            resend_in => request.session().ok().and_then(|session| session.get::<i64>("resend_in")),
             auth => serde_json::json!({ "user": user }),
             review_count => review_count,
         })

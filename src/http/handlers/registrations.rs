@@ -5,7 +5,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
 use crate::actions;
-use crate::http::handlers::dashboard;
+use crate::http::handlers::email_verifications;
 use crate::models::User;
 
 #[laravel::input]
@@ -30,6 +30,7 @@ pub async fn store(auth: Auth<User>, Valid(form): Valid<Registration>) -> larave
     let user = actions::auth::register_user(form).await?;
 
     auth.login(&user).await?;
+    let cooldown = actions::auth::send_verification_link(&user).await?;
 
-    Ok(redirect!(dashboard::show))
+    Ok(redirect!(email_verifications::show).with("resend_in", cooldown.seconds()))
 }

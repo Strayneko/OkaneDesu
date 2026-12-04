@@ -1,4 +1,6 @@
+use app::mail::LinkEmail;
 use app::models::User;
+use laravel::mail;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -37,7 +39,8 @@ async fn people_can_change_their_name(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn people_can_change_their_password_with_the_current_one(app: Application) -> laravel::Result<()> {
+async fn a_password_change_waits_for_the_emailed_confirmation(app: Application) -> laravel::Result<()> {
+    let mail = mail::fake();
     let user = User::factory().create().await?;
 
     app.put("/settings/password")
@@ -60,6 +63,37 @@ async fn people_can_change_their_password_with_the_current_one(app: Application)
         .await
         .assert_redirect_to("/settings");
 
+    app.post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await
+        .assert_redirect_to("/dashboard");
+
+    let emails = mail.queued::<LinkEmail>();
+    let link = emails[0].mailable().url.clone();
+    app.get(&link).await.assert_redirect_to("/login");
+
+    app.post("/login")
+        .form([("email", user.email.as_str()), ("password", "correct-horse-battery")])
+        .await
+        .assert_redirect_to("/dashboard");
+
+    app.post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await
+        .assert_invalid(&["email"]);
+
+    let user = User::query().find_or_fail(user.id).await?;
+    app.put("/settings/password")
+        .acting_as(&user)
+        .form([
+            ("current_password", "correct-horse-battery"),
+            ("password", "another-horse-battery"),
+            ("password_confirmation", "another-horse-battery"),
+        ])
+        .await
+        .assert_redirect_to("/settings");
+
+    app.get(&link).await.assert_redirect_to("/login");
     app.post("/login")
         .form([("email", user.email.as_str()), ("password", "correct-horse-battery")])
         .await

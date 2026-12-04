@@ -1,9 +1,21 @@
+mod confirm_password_change;
 mod register_user;
+mod request_password_change;
+mod reset_forgotten_password;
+mod send_password_reset_link;
+mod send_verification_link;
 mod store_new_user;
+mod throttle_link_email;
 mod update_user_name;
-mod update_user_password;
+mod verify_user_email;
 
+pub use confirm_password_change::confirm_password_change;
 pub use register_user::register_user;
+pub use request_password_change::request_password_change;
+pub use reset_forgotten_password::reset_forgotten_password;
+pub use send_password_reset_link::send_password_reset_link;
+pub use send_verification_link::send_verification_link;
 pub use store_new_user::store_new_user;
+pub use throttle_link_email::{LinkCooldown, throttle_link_email};
 pub use update_user_name::update_user_name;
-pub use update_user_password::update_user_password;
+pub use verify_user_email::verify_user_email;

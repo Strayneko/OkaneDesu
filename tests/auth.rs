@@ -1,4 +1,6 @@
+use app::mail::LinkEmail;
 use app::models::{Category, User};
+use laravel::mail;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -14,6 +16,7 @@ async fn the_login_page_renders(app: Application) {
 
 #[laravel::test]
 async fn people_can_register_and_get_default_categories(app: Application) -> laravel::Result<()> {
+    let mail = mail::fake();
     let response = app
         .post("/register")
         .form([
@@ -24,7 +27,7 @@ async fn people_can_register_and_get_default_categories(app: Application) -> lar
         ])
         .await;
 
-    response.assert_redirect_to("/dashboard");
+    response.assert_redirect_to("/verify-email");
 
     let user = User::query()
         .filter(User::email.eq("rendi@example.com"))
@@ -36,10 +39,133 @@ async fn people_can_register_and_get_default_categories(app: Application) -> lar
     app.get("/dashboard")
         .with_cookies_from(&response)
         .await
-        .assert_inertia()
-        .component("Dashboard");
+        .assert_redirect_to("/verify-email");
+
+    let emails = mail.queued::<LinkEmail>();
+    app.get(&emails[0].mailable().url)
+        .await
+        .assert_redirect_to("/dashboard");
+
+    let user = User::query().find_or_fail(user.id).await?;
+    assert!(user.email_verified_at.is_some());
 
     Ok(())
+}
+
+#[laravel::test]
+async fn unverified_users_are_sent_to_the_verification_notice(app: Application) -> laravel::Result<()> {
+    let user = User::factory().unverified().create().await?;
+
+    app.get("/dashboard")
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/verify-email");
+    app.get("/verify-email")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("auth/VerifyEmail");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn people_can_reset_a_forgotten_password(app: Application) -> laravel::Result<()> {
+    let mail = mail::fake();
+    let user = User::factory().create().await?;
+
+    app.post("/forgot-password")
+        .form([("email", user.email.as_str())])
+        .await
+        .assert_redirect();
+
+    let url = mail.queued::<LinkEmail>()[0].mailable().url.clone();
+    app.get(&url).await.assert_inertia().component("auth/ResetPassword");
+
+    let token = reset_token(&url);
+    let reset = [
+        ("token", token.as_str()),
+        ("password", "correct-horse-battery"),
+        ("password_confirmation", "correct-horse-battery"),
+    ];
+    app.post("/reset-password")
+        .form(reset)
+        .await
+        .assert_redirect_to("/login");
+    app.post("/reset-password")
+        .form(reset)
+        .await
+        .assert_redirect_to("/forgot-password");
+
+    app.post("/login")
+        .form([("email", user.email.as_str()), ("password", "correct-horse-battery")])
+        .await
+        .assert_redirect_to("/dashboard");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn email_links_expire_after_five_minutes(app: Application) -> laravel::Result<()> {
+    let mail = mail::fake();
+    let user = User::factory().create().await?;
+
+    app.post("/forgot-password")
+        .form([("email", user.email.as_str())])
+        .await;
+    let token = reset_token(&mail.queued::<LinkEmail>()[0].mailable().url);
+
+    app.travel(6.minutes());
+
+    app.post("/reset-password")
+        .form([
+            ("token", token.as_str()),
+            ("password", "correct-horse-battery"),
+            ("password_confirmation", "correct-horse-battery"),
+        ])
+        .await
+        .assert_redirect_to("/forgot-password");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn each_resend_waits_thirty_seconds_longer(app: Application) -> laravel::Result<()> {
+    let mail = mail::fake();
+    let user = User::factory().unverified().create().await?;
+    let resend = async || app.post("/verify-email").acting_as(&user).await;
+
+    app.freeze_time();
+    resend().await;
+    assert_eq!(mail.queued::<LinkEmail>().len(), 1);
+
+    app.travel(29.seconds());
+    resend().await;
+    assert_eq!(mail.queued::<LinkEmail>().len(), 1);
+
+    app.travel(1.second());
+    resend().await;
+    assert_eq!(mail.queued::<LinkEmail>().len(), 2);
+
+    app.travel(59.seconds());
+    resend().await;
+    assert_eq!(mail.queued::<LinkEmail>().len(), 2);
+
+    app.travel(1.second());
+    resend().await;
+    assert_eq!(mail.queued::<LinkEmail>().len(), 3);
+
+    Ok(())
+}
+
+fn reset_token(url: &str) -> String {
+    url.split("/reset-password/")
+        .nth(1)
+        .unwrap()
+        .split('?')
+        .next()
+        .unwrap()
+        .to_owned()
 }
 
 #[laravel::test]

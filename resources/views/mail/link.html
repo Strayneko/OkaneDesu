@@ -1,0 +1,18 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>{{ subject }}</h1>
+    <p>{{ greeting }}</p>
+    <p>{{ intro }}</p>
+
+    {{ mail.button(button, url) }}
+
+    <p>This link expires in 5 minutes. {{ outro }}</p>
+{% endblock %}
+
+{% block subcopy %}
+    {% call mail.subcopy() %}
+        If the button doesn't work, paste this link into your browser: {{ url }}
+    {% endcall %}
+{% endblock %}

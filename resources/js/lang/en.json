@@ -26,7 +26,8 @@
         "category": "Category",
         "priority": "Priority",
         "total": "Total",
-        "today": "Today"
+        "today": "Today",
+        "wait": "{label} in {time}"
     },
     "enums": {
         "transaction_type": {
@@ -204,7 +205,31 @@
             "remember": "Remember me",
             "submit": "Log in",
             "new_here": "New to OkaneDesu? {link}",
-            "register_link": "Create an account"
+            "register_link": "Create an account",
+            "forgot_link": "Forgot password?"
+        },
+        "forgot": {
+            "title": "Forgot your password?",
+            "description": "Enter your email and we'll send you a link to set a new one.",
+            "submit": "Send reset link",
+            "remembered": "Remembered it? {link}",
+            "login_link": "Log in"
+        },
+        "reset": {
+            "title": "Set a new password",
+            "description": "Choose a password you don't use anywhere else.",
+            "new": "New password",
+            "confirm": "Confirm new password",
+            "submit": "Reset password",
+            "back": "Back to {link}",
+            "login_link": "log in"
+        },
+        "verify": {
+            "title": "Check your inbox",
+            "description": "We sent a verification link to {email}. Open it to start using OkaneDesu.",
+            "resend": "Send a new link",
+            "wrong_account": "Not you? {link}",
+            "logout_link": "Log out"
         },
         "register": {
             "title": "Create an account",
@@ -225,7 +250,7 @@
         },
         "password": {
             "title": "Password",
-            "description": "Changing it signs you out on every other device.",
+            "description": "We email you a link to confirm. Once you open it, every device has to log in again.",
             "current": "Current password",
             "new": "New password",
             "confirm": "Confirm new password",

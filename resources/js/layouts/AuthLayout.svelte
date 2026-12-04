@@ -1,6 +1,9 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
+    import { page } from '@inertiajs/svelte';
     import Logo from '@/components/Logo.svelte';
+    import Notice from '@/components/Notice.svelte';
+    import type { SharedProps } from '@/types';
 
     interface Props {
         title: string;
@@ -10,6 +13,8 @@
     }
 
     let { title, description, children, footer }: Props = $props();
+
+    const status = $derived((page.props as unknown as SharedProps).status);
 </script>
 
 <main class="flex min-h-svh flex-col items-center justify-center gap-8 bg-background px-4 py-12">
@@ -19,6 +24,9 @@
             <h1 class="text-xl font-medium">{title}</h1>
             <p class="text-sm text-subtle">{description}</p>
         </div>
+        {#if status}
+            <Notice>{status}</Notice>
+        {/if}
         {@render children()}
     </div>
     <p class="text-sm text-subtle">{@render footer()}</p>

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { t } from '@/lib/i18n';
     import { Form, page } from '@inertiajs/svelte';
+    import CountdownButton from '@/components/CountdownButton.svelte';
     import Field from '@/components/Field.svelte';
     import PageHeader from '@/components/PageHeader.svelte';
     import Panel from '@/components/Panel.svelte';
@@ -44,7 +45,7 @@
                         </Field>
                     </div>
                     <div>
-                        <Button type="submit" disabled={processing}>{t('settings.password.submit')}</Button>
+                        <CountdownButton label={t('settings.password.submit')} {processing} />
                     </div>
                 {/snippet}
             </Form>
