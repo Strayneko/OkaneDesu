@@ -18,6 +18,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<R
             SyncGmail {
                 integration_id: integration.id,
                 kind: SyncKind::Initial,
+                scheduled: false,
             }
             .dispatch()
             .await?;
@@ -25,7 +26,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<R
         }
         GmailConnection::MissingScope => "Gmail read access was not granted. Connect again and allow it.",
         GmailConnection::MissingRefreshToken => {
-            "Google did not grant offline access. Remove Fintrack from your Google account's third-party access, then connect again."
+            "Google did not grant offline access. Remove OkaneDesu from your Google account's third-party access, then connect again."
         }
         GmailConnection::MissingEmail => "Google did not share the account's email address.",
     };

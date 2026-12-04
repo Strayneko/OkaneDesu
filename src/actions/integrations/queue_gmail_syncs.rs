@@ -12,6 +12,7 @@ pub async fn queue_gmail_syncs() -> laravel::Result<()> {
         SyncGmail {
             integration_id: integration.id,
             kind: SyncKind::Incremental,
+            scheduled: true,
         }
         .dispatch()
         .await?;

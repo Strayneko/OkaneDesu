@@ -10,7 +10,8 @@ fn schedule(schedule: &mut Schedule) {
     schedule
         .call(actions::integrations::queue_gmail_syncs)
         .name("queue-gmail-syncs")
-        .every_fifteen_minutes()
+        // The scheduler runs in UTC; 17:00 UTC is 00:00 WIB.
+        .daily_at("17:00")
         .without_overlapping();
     schedule
         .call(actions::ingestion::purge_expired_email_bodies)

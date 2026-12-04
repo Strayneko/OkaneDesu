@@ -10,6 +10,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, integration: Integr
     SyncGmail {
         integration_id: integration.id,
         kind: SyncKind::Incremental,
+        scheduled: false,
     }
     .dispatch()
     .await?;
