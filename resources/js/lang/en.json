@@ -91,6 +91,7 @@
         "email_review": "Email review",
         "gmail_sync": "Gmail sync",
         "how_to_use": "How to use OkaneDesu",
+        "settings": "Settings",
         "log_out": "Log out",
         "review_badge": {
             "one": "{count} email needs review",
@@ -207,6 +208,23 @@
             "submit": "Create account",
             "have_account": "Already have an account? {link}",
             "login_link": "Log in"
+        }
+    },
+    "settings": {
+        "title": "Settings",
+        "description": "Change the name shown in OkaneDesu and the password you log in with.",
+        "profile": {
+            "title": "Profile",
+            "description": "You log in as {email}.",
+            "submit": "Save name"
+        },
+        "password": {
+            "title": "Password",
+            "description": "Changing it signs you out on every other device.",
+            "current": "Current password",
+            "new": "New password",
+            "confirm": "Confirm new password",
+            "submit": "Change password"
         }
     },
     "dashboard": {

@@ -5,7 +5,8 @@ use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
     categories, dashboard, email_messages, email_reprocessings, financial_accounts, gmail_callbacks, gmail_connections,
-    integrations, registrations, sessions, transaction_rule_previews, transaction_rules, transactions,
+    integrations, passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules,
+    transactions,
 };
 
 pub fn routes(route: &mut Router) {
@@ -21,6 +22,10 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
         route.post("/logout", sessions::destroy);
+
+        route.get("/settings", profiles::edit);
+        route.put("/settings/profile", profiles::update);
+        route.put("/settings/password", passwords::update);
 
         resource!(financial_accounts).except([Action::Show]);
         resource!(categories::{index, store, update, destroy});

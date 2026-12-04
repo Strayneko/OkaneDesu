@@ -9,6 +9,7 @@
     import ListFilter from '@lucide/svelte/icons/list-filter';
     import LogOut from '@lucide/svelte/icons/log-out';
     import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+    import Settings from '@lucide/svelte/icons/settings';
     import Tags from '@lucide/svelte/icons/tags';
     import type { Snippet } from 'svelte';
     import Logo from '@/components/Logo.svelte';
@@ -117,6 +118,15 @@
                     <span class="truncate text-sm font-medium">{user?.name}</span>
                     <span class="truncate text-xs text-muted-foreground">{user?.email}</span>
                 </div>
+                <Link
+                    href="/settings"
+                    aria-label={t('nav.settings')}
+                    title={t('nav.settings')}
+                    aria-current={path.startsWith('/settings') ? 'page' : undefined}
+                    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-stamp"
+                >
+                    <Settings class="size-4" />
+                </Link>
                 <Link
                     href="/logout"
                     method="post"

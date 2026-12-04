@@ -6,6 +6,8 @@ pub mod financial_accounts;
 pub mod gmail_callbacks;
 pub mod gmail_connections;
 pub mod integrations;
+pub mod passwords;
+pub mod profiles;
 pub mod registrations;
 pub mod sessions;
 pub mod transaction_rule_previews;
