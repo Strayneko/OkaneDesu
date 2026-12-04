@@ -5,6 +5,7 @@
     import Inbox from '@lucide/svelte/icons/inbox';
     import CircleHelp from '@lucide/svelte/icons/circle-help';
     import Landmark from '@lucide/svelte/icons/landmark';
+    import PiggyBank from '@lucide/svelte/icons/piggy-bank';
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import ListFilter from '@lucide/svelte/icons/list-filter';
     import LogOut from '@lucide/svelte/icons/log-out';
@@ -33,6 +34,7 @@
                 { title: t('nav.overview'), href: '/dashboard', icon: LayoutDashboard },
                 { title: t('nav.transactions'), href: '/transactions', icon: ArrowLeftRight },
                 { title: t('nav.accounts'), href: '/financial-accounts', icon: Landmark },
+                { title: t('nav.budgets'), href: '/budgets', icon: PiggyBank },
             ],
         },
         {

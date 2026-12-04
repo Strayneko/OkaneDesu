@@ -74,6 +74,22 @@ export interface Transaction {
     status: TransactionStatus;
 }
 
+export interface Budget {
+    id: number;
+    name: string;
+    period_start: string;
+    period_end: string;
+}
+
+export interface BudgetLimit {
+    category_id: number;
+    amount_limit: string;
+}
+
+export interface BudgetSummary extends Budget {
+    lines: { category_id: number; limit: string; spent: string }[];
+}
+
 export interface Audit {
     id: number;
     action: 'created' | 'updated' | 'deleted';

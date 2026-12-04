@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod budgets;
 pub mod categories;
 pub mod financial_accounts;
 pub mod ingestion;

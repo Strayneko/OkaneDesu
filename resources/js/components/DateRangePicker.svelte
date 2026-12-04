@@ -20,9 +20,11 @@
         class?: string;
         /** Called once a range is settled: both ends picked or cleared, with the picker closed */
         onchange?: () => void;
+        /** Allow days after today, for plans rather than history */
+        future?: boolean;
     }
 
-    let { from, to, fromName = 'from', toName = 'to', class: className, onchange }: Props = $props();
+    let { from, to, fromName = 'from', toName = 'to', class: className, onchange, future = false }: Props = $props();
 
     const parse = (value: string | null) => (value ? parseDate(value) : undefined);
     // svelte-ignore state_referenced_locally
@@ -119,7 +121,7 @@
                         locale={DATE_LOCALE}
                         weekStartsOn={1}
                         numberOfMonths={mobile.current ? 1 : 2}
-                        maxValue={now}
+                        maxValue={future ? undefined : now}
                         class="bg-transparent"
                     />
                     <div class="flex items-center justify-between gap-2 border-t px-3 py-2.5">

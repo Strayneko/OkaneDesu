@@ -87,6 +87,7 @@
         "overview": "Overview",
         "transactions": "Transactions",
         "accounts": "Accounts",
+        "budgets": "Budgets",
         "categories": "Categories",
         "rules": "Rules",
         "email_review": "Email review",
@@ -636,5 +637,37 @@
         "from": "From",
         "empty_title": "No emails listed",
         "empty_body": "This sync found no new emails, or it ran before syncs kept track of the emails they import."
+    },
+    "budgets": {
+        "title": "Budgets",
+        "description": "Set a spending limit per category and see how much is left.",
+        "new": "New budget",
+        "empty_title": "No budgets yet",
+        "empty_body": "Add one to set a spending limit for each category.",
+        "current": "Current",
+        "spent_of": "of {limit}",
+        "left": "{amount} left",
+        "over": "{amount} over",
+        "total": "Total",
+        "edit": "Edit",
+        "delete": "Delete",
+        "delete_title": "Delete {name}?",
+        "delete_body": "Its limits are removed. Your transactions stay as they are.",
+        "delete_confirm": "Delete budget"
+    },
+    "budget_form": {
+        "new_title": "New budget",
+        "edit_title": "Edit {name}",
+        "description": "Pick the days it covers, then add a limit for each category you want to watch.",
+        "back": "Back to budgets",
+        "budget_legend": "Budget",
+        "name_placeholder": "December budget",
+        "period": "Period",
+        "limits_legend": "Limits",
+        "no_categories": "You have no expense categories yet. Add some under Categories first.",
+        "add_limit": "Add limit",
+        "all_added": "Every category has a limit",
+        "remove_limit": "Remove {name}",
+        "add": "Add budget"
     }
 }

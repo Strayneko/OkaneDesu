@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    categories, dashboard, email_messages, email_reprocessings, email_verifications, financial_accounts,
+    budgets, categories, dashboard, email_messages, email_reprocessings, email_verifications, financial_accounts,
     gmail_callbacks, gmail_connections, integrations, password_changes, password_reset_links, password_resets,
     passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules, transactions,
     verified_emails,
@@ -52,6 +52,7 @@ pub fn routes(route: &mut Router) {
             route.put("/settings/password", passwords::update);
 
             resource!(financial_accounts).except([Action::Show]);
+            resource!(budgets).except([Action::Show]);
             resource!(categories::{index, store, update, destroy});
             resource!(transaction_rules::{index, store, update, destroy});
             resource!(transaction_rule_previews::{store});

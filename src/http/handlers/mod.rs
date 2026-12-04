@@ -1,3 +1,4 @@
+pub mod budgets;
 pub mod categories;
 pub mod dashboard;
 pub mod email_messages;
