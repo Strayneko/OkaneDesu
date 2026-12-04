@@ -11,13 +11,16 @@ pub use budget::{Budget, BudgetCategory, BudgetFactory, BudgetPolicy};
 pub use category::{Category, CategoryFactory, CategoryKind, CategoryPolicy};
 pub use financial_account::{AccountKind, FinancialAccount, FinancialAccountFactory, FinancialAccountPolicy};
 pub use integration::{
-    EmailMessage, EmailStatus, Integration, IntegrationPolicy, IntegrationProvider, IntegrationStatus, SyncKind,
-    SyncRun, SyncStatus,
+    EmailMessage, EmailStatus, ImportPeriod, Integration, IntegrationPolicy, IntegrationProvider, IntegrationSender,
+    IntegrationStatus, SyncKind, SyncRun, SyncStatus,
 };
 pub use merchant::{Merchant, MerchantPolicy};
 pub use transaction::{
     AuditAction, CategorySource, Transaction, TransactionAudit, TransactionFactory, TransactionPolicy,
     TransactionSource, TransactionStatus, TransactionType,
 };
-pub use transaction_rule::{RuleField, RuleOperator, TransactionRule, TransactionRuleFactory, TransactionRulePolicy};
+pub use transaction_rule::{
+    ConditionGroup, RuleCondition, RuleField, RuleOperator, TransactionRule, TransactionRuleFactory,
+    TransactionRulePolicy,
+};
 pub use user::{User, UserFactory};

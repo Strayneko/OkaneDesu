@@ -1,12 +1,11 @@
 use laravel::model::update;
 use laravel::prelude::*;
 
-use crate::actions::ingestion::ParsedTransaction;
 use crate::actions::transactions::{AuditChange, record_transaction_audit};
+use crate::banks::ParsedTransaction;
 use crate::models::{EmailMessage, FinancialAccount, Transaction, TransactionSource, User};
 
 /// Attaches the email's reference to a matching hand-entered transaction, so the email doesn't count it twice.
-/// Returns whether one was found.
 pub async fn link_manual_transaction(
     user: &User,
     email: &EmailMessage,

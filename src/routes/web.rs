@@ -4,8 +4,8 @@ use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    categories, dashboard, email_messages, financial_accounts, gmail_callbacks, gmail_connections, integrations,
-    registrations, sessions, transaction_rules, transactions,
+    categories, dashboard, email_messages, email_reprocessings, financial_accounts, gmail_callbacks, gmail_connections,
+    integrations, registrations, sessions, transaction_rules, transactions,
 };
 
 pub fn routes(route: &mut Router) {
@@ -29,12 +29,15 @@ pub fn routes(route: &mut Router) {
 
         route.get("/integrations/gmail/connect", gmail_connections::create);
         route.get("/integrations/gmail/callback", gmail_callbacks::show);
-        resource!(integrations::{index, destroy});
+        resource!(integrations::{index, update, destroy});
+        resource!(integrations::senders::{store, destroy});
         resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
 
         resource!(email_messages::{index});
         resource!(email_messages::reprocessings::{store});
         resource!(email_messages::dismissals::{store});
+        resource!(email_messages::transactions::{store});
+        resource!(email_reprocessings::{store});
     });
 
     route

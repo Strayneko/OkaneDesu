@@ -1,13 +1,14 @@
 use app::jobs::SyncGmail;
 use app::models::{
-    EmailMessage, FinancialAccount, Integration, IntegrationStatus, SyncKind, Transaction, TransactionSource,
-    TransactionType, User,
+    EmailMessage, FinancialAccount, ImportPeriod, Integration, IntegrationSender, IntegrationStatus, SyncKind,
+    Transaction, TransactionSource, TransactionType, User,
 };
 use laravel::auth::social::{self, Email, Provider, Token};
 use laravel::http::client;
 use laravel::model::create;
 use laravel::queue;
 use laravel::testing::prelude::*;
+use laravel::time::civil::date;
 
 const GMAIL_READONLY: &str = "https://www.googleapis.com/auth/gmail.readonly";
 
@@ -16,7 +17,6 @@ fn with_google() -> Application {
         .with_envs([
             ("GOOGLE_CLIENT_ID", "client-id"),
             ("GOOGLE_CLIENT_SECRET", "client-secret"),
-            ("MYBCA_SENDER", "bca@example.com"),
         ])
         .create()
 }
@@ -156,7 +156,8 @@ async fn the_page_lists_integrations_without_tokens(app: Application) -> laravel
         .assert_dont_see("refresh-token")
         .assert_inertia()
         .component("integrations/Index")
-        .has_count("integrations", 1);
+        .has_count("integrations", 1)
+        .equals("banks.0.key", "bca");
 
     Ok(())
 }
@@ -267,6 +268,7 @@ async fn imported_transaction(user: &User, integration: &Integration) -> laravel
         integration_id: integration.id,
         gmail_message_id: "m-1",
         sender: "bca@example.com",
+        bank: "bca",
         subject: "Transaction",
         received_at: laravel::now().timestamp(),
     })
@@ -283,4 +285,210 @@ async fn imported_transaction(user: &User, integration: &Integration) -> laravel
         source: TransactionSource::Email,
     })
     .await
+}
+
+#[laravel::test(app = with_google)]
+async fn choosing_a_date_range_saves_it_and_imports_it(app: Application) -> laravel::Result<()> {
+    let queue = queue::fake();
+    let user = User::factory().create().await?;
+    let integration = integration_for(&user).await?;
+
+    app.patch(format!("/integrations/{}", integration.id))
+        .acting_as(&user)
+        .form([
+            ("import_period", "range"),
+            ("import_from", "2026-11-01"),
+            ("import_until", "2026-11-30"),
+        ])
+        .await
+        .assert_redirect_to("/integrations");
+
+    let integration = Integration::find(integration.id).await?.unwrap();
+    assert_eq!(integration.import_period, ImportPeriod::Range);
+    assert_eq!(integration.import_from, Some(date(2026, 11, 1)));
+    assert_eq!(integration.import_until, Some(date(2026, 11, 30)));
+    queue.assert_pushed_where::<SyncGmail>(|job| job.integration_id == integration.id && job.kind == SyncKind::Initial);
+    Ok(())
+}
+
+#[laravel::test(app = with_google)]
+async fn a_rolling_period_clears_the_range(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let user = User::factory().create().await?;
+    let integration = integration_for(&user).await?;
+
+    app.patch(format!("/integrations/{}", integration.id))
+        .acting_as(&user)
+        .form([
+            ("import_period", "day"),
+            ("import_from", "2026-11-01"),
+            ("import_until", "2026-11-30"),
+        ])
+        .await
+        .assert_redirect_to("/integrations");
+
+    let integration = Integration::find(integration.id).await?.unwrap();
+    assert_eq!(integration.import_period, ImportPeriod::Day);
+    assert_eq!(integration.import_from, None);
+    assert_eq!(integration.import_until, None);
+    Ok(())
+}
+
+#[laravel::test(app = with_google)]
+async fn a_date_range_needs_both_days_in_order(app: Application) -> laravel::Result<()> {
+    let queue = queue::fake();
+    let user = User::factory().create().await?;
+    let integration = integration_for(&user).await?;
+    let url = format!("/integrations/{}", integration.id);
+
+    app.patch(&url)
+        .acting_as(&user)
+        .form([("import_period", "range")])
+        .await
+        .assert_invalid(&["import_from", "import_until"]);
+    app.patch(&url)
+        .acting_as(&user)
+        .form([
+            ("import_period", "range"),
+            ("import_from", "2026-11-30"),
+            ("import_until", "2026-11-01"),
+        ])
+        .await
+        .assert_invalid(&["import_until"]);
+    app.patch(&url)
+        .acting_as(&user)
+        .form([("import_period", "fortnight")])
+        .await
+        .assert_invalid(&["import_period"]);
+
+    queue.assert_nothing_pushed();
+    Ok(())
+}
+
+#[laravel::test(app = with_google)]
+async fn other_users_import_periods_are_not_found(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let user = User::factory().create().await?;
+    let other = Integration::factory().create().await?;
+
+    app.patch(format!("/integrations/{}", other.id))
+        .acting_as(&user)
+        .form([("import_period", "day")])
+        .await
+        .assert_not_found();
+    Ok(())
+}
+
+async fn senders_of(integration: &Integration) -> laravel::Result<Vec<IntegrationSender>> {
+    IntegrationSender::query()
+        .filter(IntegrationSender::integration_id.eq(integration.id))
+        .get()
+        .await
+}
+
+#[laravel::test(app = with_google)]
+async fn adding_a_sender_saves_it_and_imports_from_it(app: Application) -> laravel::Result<()> {
+    let queue = queue::fake();
+    let user = User::factory().create().await?;
+    let integration = integration_for(&user).await?;
+
+    app.post(format!("/integrations/{}/senders", integration.id))
+        .acting_as(&user)
+        .form([("bank", "bca"), ("sender", " Alerts@BCA.example ")])
+        .await
+        .assert_redirect_to("/integrations");
+
+    let senders = senders_of(&integration).await?;
+    assert_eq!(senders.len(), 1);
+    assert_eq!(
+        (senders[0].bank.as_str(), senders[0].sender.as_str()),
+        ("bca", "alerts@bca.example")
+    );
+    queue.assert_pushed_where::<SyncGmail>(|job| job.integration_id == integration.id && job.kind == SyncKind::Initial);
+    Ok(())
+}
+
+#[laravel::test(app = with_google)]
+async fn a_sender_needs_an_address_a_known_bank_and_no_twin(app: Application) -> laravel::Result<()> {
+    let queue = queue::fake();
+    let user = User::factory().create().await?;
+    let integration = integration_for(&user).await?;
+    create!(IntegrationSender {
+        integration: &integration,
+        bank: "bca",
+        sender: "alerts@bca.example",
+    })
+    .await?;
+    let url = format!("/integrations/{}/senders", integration.id);
+
+    app.post(&url)
+        .acting_as(&user)
+        .form([("bank", "bca"), ("sender", "not an address")])
+        .await
+        .assert_invalid(&["sender"]);
+    app.post(&url)
+        .acting_as(&user)
+        .form([("bank", "nope"), ("sender", "alerts@nope.example")])
+        .await
+        .assert_invalid(&["bank"]);
+    app.post(&url)
+        .acting_as(&user)
+        .form([("bank", "bca"), ("sender", "ALERTS@bca.example")])
+        .await
+        .assert_invalid(&["sender"]);
+
+    assert_eq!(senders_of(&integration).await?.len(), 1);
+    queue.assert_nothing_pushed();
+    Ok(())
+}
+
+#[laravel::test(app = with_google)]
+async fn removing_a_sender_deletes_only_that_one(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let integration = integration_for(&user).await?;
+    let sender = create!(IntegrationSender {
+        integration: &integration,
+        bank: "bca",
+        sender: "alerts@bca.example",
+    })
+    .await?;
+    let other_inbox = integration_for(&user).await?;
+
+    app.delete(format!("/integrations/{}/senders/{}", other_inbox.id, sender.id))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+    app.delete(format!("/integrations/{}/senders/{}", integration.id, sender.id))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/integrations");
+
+    assert!(senders_of(&integration).await?.is_empty());
+    Ok(())
+}
+
+#[laravel::test(app = with_google)]
+async fn other_users_senders_are_not_found(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let user = User::factory().create().await?;
+    let other = Integration::factory().create().await?;
+    let sender = create!(IntegrationSender {
+        integration: &other,
+        bank: "bca",
+        sender: "alerts@bca.example",
+    })
+    .await?;
+
+    app.post(format!("/integrations/{}/senders", other.id))
+        .acting_as(&user)
+        .form([("bank", "bca"), ("sender", "mine@bca.example")])
+        .await
+        .assert_not_found();
+    app.delete(format!("/integrations/{}/senders/{}", other.id, sender.id))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+
+    assert_eq!(senders_of(&other).await?.len(), 1);
+    Ok(())
 }

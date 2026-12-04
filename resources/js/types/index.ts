@@ -8,6 +8,7 @@ export interface SharedProps {
     name: string;
     status: string | null;
     auth: { user: User | null };
+    review_count: number;
 }
 
 export type AccountKind = 'bank' | 'cash' | 'ewallet';
@@ -35,13 +36,21 @@ export interface Category {
     color: string | null;
 }
 
+export type RuleField = 'counterparty' | 'description' | 'sender';
+export type RuleOperator = 'contains' | 'equals' | 'starts_with';
+
+export interface RuleCondition {
+    field: RuleField;
+    operator: RuleOperator;
+    value: string;
+}
+
 export interface Rule {
     id: number;
     category_id: number;
     priority: number;
-    field: 'counterparty' | 'description' | 'sender';
-    operator: 'contains' | 'equals' | 'starts_with';
-    value: string;
+    /** The rule matches when any group does (OR); a group matches when all its conditions do (AND) */
+    condition_groups: { conditions: RuleCondition[] }[];
     transaction_type: TransactionType | null;
     active: boolean;
 }
@@ -69,10 +78,30 @@ export interface Audit {
     created_at: string;
 }
 
+export interface PageLink {
+    url: string | null;
+    label: string;
+    /** null for the "..." gap, and for previous/next when there is no such page */
+    page: number | null;
+    active: boolean;
+}
+
+/** One page of a `cursor_paginate` query, as Inertia's InfiniteScroll expects */
+export interface CursorPaginator<T> {
+    data: T[];
+    per_page: number;
+    next_cursor: string | null;
+    next_page_url: string | null;
+    prev_cursor: string | null;
+    prev_page_url: string | null;
+}
+
 export interface Paginator<T> {
     data: T[];
     current_page: number;
     last_page: number;
+    per_page: number;
+    links: PageLink[];
     total: number;
     from: number | null;
     to: number | null;
@@ -87,12 +116,33 @@ export interface Integration {
     status: 'active' | 'revoked' | 'error';
     last_synced_at: string | null;
     last_error: string | null;
+    import_period: ImportPeriod;
+    /** Inclusive YYYY-MM-DD bounds, set only when `import_period` is `range` */
+    import_from: string | null;
+    import_until: string | null;
 }
+
+export interface IntegrationSender {
+    id: number;
+    integration_id: number;
+    bank: string;
+    sender: string;
+}
+
+export interface Bank {
+    key: string;
+    name: string;
+    suggested_sender: string;
+}
+
+export type ImportPeriod = 'day' | 'week' | 'month' | 'range';
 
 export interface SyncRun {
     id: number;
     integration_id: number;
     kind: 'initial' | 'incremental' | 'resync';
+    /** Started by the daily schedule rather than by the user */
+    scheduled: boolean;
     status: 'running' | 'succeeded' | 'failed';
     started_at: string;
     finished_at: string | null;
@@ -103,9 +153,27 @@ export interface SyncRun {
 export interface EmailMessage {
     id: number;
     integration_id: number;
+    gmail_message_id: string;
+    thread_id: string | null;
     sender: string;
+    bank: string;
     subject: string;
     received_at: string;
     status: 'pending' | 'processed' | 'ignored' | 'duplicate' | 'needs_review' | 'failed';
     error: string | null;
+}
+
+/** What could be read from an email waiting for review, to prefill a transaction entered by hand */
+export interface TransactionDraft {
+    kind: TransactionType | null;
+    amount: string | null;
+    fee: string | null;
+    occurred_at: string | null;
+    account_mask: string | null;
+    counterparty: string | null;
+    description: string | null;
+}
+
+export interface ReviewEmail extends EmailMessage {
+    draft: TransactionDraft;
 }

@@ -4,6 +4,7 @@ use laravel::crypt::Encrypted;
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
+use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::models::User;
@@ -23,6 +24,16 @@ pub enum IntegrationStatus {
     Error,
 }
 
+/// How far back an import searches the inbox: a rolling window, or a fixed `import_from`..=`import_until` range.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum ImportPeriod {
+    Day,
+    Week,
+    Month,
+    Range,
+}
+
 #[model]
 pub struct Integration {
     pub id: u64,
@@ -36,11 +47,28 @@ pub struct Integration {
     pub history_id: Option<String>,
     pub last_synced_at: Option<Timestamp>,
     pub last_error: Option<String>,
+    #[default]
+    pub import_period: ImportPeriod,
+    pub import_from: Option<Date>,
+    pub import_until: Option<Date>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
     #[belongs_to]
     pub user: BelongsTo<User>,
+}
+
+#[model]
+pub struct IntegrationSender {
+    pub id: u64,
+    pub integration_id: u64,
+    pub bank: String,
+    pub sender: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+
+    #[belongs_to]
+    pub integration: BelongsTo<Integration>,
 }
 
 #[factory(Integration)]
@@ -92,6 +120,9 @@ pub struct SyncRun {
     pub id: u64,
     pub integration_id: u64,
     pub kind: SyncKind,
+    /// Started by the daily schedule rather than by the user.
+    #[default]
+    pub scheduled: bool,
     #[default]
     pub status: SyncStatus,
     pub started_at: Timestamp,
@@ -126,6 +157,8 @@ pub struct EmailMessage {
     pub gmail_message_id: String,
     pub thread_id: Option<String>,
     pub sender: String,
+    /// The bank of the sender it matched at import, which picks its reader.
+    pub bank: String,
     pub subject: String,
     pub received_at: Timestamp,
     pub parser: Option<String>,

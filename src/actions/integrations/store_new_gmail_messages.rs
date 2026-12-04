@@ -2,14 +2,13 @@ use laravel::db::{self, values};
 use laravel::time::Timestamp;
 
 use crate::gmail;
-use crate::models::{EmailMessage, Integration};
+use crate::models::{EmailMessage, Integration, IntegrationSender};
 
-/// Fetches headers only for ids not stored yet, keeps mail from `sender`, and returns how many rows were added.
 pub async fn store_new_gmail_messages(
     integration: &Integration,
     token: &str,
     ids: Vec<String>,
-    sender: &str,
+    senders: &[IntegrationSender],
 ) -> laravel::Result<u64> {
     if ids.is_empty() {
         return Ok(0);
@@ -26,9 +25,9 @@ pub async fn store_new_gmail_messages(
     for id in ids.iter().filter(|id| !known.contains(id)) {
         let message = gmail::get_message_metadata(token, id).await?;
         let from = gmail::sender_address(message.header("From").unwrap_or_default());
-        if from != sender {
+        let Some(sender) = senders.iter().find(|sender| sender.sender == from) else {
             continue;
-        }
+        };
 
         let subject: String = message
             .header("Subject")
@@ -41,6 +40,7 @@ pub async fn store_new_gmail_messages(
             gmail_message_id: message.id,
             thread_id: message.thread_id,
             sender: from,
+            bank: sender.bank.clone(),
             subject: subject,
             received_at: Timestamp::from_millisecond(message.internal_date.parse()?)?,
             status: "pending",

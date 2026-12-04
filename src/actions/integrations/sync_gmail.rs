@@ -3,14 +3,13 @@ use laravel::prelude::*;
 
 use crate::actions::ingestion::queue_pending_emails;
 use crate::actions::integrations::{import_gmail_history, import_gmail_messages};
-use crate::config::services::Gmail;
-use crate::models::{Integration, IntegrationStatus, SyncKind, SyncRun, SyncStatus};
+use crate::models::{Integration, IntegrationSender, IntegrationStatus, SyncKind, SyncRun, SyncStatus};
 
-const NO_SENDER: &str = "MYBCA_SENDER is not configured, so there is nothing to import.";
+const NO_SENDER: &str = "No bank sender is set for this mailbox, so there is nothing to import.";
 const INTERRUPTED: &str = "Interrupted before it finished (timeout or worker restart).";
 
 /// Runs one sync and records it in `sync_runs`. Errors are returned after recording so the job can retry.
-pub async fn sync_gmail(mut integration: Integration, kind: SyncKind) -> laravel::Result<()> {
+pub async fn sync_gmail(mut integration: Integration, kind: SyncKind, scheduled: bool) -> laravel::Result<()> {
     if integration.status != IntegrationStatus::Active {
         return Ok(());
     }
@@ -30,31 +29,30 @@ pub async fn sync_gmail(mut integration: Integration, kind: SyncKind) -> laravel
     let mut run = create!(SyncRun {
         integration_id: integration.id,
         kind: kind,
+        scheduled: scheduled,
         started_at: laravel::now().timestamp(),
     })
     .await?;
 
-    let sender = laravel::config()
-        .section::<Gmail>()
-        .mybca_sender
-        .clone()
-        .map(|sender| sender.trim().to_lowercase())
-        .filter(|sender| !sender.is_empty());
-    let Some(sender) = sender else {
+    let senders = IntegrationSender::query()
+        .filter(IntegrationSender::integration_id.eq(integration.id))
+        .get()
+        .await?;
+    if senders.is_empty() {
         finish(&mut run, &mut integration, Err(NO_SENDER.to_owned())).await?;
         return Ok(());
-    };
+    }
 
     let result = match kind {
-        SyncKind::Incremental => match import_gmail_history(&mut integration, &sender).await {
+        SyncKind::Incremental => match import_gmail_history(&mut integration, &senders).await {
             Ok(Some(stored)) => Ok(stored),
             Ok(None) => {
                 update!(run { kind: SyncKind::Resync }).await?;
-                import_gmail_messages(&mut integration, SyncKind::Resync, &sender).await
+                import_gmail_messages(&mut integration, SyncKind::Resync, &senders).await
             }
             Err(error) => Err(error),
         },
-        SyncKind::Initial | SyncKind::Resync => import_gmail_messages(&mut integration, kind, &sender).await,
+        SyncKind::Initial | SyncKind::Resync => import_gmail_messages(&mut integration, kind, &senders).await,
     };
 
     match result {

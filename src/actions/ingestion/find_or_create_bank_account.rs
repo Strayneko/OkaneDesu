@@ -1,12 +1,17 @@
 use laravel::model::create;
 
+use crate::banks::Bank;
 use crate::models::{AccountKind, FinancialAccount, User};
 
 /// An archived account still matches, so old emails land where they always did.
-pub async fn find_or_create_bca_account(user: &User, account_mask: &str) -> laravel::Result<FinancialAccount> {
+pub async fn find_or_create_bank_account(
+    user: &User,
+    bank: &dyn Bank,
+    account_mask: &str,
+) -> laravel::Result<FinancialAccount> {
     let existing = FinancialAccount::query()
         .filter(FinancialAccount::user_id.eq(user.id))
-        .filter(FinancialAccount::bank.eq("bca"))
+        .filter(FinancialAccount::bank.eq(bank.key()))
         .filter(FinancialAccount::account_mask.eq(account_mask))
         .first()
         .await?;
@@ -16,9 +21,9 @@ pub async fn find_or_create_bca_account(user: &User, account_mask: &str) -> lara
 
     create!(FinancialAccount {
         user: user,
-        name: format!("BCA {account_mask}"),
+        name: format!("{} {account_mask}", bank.name()),
         kind: AccountKind::Bank,
-        bank: "bca",
+        bank: bank.key(),
         account_mask: account_mask,
     })
     .await

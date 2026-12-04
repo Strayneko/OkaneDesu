@@ -84,6 +84,25 @@ async fn the_same_bank_number_cannot_be_added_twice(app: Application) -> laravel
 }
 
 #[laravel::test]
+async fn the_bank_must_be_a_registered_one(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post("/financial-accounts")
+        .acting_as(&user)
+        .form([
+            ("name", "Mystery"),
+            ("kind", "bank"),
+            ("bank", "mystery bank"),
+            ("currency", "IDR"),
+            ("opening_balance", "0"),
+        ])
+        .await
+        .assert_invalid(&["bank"]);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn destroying_an_account_archives_it(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let account = FinancialAccount::factory()

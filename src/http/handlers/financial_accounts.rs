@@ -4,7 +4,9 @@ use laravel::numeric::Decimal;
 use laravel::prelude::*;
 
 use crate::actions;
+use crate::http::handlers::integrations::bank_choices;
 use crate::models::{AccountKind, FinancialAccount, FinancialAccountPolicy, User};
+use crate::rules::KnownBank;
 
 #[laravel::input(fills = FinancialAccount)]
 #[validate(authenticated)]
@@ -14,9 +16,9 @@ pub struct AccountInput {
     #[validate(required)]
     pub kind: AccountKind,
     #[transform(lowercase)]
-    #[validate(max_length(50))]
+    #[validate(KnownBank)]
     pub bank: Option<String>,
-    // Lowercase like the masks in MyBCA emails, so ingestion finds this account.
+    // Lowercase like the masks in bank emails, so ingestion finds this account.
     #[transform(lowercase)]
     #[validate(max_length(50))]
     pub account_mask: Option<String>,
@@ -47,7 +49,7 @@ pub async fn create() -> Page {
 
     inertia::render(
         "financial_accounts/Form",
-        props! { account => None::<FinancialAccount> },
+        props! { account => None::<FinancialAccount>, banks => bank_choices() },
     )
 }
 
@@ -64,7 +66,10 @@ pub async fn edit(Authenticated(user): Authenticated<User>, account: FinancialAc
     user.authorize(FinancialAccountPolicy::manage, &account).await?;
     head::merge(Head::new().title("Edit account"));
 
-    Ok(inertia::render("financial_accounts/Form", props! { account }))
+    Ok(inertia::render(
+        "financial_accounts/Form",
+        props! { account, banks => bank_choices() },
+    ))
 }
 
 pub async fn update(
