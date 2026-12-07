@@ -8,7 +8,7 @@ use laravel::testing::prelude::*;
 use laravel::{mail, queue};
 
 /// Set by `app::testing::configure`.
-const DEMO_EMAIL: &str = "demo@example.com";
+const DEMO_EMAIL: &str = "demo@example.test";
 const GMAIL_NOTICE: &str = "The demo account can't use Gmail sync. Create your own account to connect Gmail.";
 const PROFILE_NOTICE: &str = "The demo account's name and password can't be changed.";
 

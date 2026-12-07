@@ -17,7 +17,7 @@ pub fn configure() -> ApplicationBuilder {
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
             ("CURRENCY_RATE_API", "https://rates.test/v1"),
-            ("DEMO_EMAIL", "demo@example.com"),
+            ("DEMO_EMAIL", "demo@example.test"),
             ("DISCORD_WEBHOOK_URL", ""),
             ("FEATURE_STORE", "memory"),
             ("INERTIA_SSR", "false"),

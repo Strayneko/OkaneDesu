@@ -547,7 +547,7 @@ async fn without_a_rates_api_transfers_must_share_a_currency(app: Application) -
 
 #[laravel::test]
 async fn the_demo_only_converts_at_stored_rates(app: Application) -> laravel::Result<()> {
-    let demo = create!(User::factory() { email: "demo@example.com" }).await?;
+    let demo = create!(User::factory() { email: "demo@example.test" }).await?;
     let account = create!(FinancialAccount::factory() { user: &demo, currency: "IDR" }).await?;
     let dollars = create!(FinancialAccount::factory() { user: &demo, currency: "USD" }).await?;
     let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());

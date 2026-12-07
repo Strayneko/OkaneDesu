@@ -9,7 +9,7 @@ async fn the_default_seeder_builds_a_connected_ledger_for_the_demo_user(app: App
     app.seed(seeders::database).await;
 
     let user = User::query()
-        .filter(User::email.eq("demo@example.com"))
+        .filter(User::email.eq("demo@example.test"))
         .first()
         .await?
         .unwrap();
@@ -82,7 +82,7 @@ async fn the_demo_seeder_fills_only_the_demo_user_once(app: Application) -> lara
     let someone = Integration::factory().create().await?;
 
     app.seed(seeders::demo).await;
-    let demo = User::first_where(User::email.eq("demo@example.com")).await?.unwrap();
+    let demo = User::first_where(User::email.eq("demo@example.test")).await?.unwrap();
     let transactions = Transaction::query()
         .filter(Transaction::user_id.eq(demo.id))
         .count()

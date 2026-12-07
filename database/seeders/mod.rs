@@ -27,7 +27,7 @@ use laravel::db::{self, seeder};
 use crate::config::services::Demo;
 use crate::models::{FinancialAccount, User};
 
-/// The demo user (demo@example.com / DemoAccount123!), plus a test user (test@example.com / password) locally, each with accounts, categories, rules, budgets, a Gmail inbox,
+/// The demo user (demo@example.test / DemoAccount123!), plus a test user (test@example.com / password) locally, each with accounts, categories, rules, budgets, a Gmail inbox,
 /// its sync history and emails, three months of transactions, and a review queue. Each seeder seeds what it needs first.
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
