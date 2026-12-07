@@ -296,7 +296,7 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
         .has_count("transactions.data", 1)
         .equals("transactions.data.0.description", "Kopi");
 
-    app.get(&format!("/transactions?category={}", salary.id))
+    app.get(format!("/transactions?category={}", salary.id))
         .acting_as(&user)
         .await
         .assert_inertia()
