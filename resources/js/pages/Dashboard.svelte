@@ -214,6 +214,8 @@
                     const category = row.category_id ? categoryById.get(row.category_id) : undefined;
                     return {
                         key: `${row.category_id}-${row.currency}`,
+                        // Only money out counts here, so the list matches the total; `0` means uncategorized.
+                        href: `/transactions?category=${row.category_id ?? 0}&kind=expense&from=${period.start}&to=${period.end}`,
                         name: category?.name ?? t('common.uncategorized'),
                         color: category?.color ?? UNCATEGORIZED,
                         total: row.total,
@@ -412,13 +414,15 @@
                     </div>
                     <ol class={['grid gap-x-8', group.rows.length > 4 && 'xl:grid-cols-2']}>
                         {#each group.rows as row (row.key)}
-                            <li class="flex h-9 items-center gap-3 border-b border-border/60 text-sm">
-                                <span class="size-2 shrink-0 rounded-full" style:background-color={row.color}></span>
-                                <span class="min-w-0 flex-1 truncate">{row.name}</span>
-                                <span class="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
-                                    {Math.round(row.share * 100)}%
-                                </span>
-                                <Money amount={row.total} currency={group.currency} class="text-right" />
+                            <li class="border-b border-border/60">
+                                <Link href={row.href} class="-mx-2 flex h-9 items-center gap-3 rounded-md px-2 text-sm transition-colors hover:bg-muted">
+                                    <span class="size-2 shrink-0 rounded-full" style:background-color={row.color}></span>
+                                    <span class="min-w-0 flex-1 truncate">{row.name}</span>
+                                    <span class="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                                        {Math.round(row.share * 100)}%
+                                    </span>
+                                    <Money amount={row.total} currency={group.currency} class="text-right" />
+                                </Link>
                             </li>
                         {/each}
                     </ol>
