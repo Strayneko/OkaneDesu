@@ -39,6 +39,8 @@ pub fn configure() -> ApplicationBuilder {
             });
         })
         .with_middleware(|middleware, _| {
+            // Coolify's proxy reaches the app over a private Docker network; behind a CDN, add the CDN's ranges too.
+            middleware.trust_proxies(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]);
             middleware.append(remember_request_for_error_reports);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));

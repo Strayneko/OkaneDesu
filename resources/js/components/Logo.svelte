@@ -1,3 +1,5 @@
+<script lang="ts"></script>
+
 <span class="flex items-center gap-2">
     <!-- 金 (kane, money) set in a hanko seal: the stamp on the passbook -->
     <svg class="size-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">

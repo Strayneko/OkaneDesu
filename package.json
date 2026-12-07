@@ -10,7 +10,7 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
-        "types:check": "svelte-check --tsconfig ./tsconfig.json",
+        "types:check": "LARAVEL_BYPASS_ENV_CHECK=1 svelte-check --tsconfig ./tsconfig.json",
         "check": "vp check",
         "check:fix": "vp check --fix"
     },

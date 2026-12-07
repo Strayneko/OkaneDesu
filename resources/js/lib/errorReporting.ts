@@ -5,7 +5,7 @@ function report(error: unknown, fallbackMessage: string): void {
     if (sent >= MAX_REPORTS_PER_PAGE) return;
     sent++;
 
-    const message = error instanceof Error ? error.message : String(error ?? fallbackMessage);
+    const message = error instanceof Error ? error.message : typeof error === 'string' ? error : fallbackMessage;
     const stack = error instanceof Error ? error.stack : undefined;
     const xsrf = decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
 
