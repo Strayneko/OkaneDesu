@@ -12,6 +12,7 @@
     import EmptyState from '@/components/EmptyState.svelte';
     import Field from '@/components/Field.svelte';
     import PageHeader from '@/components/PageHeader.svelte';
+    import SelectInput from '@/components/SelectInput.svelte';
     import SuggestInput from '@/components/SuggestInput.svelte';
     import Tag from '@/components/Tag.svelte';
     import { Button } from '@/components/ui/button';
@@ -19,7 +20,6 @@
     import * as Dialog from '@/components/ui/dialog';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
-    import * as NativeSelect from '@/components/ui/native-select';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import type { Category, Rule, RuleCondition, RuleField, RuleOperator, TransactionType } from '@/types';
 
@@ -121,6 +121,11 @@
     const fields: RuleField[] = ['counterparty', 'description', 'sender'];
     const operators: RuleOperator[] = ['contains', 'equals', 'starts_with'];
     const types: TransactionType[] = ['expense', 'income', 'transfer'];
+    /** The types, after a blank choice that leaves the type open */
+    const typeChoices = (blank: string) => [
+        { value: '' as const, label: blank },
+        ...types.map((type) => ({ value: type, label: t(`rules.types.${type}`) })),
+    ];
 </script>
 
 {#snippet sentence(groups: { conditions: RuleCondition[] }[], chip: string)}
@@ -215,12 +220,7 @@
                             <span class="text-sm font-medium" aria-hidden="true">{t('rules.when')}</span>
                             <label class="flex items-center gap-2 text-sm text-subtle">
                                 {t('rules.only_for')}
-                                <NativeSelect.Root name="transaction_type" bind:value={draft.transaction_type} size="sm">
-                                    <NativeSelect.Option value="">{t('rules.any_transaction')}</NativeSelect.Option>
-                                    {#each types as type (type)}
-                                        <NativeSelect.Option value={type}>{t(`rules.types.${type}`)}</NativeSelect.Option>
-                                    {/each}
-                                </NativeSelect.Root>
+                                <SelectInput name="transaction_type" bind:value={draft.transaction_type} size="sm" items={typeChoices(t('rules.any_transaction'))} />
                             </label>
                         </div>
                         {#if errors.transaction_type}
@@ -244,21 +244,20 @@
                                         <span class="text-xs font-medium text-muted-foreground">{t('rules.sentence.and')}</span>
                                     {/if}
                                     <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] gap-2 sm:grid-cols-[9rem_8rem_minmax(0,1fr)_2rem]">
-                                        <NativeSelect.Root name={`${name}[field]`} bind:value={condition.field} aria-label={t('rules.field')} class="w-full">
-                                            {#each fields as field (field)}
-                                                <NativeSelect.Option value={field}>{t(`rules.fields.${field}`)}</NativeSelect.Option>
-                                            {/each}
-                                        </NativeSelect.Root>
-                                        <NativeSelect.Root
+                                        <SelectInput
+                                            name={`${name}[field]`}
+                                            bind:value={condition.field}
+                                            aria-label={t('rules.field')}
+                                            items={fields.map((field) => ({ value: field, label: t(`rules.fields.${field}`) }))}
+                                            class="w-full"
+                                        />
+                                        <SelectInput
                                             name={`${name}[operator]`}
                                             bind:value={condition.operator}
                                             aria-label={t('rules.match')}
+                                            items={operators.map((operator) => ({ value: operator, label: t(`rules.operators.${operator}`) }))}
                                             class="col-span-2 w-full sm:col-span-1"
-                                        >
-                                            {#each operators as operator (operator)}
-                                                <NativeSelect.Option value={operator}>{t(`rules.operators.${operator}`)}</NativeSelect.Option>
-                                            {/each}
-                                        </NativeSelect.Root>
+                                        />
                                         <div class="col-span-2 sm:col-span-1">
                                             <SuggestInput
                                                 id={`condition-${condition.key}-value`}
@@ -320,19 +319,16 @@
                         <legend class="contents text-sm font-medium">{t('rules.then')}</legend>
                         <div class="grid gap-4 sm:grid-cols-2">
                             <Field id="category_id" label={t('rules.set_category')} required error={errors.category_id}>
-                                <NativeSelect.Root id="category_id" name="category_id" bind:value={draft.category_id} class="w-full">
-                                    {#each categories as option (option.id)}
-                                        <NativeSelect.Option value={String(option.id)}>{option.name}</NativeSelect.Option>
-                                    {/each}
-                                </NativeSelect.Root>
+                                <SelectInput
+                                    id="category_id"
+                                    name="category_id"
+                                    bind:value={draft.category_id}
+                                    items={categories.map((option) => ({ value: String(option.id), label: option.name }))}
+                                    class="w-full"
+                                />
                             </Field>
                             <Field id="set_type" label={t('rules.set_type')} error={errors.set_type}>
-                                <NativeSelect.Root id="set_type" name="set_type" bind:value={draft.set_type} class="w-full">
-                                    <NativeSelect.Option value="">{t('rules.keep_type')}</NativeSelect.Option>
-                                    {#each types as type (type)}
-                                        <NativeSelect.Option value={type}>{t(`rules.types.${type}`)}</NativeSelect.Option>
-                                    {/each}
-                                </NativeSelect.Root>
+                                <SelectInput id="set_type" name="set_type" bind:value={draft.set_type} items={typeChoices(t('rules.keep_type'))} class="w-full" />
                             </Field>
                             <Field id="priority" label={t('common.priority')} required hint={t('rules.priority_hint')} error={errors.priority}>
                                 <Input id="priority" name="priority" type="number" min="0" value={current?.priority ?? 100} class="font-mono tabular-nums" required />

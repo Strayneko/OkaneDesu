@@ -14,7 +14,7 @@
     import { Button } from '@/components/ui/button';
     import * as Dialog from '@/components/ui/dialog';
     import { Input } from '@/components/ui/input';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import type { Category, CategoryKind } from '@/types';
 
@@ -94,11 +94,13 @@
                         </Field>
                     </div>
                     <Field id="kind" label={t('categories.used_for')} required error={errors.kind}>
-                        <NativeSelect.Root id="kind" name="kind" value={current?.kind ?? 'expense'} class="w-full">
-                            {#each kinds as kind (kind)}
-                                <NativeSelect.Option value={kind}>{t(`categories.groups.${kind}.title`)}</NativeSelect.Option>
-                            {/each}
-                        </NativeSelect.Root>
+                        <SelectInput
+                            id="kind"
+                            name="kind"
+                            value={current?.kind ?? 'expense'}
+                            items={kinds.map((kind) => ({ value: kind, label: t(`categories.groups.${kind}.title`) }))}
+                            class="w-full"
+                        />
                     </Field>
                     <Dialog.Footer>
                         <Button variant="ghost" onclick={() => (editing = null)}>{t('common.cancel')}</Button>

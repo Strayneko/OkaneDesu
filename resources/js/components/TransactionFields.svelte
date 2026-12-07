@@ -4,7 +4,7 @@
     import Field from '@/components/Field.svelte';
     import Money from '@/components/Money.svelte';
     import { Input } from '@/components/ui/input';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import { Textarea } from '@/components/ui/textarea';
     import { toLocalInput } from '@/lib/format';
     import type { Account, Category, Transaction, TransactionType } from '@/types';
@@ -82,12 +82,13 @@
                 <Input id="counterparty" name="counterparty" value={values.counterparty ?? ''} />
             </Field>
             <Field id="category_id" label={t('common.category')} error={errors.category_id}>
-                <NativeSelect.Root id="category_id" name="category_id" value={String(values.category_id ?? '')} class="w-full">
-                    <NativeSelect.Option value="">{t('transaction_fields.let_rules_decide')}</NativeSelect.Option>
-                    {#each categories as category (category.id)}
-                        <NativeSelect.Option value={String(category.id)}>{category.name}</NativeSelect.Option>
-                    {/each}
-                </NativeSelect.Root>
+                <SelectInput
+                    id="category_id"
+                    name="category_id"
+                    value={String(values.category_id ?? '')}
+                    items={[{ value: '', label: t('transaction_fields.let_rules_decide') }, ...categories.map((category) => ({ value: String(category.id), label: category.name }))]}
+                    class="w-full"
+                />
             </Field>
         </div>
     </fieldset>
@@ -96,29 +97,27 @@
         <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.when_legend')}</legend>
         <div class="grid gap-4 sm:grid-cols-2">
             <Field id="financial_account_id" label={t('common.account')} required error={errors.financial_account_id}>
-                <NativeSelect.Root
+                <SelectInput
                     id="financial_account_id"
                     name="financial_account_id"
                     value={String(values.financial_account_id ?? (guess ? selectableAccounts[0]?.id : undefined) ?? '')}
+                    items={[
+                        ...(!guess && !values.financial_account_id ? [{ value: '', label: t('transaction_fields.choose_account'), disabled: true }] : []),
+                        ...selectableAccounts.map((account) => ({ value: String(account.id), label: account.name })),
+                    ]}
                     class="w-full"
                     required
-                >
-                    {#if !guess && !values.financial_account_id}
-                        <NativeSelect.Option value="" disabled>{t('transaction_fields.choose_account')}</NativeSelect.Option>
-                    {/if}
-                    {#each selectableAccounts as account (account.id)}
-                        <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
-                    {/each}
-                </NativeSelect.Root>
+                />
             </Field>
             {#if kind === 'transfer'}
                 <Field id="transfer_account_id" label={t('transaction_fields.transfer_account')} hint={t('transaction_fields.transfer_account_hint')} error={errors.transfer_account_id}>
-                    <NativeSelect.Root id="transfer_account_id" name="transfer_account_id" value={String(values.transfer_account_id ?? '')} class="w-full">
-                        <NativeSelect.Option value="">{t('transaction_fields.not_my_account')}</NativeSelect.Option>
-                        {#each selectableAccounts as account (account.id)}
-                            <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
-                        {/each}
-                    </NativeSelect.Root>
+                    <SelectInput
+                        id="transfer_account_id"
+                        name="transfer_account_id"
+                        value={String(values.transfer_account_id ?? '')}
+                        items={[{ value: '', label: t('transaction_fields.not_my_account') }, ...selectableAccounts.map((account) => ({ value: String(account.id), label: account.name }))]}
+                        class="w-full"
+                    />
                     {#if values.transfer_amount && values.transfer_account_id}
                         <p class="text-xs text-muted-foreground">
                             {t('transaction_fields.arrived_as')}
@@ -136,12 +135,13 @@
                 />
             </Field>
             <Field id="status" label={t('common.status')} required hint={t('transaction_fields.status_hint')} error={errors.status}>
-                <NativeSelect.Root id="status" name="status" value={values.status ?? 'confirmed'} class="w-full">
-                    <NativeSelect.Option value="confirmed">{t('enums.transaction_status.confirmed')}</NativeSelect.Option>
-                    <NativeSelect.Option value="pending">{t('enums.transaction_status.pending')}</NativeSelect.Option>
-                    <NativeSelect.Option value="reversed">{t('enums.transaction_status.reversed')}</NativeSelect.Option>
-                    <NativeSelect.Option value="refunded">{t('enums.transaction_status.refunded')}</NativeSelect.Option>
-                </NativeSelect.Root>
+                <SelectInput
+                    id="status"
+                    name="status"
+                    value={values.status ?? 'confirmed'}
+                    items={(['confirmed', 'pending', 'reversed', 'refunded'] as const).map((status) => ({ value: status, label: t(`enums.transaction_status.${status}`) }))}
+                    class="w-full"
+                />
             </Field>
         </div>
     </fieldset>

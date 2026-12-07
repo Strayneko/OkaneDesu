@@ -14,7 +14,7 @@
     import Tag from '@/components/Tag.svelte';
     import { buttonVariants } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import { dayKey, dayLabel, time } from '@/lib/format';
     import { EDGE, kindEdge } from '@/lib/transactions';
@@ -105,7 +105,6 @@
         action="/transactions"
         method="get"
         options={{ preserveState: true, preserveScroll: true, replace: true }}
-        onchange={(event: Event) => (event.target as HTMLElement).tagName === 'SELECT' && applyFilters()}
         class="flex flex-col gap-3 rounded-xl border bg-card p-3"
     >
         <div class="flex flex-col gap-3 lg:flex-row">
@@ -125,31 +124,38 @@
             <DateRangePicker from={filters.from} to={filters.to} class="lg:w-72" onchange={applyFilters} />
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <NativeSelect.Root name="account" value={String(filters.account ?? '')} aria-label={t('common.account')}>
-                <NativeSelect.Option value="">{t('transactions.all_accounts')}</NativeSelect.Option>
-                {#each accounts as account (account.id)}
-                    <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
-                {/each}
-            </NativeSelect.Root>
-            <NativeSelect.Root name="category" value={String(filters.category ?? '')} aria-label={t('common.category')}>
-                <NativeSelect.Option value="">{t('transactions.all_categories')}</NativeSelect.Option>
-                <NativeSelect.Option value="0">{t('common.uncategorized')}</NativeSelect.Option>
-                {#each categories as category (category.id)}
-                    <NativeSelect.Option value={String(category.id)}>{category.name}</NativeSelect.Option>
-                {/each}
-            </NativeSelect.Root>
-            <NativeSelect.Root name="kind" value={filters.kind ?? ''} aria-label={t('transactions.type')}>
-                <NativeSelect.Option value="">{t('transactions.all_types')}</NativeSelect.Option>
-                {#each types as type (type)}
-                    <NativeSelect.Option value={type}>{t(`enums.transaction_type.${type}`)}</NativeSelect.Option>
-                {/each}
-            </NativeSelect.Root>
-            <NativeSelect.Root name="status" value={filters.status ?? ''} aria-label={t('common.status')}>
-                <NativeSelect.Option value="">{t('transactions.all_statuses')}</NativeSelect.Option>
-                {#each statuses as status (status)}
-                    <NativeSelect.Option value={status}>{t(`enums.transaction_status.${status}`)}</NativeSelect.Option>
-                {/each}
-            </NativeSelect.Root>
+            <SelectInput
+                name="account"
+                value={String(filters.account ?? '')}
+                aria-label={t('common.account')}
+                items={[{ value: '', label: t('transactions.all_accounts') }, ...accounts.map((account) => ({ value: String(account.id), label: account.name }))]}
+                onchange={applyFilters}
+            />
+            <SelectInput
+                name="category"
+                value={String(filters.category ?? '')}
+                aria-label={t('common.category')}
+                items={[
+                    { value: '', label: t('transactions.all_categories') },
+                    { value: '0', label: t('common.uncategorized') },
+                    ...categories.map((category) => ({ value: String(category.id), label: category.name })),
+                ]}
+                onchange={applyFilters}
+            />
+            <SelectInput
+                name="kind"
+                value={filters.kind ?? ''}
+                aria-label={t('transactions.type')}
+                items={[{ value: '', label: t('transactions.all_types') }, ...types.map((type) => ({ value: type, label: t(`enums.transaction_type.${type}`) }))]}
+                onchange={applyFilters}
+            />
+            <SelectInput
+                name="status"
+                value={filters.status ?? ''}
+                aria-label={t('common.status')}
+                items={[{ value: '', label: t('transactions.all_statuses') }, ...statuses.map((status) => ({ value: status, label: t(`enums.transaction_status.${status}`) }))]}
+                onchange={applyFilters}
+            />
             {#if filtering}
                 <Link href="/transactions" class={cn(buttonVariants({ variant: 'ghost' }), 'ml-auto')}>{t('common.clear_filters')}</Link>
             {/if}

@@ -6,7 +6,7 @@
     import PageHeader from '@/components/PageHeader.svelte';
     import { Button, buttonVariants } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import type { Account, AccountKind, Bank } from '@/types';
 
@@ -45,11 +45,13 @@
                         <Input id="name" name="name" value={account?.name ?? ''} required />
                     </Field>
                     <Field id="kind" label={t('account_form.kind')} required error={errors.kind}>
-                        <NativeSelect.Root id="kind" name="kind" value={account?.kind ?? 'bank'} class="w-full">
-                            {#each kinds as kind (kind)}
-                                <NativeSelect.Option value={kind}>{t(`enums.account_kind.${kind}`)}</NativeSelect.Option>
-                            {/each}
-                        </NativeSelect.Root>
+                        <SelectInput
+                            id="kind"
+                            name="kind"
+                            value={account?.kind ?? 'bank'}
+                            items={kinds.map((kind) => ({ value: kind, label: t(`enums.account_kind.${kind}`) }))}
+                            class="w-full"
+                        />
                     </Field>
                 </div>
             </fieldset>
@@ -59,12 +61,13 @@
                 <p class="mb-3 text-sm text-subtle">{t('account_form.matching_body')}</p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <Field id="bank" label={t('common.bank')} error={errors.bank}>
-                        <NativeSelect.Root id="bank" name="bank" value={account?.bank ?? ''} class="w-full">
-                            <NativeSelect.Option value="">{t('account_form.no_bank')}</NativeSelect.Option>
-                            {#each banks as bank (bank.key)}
-                                <NativeSelect.Option value={bank.key}>{bank.name}</NativeSelect.Option>
-                            {/each}
-                        </NativeSelect.Root>
+                        <SelectInput
+                            id="bank"
+                            name="bank"
+                            value={account?.bank ?? ''}
+                            items={[{ value: '', label: t('account_form.no_bank') }, ...banks.map((bank) => ({ value: bank.key, label: bank.name }))]}
+                            class="w-full"
+                        />
                     </Field>
                     <Field id="account_mask" label={t('account_form.mask')} error={errors.account_mask}>
                         <Input id="account_mask" name="account_mask" value={account?.account_mask ?? ''} placeholder="9392xxxx34" class="font-mono" />

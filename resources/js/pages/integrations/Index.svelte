@@ -20,7 +20,7 @@
     import { Checkbox } from '@/components/ui/checkbox';
     import { Input } from '@/components/ui/input';
     import * as Dialog from '@/components/ui/dialog';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import { Label } from '@/components/ui/label';
     import * as Table from '@/components/ui/table';
     import AppLayout from '@/layouts/AppLayout.svelte';
@@ -363,11 +363,14 @@
                 {#snippet children({ errors, processing })}
                     <div class="grid gap-4 sm:grid-cols-[10rem_1fr]">
                         <Field id="bank" label={t('common.bank')} required error={errors.bank}>
-                            <NativeSelect.Root id="bank" name="bank" value={newBank} onchange={(event) => pickBank(event.currentTarget.value)} class="w-full">
-                                {#each banks as bank (bank.key)}
-                                    <NativeSelect.Option value={bank.key}>{bank.name}</NativeSelect.Option>
-                                {/each}
-                            </NativeSelect.Root>
+                            <SelectInput
+                                id="bank"
+                                name="bank"
+                                value={newBank}
+                                items={banks.map((bank) => ({ value: bank.key, label: bank.name }))}
+                                onchange={pickBank}
+                                class="w-full"
+                            />
                         </Field>
                         <Field id="sender" label={t('integrations.banks_dialog.sender')} required error={errors.sender}>
                             <Input id="sender" name="sender" type="email" bind:value={newSender} required class="font-mono" />

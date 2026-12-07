@@ -15,7 +15,7 @@
     import Tag from '@/components/Tag.svelte';
     import DateRangePicker from '@/components/DateRangePicker.svelte';
     import { buttonVariants } from '@/components/ui/button';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import { ago, DATE_LOCALE, dateTime, dayLabel, money, time } from '@/lib/format';
     import { cn } from '@/lib/utils';
@@ -266,21 +266,20 @@
             {:else}
                 <span class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'pointer-events-none opacity-40')} aria-hidden="true"><ChevronLeft /></span>
             {/if}
-            <NativeSelect.Root
+            <SelectInput
                 value={period.start}
                 aria-label={t(`dashboard.period.${stepKind}.choose`)}
-                onchange={(event: Event) => visit(href(stepKind, (event.currentTarget as HTMLSelectElement).value))}
-            >
-                {#each periods as start, position (start)}
-                    <NativeSelect.Option value={start}>
-                        {position === 0
+                items={periods.map((start, position) => ({
+                    value: start,
+                    label:
+                        position === 0
                             ? t(`dashboard.period.${stepKind}.this`)
                             : position === 1
                               ? t(`dashboard.period.${stepKind}.last`)
-                              : periodLabel(stepKind, start)}
-                    </NativeSelect.Option>
-                {/each}
-            </NativeSelect.Root>
+                              : periodLabel(stepKind, start),
+                }))}
+                onchange={(start) => visit(href(stepKind, start))}
+            />
             {#if newer}
                 <Link href={href(stepKind, newer)} preserveScroll class={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t(`dashboard.period.${stepKind}.next`)}>
                     <ChevronRight />

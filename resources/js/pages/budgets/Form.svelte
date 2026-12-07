@@ -14,7 +14,7 @@
     import { Button, buttonVariants } from '@/components/ui/button';
     import * as DropdownMenu from '@/components/ui/dropdown-menu';
     import { Input } from '@/components/ui/input';
-    import * as NativeSelect from '@/components/ui/native-select';
+    import SelectInput from '@/components/SelectInput.svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import { TIMEZONE } from '@/lib/format';
     import { cn } from '@/lib/utils';
@@ -81,11 +81,14 @@
                         />
                     </Field>
                     <Field id="currency" label={t('budget_form.currency')} required hint={t('budget_form.currency_hint')} error={errors.currency}>
-                        <NativeSelect.Root id="currency" name="currency" bind:value={currency} class="w-full" required>
-                            {#each currencies.length ? currencies : ['IDR'] as code (code)}
-                                <NativeSelect.Option value={code}>{code}</NativeSelect.Option>
-                            {/each}
-                        </NativeSelect.Root>
+                        <SelectInput
+                            id="currency"
+                            name="currency"
+                            bind:value={currency}
+                            items={(currencies.length ? currencies : ['IDR']).map((code) => ({ value: code, label: code }))}
+                            class="w-full"
+                            required
+                        />
                     </Field>
                 </div>
             </fieldset>
