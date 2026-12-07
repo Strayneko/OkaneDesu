@@ -1,7 +1,7 @@
 use app::actions::exchange_rates::UNAVAILABLE_KEY;
 use app::models::{
     AuditAction, Category, CategorySource, ConditionGroup, ExchangeRate, FinancialAccount, RuleCondition, RuleField,
-    RuleOperator, Transaction, TransactionAudit, TransactionRule, TransactionType, User,
+    RuleOperator, Transaction, TransactionAudit, TransactionRule, TransactionSource, TransactionType, User,
 };
 use laravel::cache;
 use laravel::db::Json;
@@ -364,6 +364,10 @@ async fn a_transfer_can_land_in_another_own_account(app: Application) -> laravel
         .await?
         .unwrap();
     assert_eq!(transaction.transfer_account_id, Some(savings.id));
+
+    let balances = app::actions::financial_accounts::calculate_account_balances(&user).await?;
+    let landed = balances.iter().find(|balance| balance.id == savings.id).unwrap();
+    assert_eq!(landed.calculated, savings.opening_balance + "25000".parse::<Decimal>()?);
 
     Ok(())
 }
@@ -740,6 +744,47 @@ async fn a_transfer_rejects_a_bad_destination(app: Application) -> laravel::Resu
             .await?
             .is_none()
     );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_imported_transfer_edited_into_another_currency_lands_there(app: Application) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    rupiah_to_dollar("2026-12-03", "0.0000625").await?;
+    let imported = create!(Transaction::factory() {
+        user: &user,
+        financial_account: &account,
+        kind: TransactionType::Transfer,
+        amount: "1600000".parse::<Decimal>()?,
+        fee: "2500".parse::<Decimal>()?,
+        currency: &account.currency,
+        occurred_at: "2026-12-04T03:30:00Z".parse::<laravel::time::Timestamp>()?,
+        source: TransactionSource::Email,
+    })
+    .await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+
+    app.put(format!("/transactions/{}", imported.id))
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[
+                ("kind", "transfer"),
+                ("transfer_account_id", &dollars_id),
+                ("amount", "1600000.00"),
+                ("fee", "2500.00"),
+            ],
+        ))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let edited = Transaction::find_or_fail(imported.id).await?;
+    assert_eq!(edited.transfer_account_id, Some(dollars.id));
+    assert_eq!(edited.transfer_amount, Some("100".parse()?));
+    let balances = app::actions::financial_accounts::calculate_account_balances(&user).await?;
+    let landed = balances.iter().find(|balance| balance.id == dollars.id).unwrap();
+    assert_eq!(landed.calculated, dollars.opening_balance + "100".parse::<Decimal>()?);
 
     Ok(())
 }
