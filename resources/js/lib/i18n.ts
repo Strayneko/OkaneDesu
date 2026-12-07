@@ -1,6 +1,8 @@
-import messages from '@/lang/en.json';
+import en from '@/lang/en.json';
+import id from '@/lang/id.json';
 
-// To translate the app, copy lang/en.json to another file (e.g. id.json), translate it, and import that one above.
+// en.json is the source of truth for keys; the picked language is read once per page load.
+const messages: typeof en = typeof localStorage !== 'undefined' && localStorage.getItem('lang') === 'id' ? id : en;
 
 export { messages };
 

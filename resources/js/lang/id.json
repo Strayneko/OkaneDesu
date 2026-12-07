@@ -1,0 +1,786 @@
+{
+    "meta": {
+        "locale": "id",
+        "date_locale": "id-ID"
+    },
+    "common": {
+        "cancel": "Batal",
+        "done": "Selesai",
+        "edit": "Ubah",
+        "delete": "Hapus",
+        "remove": "Hapus",
+        "save_changes": "Simpan",
+        "uncategorized": "Tanpa kategori",
+        "new_transaction": "Transaksi baru",
+        "add_transaction": "Tambah transaksi",
+        "add_account": "Tambah akun",
+        "connect_gmail": "Hubungkan ke Gmail",
+        "clear_filters": "Hapus filter",
+        "last_synced": "Sinkronisasi terakhir {ago}",
+        "not_synced": "Belum disinkronisasi",
+        "just_now": "baru saja",
+        "bank": "Bank",
+        "name": "Nama",
+        "status": "Status",
+        "account": "Akun",
+        "category": "Kategori",
+        "priority": "Prioritas",
+        "total": "Total",
+        "today": "Hari ini",
+        "wait": "{label} dalam {time}"
+    },
+    "enums": {
+        "transaction_type": {
+            "expense": "Pengeluaran",
+            "income": "Pemasukan",
+            "transfer": "Transfer"
+        },
+        "transaction_status": {
+            "confirmed": "Terkonfirmasi",
+            "pending": "Tertunda",
+            "reversed": "Dibatalkan",
+            "refunded": "Dikembalikan"
+        },
+        "account_kind": {
+            "bank": "Bank",
+            "cash": "Tunai",
+            "ewallet": "Dompet digital"
+        },
+        "integration_status": {
+            "active": "Terhubung",
+            "revoked": "Akses ditarik",
+            "error": "Sinkronisasi gagal"
+        },
+        "run_status": {
+            "running": "Berjalan",
+            "succeeded": "Selesai",
+            "failed": "Gagal"
+        },
+        "run_kind": {
+            "initial": "Impor",
+            "incremental": "Email baru",
+            "resync": "Sinkronisasi ulang"
+        },
+        "email_status": {
+            "pending": "Tertunda",
+            "processed": "Disimpan",
+            "ignored": "Diabaikan",
+            "duplicate": "Duplikat",
+            "needs_review": "Perlu ditinjau",
+            "failed": "Gagal"
+        },
+        "audit_action": {
+            "created": "Dibuat",
+            "updated": "Diperbarui",
+            "deleted": "Dihapus"
+        }
+    },
+    "ui": {
+        "close": "Tutup",
+        "toggle_sidebar": "Buka/tutup sidebar",
+        "sidebar": "Sidebar",
+        "sidebar_description": "Menampilkan sidebar versi seluler."
+    },
+    "nav": {
+        "money": "Keuangan",
+        "automation": "Otomatisasi",
+        "overview": "Ringkasan",
+        "transactions": "Transaksi",
+        "accounts": "Akun",
+        "budgets": "Anggaran",
+        "categories": "Kategori",
+        "rules": "Aturan",
+        "email_review": "Tinjau email",
+        "gmail_sync": "Sinkronisasi Gmail",
+        "how_to_use": "Cara memakai OkaneDesu",
+        "settings": "Pengaturan",
+        "dark_mode": "Mode gelap",
+        "light_mode": "Mode terang",
+        "switch_language": "Switch to English",
+        "log_out": "Keluar",
+        "review_badge": {
+            "one": "{count} email perlu ditinjau",
+            "other": "{count} email perlu ditinjau"
+        }
+    },
+    "tutorial": {
+        "step": "Langkah {current} dari {total}",
+        "open_page": "Buka halaman ini",
+        "back": "Kembali",
+        "next": "Lanjut",
+        "finish": "Selesai",
+        "steps": {
+            "dashboard": {
+                "title": "Selamat datang di OkaneDesu",
+                "body": "Ringkasan menampilkan pengeluaran dan pemasukanmu minggu atau bulan ini, isi setiap akun, dan hal yang perlu kamu tangani. Langkah berikutnya akan menyiapkannya."
+            },
+            "accounts": {
+                "title": "Tambahkan akunmu",
+                "body": "Tambahkan setiap rekening bank, dompet digital, dan uang tunai beserta nomor tersamarnya. Email yang diimpor dicocokkan ke akun lewat nomor itu."
+            },
+            "gmail": {
+                "title": "Hubungkan Gmail",
+                "body": "Hubungkan akun Gmail yang menerima notifikasi bankmu, pilih banknya di bagian Bank, lalu tekan Sinkronkan sekarang. Aksesnya hanya untuk membaca."
+            },
+            "categories": {
+                "title": "Atur kategori",
+                "body": "Kategori mengelompokkan transaksimu agar ringkasan bisa menunjukkan ke mana uangmu pergi."
+            },
+            "rules": {
+                "title": "Biarkan aturan yang memilah",
+                "body": "Aturan menetapkan kategori transaksi baru dan hasil impor dengan mencocokkan teks seperti lawan transaksi. Aturan dijalankan dari angka prioritas terkecil, dan yang pertama cocok yang dipakai."
+            },
+            "email_review": {
+                "title": "Tinjau email yang tertahan",
+                "body": "Email yang tidak bisa dicatat otomatis menunggu di sini. Perbaiki penyebabnya, misalnya akun yang belum ada, lalu proses ulang, atau catat sendiri lewat Proses manual."
+            },
+            "transactions": {
+                "title": "Periksa transaksimu",
+                "body": "Semua transaksi, baik hasil impor maupun yang kamu tambahkan sendiri, dikelompokkan per hari. Cari, saring menurut tanggal, akun, atau kategori, atau tambahkan lewat Transaksi baru."
+            }
+        }
+    },
+    "guide": {
+        "open": "Cara kerjanya",
+        "title": "Tentang {page}",
+        "done": "Mengerti"
+    },
+    "guides": {
+        "transactions": {
+            "summary": "Semua transaksi di seluruh akunmu, diimpor dari email bank atau ditambahkan sendiri, dikelompokkan per hari.",
+            "steps": {
+                "search": "Cari berdasarkan deskripsi atau lawan transaksi, atau persempit daftar menurut rentang tanggal, akun, kategori, jenis, dan status.",
+                "add": "Tekan Transaksi baru untuk mencatat belanja tunai atau transaksi yang tidak ada di email bank.",
+                "edit": "Buka transaksi untuk memperbaiki kategori, jumlah, atau akunnya. Setiap perubahan tersimpan di riwayatnya.",
+                "edges": "Garis berwarna di tepi setiap baris menunjukkan jenisnya: hijau untuk uang masuk, merah untuk uang keluar, biru untuk transfer."
+            }
+        },
+        "transaction_form": {
+            "summary": "Catat atau perbaiki satu transaksi. Saldo dan total pengeluaran ikut diperbarui saat kamu menyimpan.",
+            "steps": {
+                "account": "Pilih akun tempat uang masuk atau keluar. Untuk transfer, pilih juga akun tujuannya.",
+                "type": "Pilih uang keluar, uang masuk, atau transfer, lalu isi jumlah dan biayanya jika ada.",
+                "category": "Pilih kategori, atau biarkan aturan yang menentukannya. Kategori yang kamu pilih sendiri tidak akan diubah oleh aturan.",
+                "history": "Saat mengubah transaksi, riwayat di bawah menampilkan setiap perubahan yang pernah dibuat."
+            }
+        },
+        "accounts": {
+            "summary": "Rekening bank, uang tunai, dan dompet digitalmu beserta saldonya. Email yang diimpor dicocokkan ke akun lewat nomor tersamarnya.",
+            "steps": {
+                "add": "Tekan Akun baru, lalu isi jenis, bank, dan nomor rekening tersamar persis seperti yang tertulis di email bank.",
+                "balance": "Isi saldo awal sebelum transaksi pertamamu. Tambahkan saldo dari aplikasi bank untuk memastikan keduanya sama.",
+                "archive": "Arsipkan akun yang sudah tidak kamu pakai. Akun itu hilang dari pilihan, tapi riwayat dan totalnya tetap ada."
+            }
+        },
+        "account_form": {
+            "summary": "Tempat uangmu disimpan. Bank dan nomor tersamar membantu email yang diimpor menemukan akun ini.",
+            "steps": {
+                "name": "Beri nama yang mudah kamu kenali, misalnya BCA Tahapan, lalu pilih jenisnya.",
+                "matching": "Di bagian pencocokan email, pilih bank dan ketik nomor rekening tersamar persis seperti yang tertulis di email bank.",
+                "balances": "Isi saldo awal sebelum transaksi pertamamu, dan saldo hari ini dari aplikasi bank sebagai pembanding."
+            }
+        },
+        "categories": {
+            "summary": "Kategori mengelompokkan transaksimu agar ringkasan bisa menunjukkan ke mana uang pergi dan dari mana uang datang.",
+            "steps": {
+                "groups": "Kategori pengeluaran untuk uang keluar, kategori pemasukan untuk uang masuk.",
+                "add": "Tekan Kategori baru, beri nama dan warna. Warnanya tampil di grafik pengeluaran pada ringkasan.",
+                "rules": "Biarkan aturan mengisi kategori untukmu, jadi kamu jarang perlu memilihnya sendiri.",
+                "delete": "Kategori yang masih dipakai transaksi atau aturan tidak bisa dihapus. Pindahkan dulu."
+            }
+        },
+        "rules": {
+            "summary": "Aturan menetapkan kategori transaksi baru dan hasil impor dengan mencocokkan teksnya, jadi kamu tidak perlu memilahnya sendiri.",
+            "steps": {
+                "add": "Tekan Aturan baru. Tambahkan syarat seperti lawan transaksi mengandung GOJEK, lalu pilih kategori yang akan ditetapkan.",
+                "groups": "Semua syarat dalam satu grup harus cocok. Tambahkan grup atau untuk mencocokkan salah satu dari beberapa grup.",
+                "priority": "Aturan dijalankan dari angka prioritas terkecil, dan yang pertama cocok yang dipakai.",
+                "apply": "Saat disimpan, aturan juga diterapkan ke transaksi yang sudah ada, kecuali yang kategorinya kamu pilih sendiri."
+            }
+        },
+        "email_review": {
+            "summary": "Email bank yang tidak bisa dicatat otomatis menunggu di sini sampai kamu memperbaiki atau mengabaikannya.",
+            "steps": {
+                "cause": "Setiap kartu menjelaskan kenapa email itu tertahan, misalnya tidak ada akun yang cocok dengan nomor tersamarnya.",
+                "fix": "Perbaiki penyebabnya, misalnya dengan menambahkan akun yang belum ada, lalu tekan Proses ulang. Pilih beberapa kartu untuk memproses ulang sekaligus.",
+                "manual": "Gunakan Proses manual untuk mencatatnya sendiri. Formulirnya sudah terisi dari isi email.",
+                "dismiss": "Abaikan email yang bukan transaksi."
+            }
+        },
+        "integrations": {
+            "summary": "Hubungkan kotak masuk Gmail yang menerima notifikasi bankmu. OkaneDesu membacanya dengan akses baca saja dan mencatat setiap email sebagai transaksi.",
+            "steps": {
+                "connect": "Hubungkan akun Gmail yang menerima email dari bankmu.",
+                "banks": "Di bagian Bank, tambahkan setiap bank yang emailnya ingin kamu impor. Belum ada yang diimpor sampai satu bank diatur.",
+                "period": "Atur periode impor untuk menentukan seberapa jauh ke belakang yang dicari. Email yang sudah diimpor akan dilewati.",
+                "sync": "Sinkronisasi berjalan setiap hari pukul 00.00. Tekan Sinkronkan sekarang untuk langsung mengimpor, dan buka sinkronisasi di riwayat untuk melihat email-emailnya."
+            }
+        },
+        "sync_run": {
+            "summary": "Detail satu sinkronisasi Gmail: kapan berjalan, berapa lama, dan email baru yang ditemukan.",
+            "steps": {
+                "error": "Jika sinkronisasi gagal, pesan galatnya tampil di bagian atas.",
+                "emails": "Daftar ini menampilkan setiap email baru yang diimpor sinkronisasi ini, dari yang terbaru.",
+                "review": "Email yang tidak bisa menjadi transaksi menunggu di Tinjau email."
+            }
+        },
+        "budgets": {
+            "summary": "Batas pengeluaran per kategori untuk satu periode, beserta sisanya.",
+            "steps": {
+                "add": "Tekan Anggaran baru, pilih rentang harinya, lalu tambahkan batas untuk setiap kategori yang ingin kamu pantau.",
+                "progress": "Setiap batas menunjukkan berapa yang sudah kamu belanjakan dan berapa sisanya, atau berapa yang sudah terlewati.",
+                "current": "Anggaran yang mencakup hari ini ditandai Berjalan."
+            }
+        },
+        "budget_form": {
+            "summary": "Anggaran mencakup rentang hari tertentu dan menetapkan batas pengeluaran untuk setiap kategori yang kamu pilih.",
+            "steps": {
+                "period": "Beri nama anggaran, lalu pilih hari pertama dan terakhirnya.",
+                "limits": "Tekan Tambah batas untuk setiap kategori pengeluaran yang ingin kamu pantau, lalu isi jumlah yang kamu izinkan.",
+                "categories": "Hanya kategori pengeluaran yang bisa diberi batas. Tambahkan di Kategori jika ada yang belum tersedia."
+            }
+        },
+        "settings": {
+            "summary": "Ubah nama yang tampil di OkaneDesu dan kata sandi untuk masuk.",
+            "steps": {
+                "name": "Ubah namamu, lalu tekan Simpan nama.",
+                "password": "Untuk mengganti kata sandi, isi kata sandi saat ini dan kata sandi baru dua kali. Kami akan mengirim tautan konfirmasi ke emailmu.",
+                "logout": "Setelah kamu membuka tautan itu, semua perangkat harus masuk ulang."
+            }
+        }
+    },
+    "pagination": {
+        "label": "Navigasi halaman",
+        "results": "hasil",
+        "showing": "Menampilkan {range} dari {total} {noun}",
+        "newer": "Lebih baru",
+        "older": "Lebih lama",
+        "page": "Halaman {page}",
+        "page_of": "Halaman {current} dari {last}"
+    },
+    "date_range": {
+        "label": "Rentang tanggal",
+        "any": "Semua tanggal",
+        "from": "Sejak {date}",
+        "until": "Sampai {date}",
+        "pick_end": "Pilih tanggal akhir",
+        "inclusive": "Kedua tanggal ikut dihitung",
+        "clear": "Hapus tanggal",
+        "presets": {
+            "this_month": "Bulan ini",
+            "last_month": "Bulan lalu",
+            "last_7_days": "7 hari terakhir",
+            "last_30_days": "30 hari terakhir",
+            "this_year": "Tahun ini"
+        }
+    },
+    "date_time": {
+        "pick": "Pilih tanggal",
+        "now": "Pakai waktu sekarang",
+        "time": "Waktu"
+    },
+    "transaction_fields": {
+        "amount_legend": "Jumlah",
+        "type": "Jenis",
+        "kinds": {
+            "expense": "Uang keluar",
+            "income": "Uang masuk",
+            "transfer": "Transfer"
+        },
+        "amount": "Jumlah",
+        "fee": "Biaya",
+        "fee_hint": "Biaya admin atau transfer, jika ada",
+        "details_legend": "Rincian",
+        "description": "Deskripsi",
+        "counterparty": "Lawan transaksi",
+        "counterparty_hint": "Siapa yang kamu bayar atau yang membayarmu",
+        "let_rules_decide": "Biarkan aturan yang menentukan",
+        "when_legend": "Waktu dan akun",
+        "choose_account": "Pilih akun",
+        "transfer_account": "Ke akun",
+        "transfer_account_hint": "Pilih salah satu akunmu untuk menerima uangnya",
+        "not_my_account": "Akun orang lain",
+        "occurred_at": "Tanggal dan waktu",
+        "occurred_at_hint": "Waktu Indonesia Barat (WIB)",
+        "status_hint": "Transaksi yang dibatalkan tidak dihitung dalam total"
+    },
+    "error": {
+        "back": "Kembali ke ringkasan"
+    },
+    "auth": {
+        "email": "Email",
+        "password": "Kata sandi",
+        "login": {
+            "title": "Masuk",
+            "description": "Lanjutkan catatan keuanganmu.",
+            "remember": "Ingat saya",
+            "submit": "Masuk",
+            "new_here": "Baru di OkaneDesu? {link}",
+            "register_link": "Buat akun",
+            "forgot_link": "Lupa kata sandi?"
+        },
+        "forgot": {
+            "title": "Lupa kata sandi?",
+            "description": "Masukkan emailmu dan kami akan mengirim tautan untuk membuat kata sandi baru.",
+            "submit": "Kirim tautan atur ulang",
+            "remembered": "Sudah ingat? {link}",
+            "login_link": "Masuk"
+        },
+        "reset": {
+            "title": "Buat kata sandi baru",
+            "description": "Pilih kata sandi yang tidak kamu pakai di tempat lain.",
+            "new": "Kata sandi baru",
+            "confirm": "Konfirmasi kata sandi baru",
+            "submit": "Atur ulang kata sandi",
+            "back": "Kembali ke halaman {link}",
+            "login_link": "masuk"
+        },
+        "verify": {
+            "title": "Cek kotak masukmu",
+            "description": "Kami sudah mengirim tautan verifikasi ke {email}. Buka tautan itu untuk mulai memakai OkaneDesu.",
+            "resend": "Kirim tautan baru",
+            "wrong_account": "Bukan kamu? {link}",
+            "logout_link": "Keluar"
+        },
+        "register": {
+            "title": "Buat akun",
+            "description": "Satu tempat untuk rekening BCA, pengeluaran, dan saldomu.",
+            "confirm_password": "Konfirmasi kata sandi",
+            "submit": "Buat akun",
+            "have_account": "Sudah punya akun? {link}",
+            "login_link": "Masuk",
+            "closed": "Pendaftaran pengguna baru sedang ditutup."
+        }
+    },
+    "settings": {
+        "title": "Pengaturan",
+        "demo": "Kamu sedang memakai akun demo, jadi nama dan kata sandinya tidak bisa diubah.",
+        "description": "Ubah nama yang tampil di OkaneDesu dan kata sandi untuk masuk.",
+        "profile": {
+            "title": "Profil",
+            "description": "Kamu masuk sebagai {email}.",
+            "submit": "Simpan nama"
+        },
+        "password": {
+            "title": "Kata sandi",
+            "description": "Kami akan mengirim tautan konfirmasi ke emailmu. Setelah kamu membukanya, semua perangkat harus masuk ulang.",
+            "current": "Kata sandi saat ini",
+            "new": "Kata sandi baru",
+            "confirm": "Konfirmasi kata sandi baru",
+            "submit": "Ganti kata sandi"
+        }
+    },
+    "dashboard": {
+        "description": "Pengeluaran dan pemasukanmu dalam seminggu, sebulan, atau rentang hari pilihanmu, isi setiap akun, dan hal yang perlu kamu tangani.",
+        "period_nav": "Periode",
+        "show_by": "Tampilkan per",
+        "week": "Minggu",
+        "month": "Bulan",
+        "custom": "Kustom",
+        "week_number": "Minggu ke-{number}",
+        "part_of": "bagian dari {range}",
+        "period": {
+            "week": {
+                "this": "Minggu ini",
+                "this_lower": "minggu ini",
+                "last": "Minggu lalu",
+                "previous": "Minggu sebelumnya",
+                "next": "Minggu berikutnya",
+                "choose": "Pilih minggu",
+                "back": "Kembali ke minggu ini"
+            },
+            "month": {
+                "this": "Bulan ini",
+                "this_lower": "bulan ini",
+                "last": "Bulan lalu",
+                "previous": "Bulan sebelumnya",
+                "next": "Bulan berikutnya",
+                "choose": "Pilih bulan",
+                "back": "Kembali ke bulan ini"
+            }
+        },
+        "review_notice": {
+            "one": "{count} email yang diimpor tidak bisa dicatat otomatis.",
+            "other": "{count} email yang diimpor tidak bisa dicatat otomatis."
+        },
+        "review_emails": "Tinjau email",
+        "spending": {
+            "title": "Pengeluaran",
+            "description": {
+                "week": "Pengeluaran per hari pada {period}, tanpa transfer dan pembayaran yang dibatalkan",
+                "month": "Pengeluaran per minggu pada {period}, tanpa transfer dan pembayaran yang dibatalkan. Minggu dipotong di awal dan akhir bulan.",
+                "custom": "Pengeluaran per minggu pada {period}, tanpa transfer dan pembayaran yang dibatalkan. Minggu dipotong di awal dan akhir rentang."
+            },
+            "in_currency": "Pengeluaran dalam {currency}",
+            "current": {
+                "week": "Hari ini",
+                "month": "Minggu ini"
+            },
+            "daily_average": {
+                "one": "Rata-rata harian selama {count} hari",
+                "other": "Rata-rata harian selama {count} hari"
+            }
+        },
+        "totals": {
+            "description": "Uang masuk dan keluar pada {period}",
+            "money_in": "Uang masuk",
+            "money_out": "Uang keluar",
+            "net": "Selisih"
+        },
+        "where": {
+            "title": "Ke mana uangnya",
+            "description": "Pengeluaran per kategori pada {period}",
+            "share": "Porsi pengeluaran per kategori",
+            "empty_title": "Tidak ada pengeluaran pada {period}",
+            "empty_body": "Pengeluaran akan muncul di sini, dibagi per kategori, saat email diimpor atau kamu menambahkannya sendiri."
+        },
+        "balances": {
+            "title": "Saldo",
+            "description": "Dihitung dari transaksimu",
+            "accounts": "Akun",
+            "bank_showed": "Saldo di bank {amount}",
+            "bank_showed_on": "Saldo di bank {amount} pada {date}",
+            "empty_title": "Belum ada akun",
+            "empty_body": "Tambahkan rekening bankmu agar email yang diimpor punya tempat untuk dicatat."
+        },
+        "latest": {
+            "title": "Transaksi terbaru",
+            "description": "Pada {period}",
+            "all": "Semua transaksi",
+            "empty_title": "Tidak ada transaksi pada {period}",
+            "empty_body": "Hubungkan Gmail untuk mengimpor email bank, atau tambahkan transaksi sendiri."
+        },
+        "gmail": {
+            "title": "Sinkronisasi Gmail",
+            "description": "Mengimpor email notifikasi bank",
+            "manage": "Kelola",
+            "empty_title": "Gmail belum terhubung",
+            "empty_body": "Hubungkan untuk mengimpor email bank secara otomatis."
+        }
+    },
+    "transactions": {
+        "title": "Transaksi",
+        "noun": "transaksi",
+        "count_filtered": {
+            "one": "{total} transaksi cocok dengan filtermu",
+            "other": "{total} transaksi cocok dengan filtermu"
+        },
+        "count_all": {
+            "one": "{total} transaksi di semua akun",
+            "other": "{total} transaksi di semua akun"
+        },
+        "search_placeholder": "Cari deskripsi atau lawan transaksi",
+        "search": "Cari",
+        "type": "Jenis",
+        "all_accounts": "Semua akun",
+        "all_categories": "Semua kategori",
+        "all_types": "Semua jenis",
+        "all_statuses": "Semua status",
+        "from_email": "Diimpor dari email",
+        "by_rule": "oleh aturan",
+        "empty_filtered_title": "Tidak ada yang cocok dengan filter ini",
+        "empty_filtered_body": "Coba perlebar rentang tanggal atau hapus filternya.",
+        "empty_title": "Belum ada transaksi",
+        "empty_body": "Hubungkan Gmail untuk mengimpor email bank, atau tambahkan transaksi sendiri."
+    },
+    "transaction_form": {
+        "edit_title": "Ubah transaksi",
+        "new_title": "Transaksi baru",
+        "from_email": "Diimpor dari email bank. Setiap perubahan yang kamu buat di sini tersimpan di riwayatnya.",
+        "by_hand": "Ditambahkan sendiri. Setiap perubahan yang kamu buat di sini tersimpan di riwayatnya.",
+        "new_description": "Catat belanja tunai atau transaksi yang tidak ada di email bank.",
+        "back": "Transaksi",
+        "history": "Riwayat",
+        "columns": {
+            "financial_account_id": "Akun",
+            "transfer_account_id": "Ke akun",
+            "category_id": "Kategori",
+            "category_source": "Kategori diatur oleh",
+            "kind": "Jenis",
+            "amount": "Jumlah",
+            "fee": "Biaya",
+            "description": "Deskripsi",
+            "counterparty": "Lawan transaksi",
+            "occurred_at": "Tanggal",
+            "status": "Status"
+        },
+        "delete_title": "Hapus transaksi ini?",
+        "delete_body": "Transaksi ini akan dikeluarkan dari saldo dan total pengeluaranmu.",
+        "delete_confirm": "Hapus transaksi"
+    },
+    "accounts": {
+        "title": "Akun",
+        "description": "Rekening bank, uang tunai, dan dompet digital. Email yang diimpor dicocokkan ke akun lewat nomor tersamarnya.",
+        "new": "Akun baru",
+        "bank_showed": "Saldo di bank",
+        "not_confirmed": "Belum dikonfirmasi",
+        "opening_balance": "Saldo awal",
+        "archive": "Arsipkan",
+        "empty_title": "Belum ada akun",
+        "empty_body": "Tambahkan rekening bankmu beserta nomor tersamarnya agar email yang diimpor tercatat di tempat yang tepat.",
+        "archived_title": "Diarsipkan",
+        "archived_description": "Disembunyikan dari transaksi baru. Riwayatnya tetap disimpan.",
+        "archive_title": "Arsipkan {name}?",
+        "archive_body": "Akun ini akan hilang dari pilihan akun. Transaksinya tetap ada di riwayat dan total.",
+        "archive_confirm": "Arsipkan akun"
+    },
+    "account_form": {
+        "edit_title": "Ubah {name}",
+        "new_title": "Akun baru",
+        "description": "Tempat uangmu disimpan. Tambahkan bank dan nomor rekening tersamar agar email bank bisa menemukannya.",
+        "back": "Akun",
+        "account_legend": "Akun",
+        "name_hint": "Contoh: BCA Tahapan",
+        "kind": "Jenis",
+        "matching_legend": "Pencocokan email",
+        "matching_body": "Email bank menampilkan nomor rekening yang tersamar. Isi persis seperti yang tertulis di email.",
+        "no_bank": "Tidak ada",
+        "mask": "Nomor rekening tersamar",
+        "balances_legend": "Saldo",
+        "currency": "Mata uang",
+        "opening_balance": "Saldo awal",
+        "opening_balance_hint": "Sebelum transaksi pertamamu",
+        "confirmed_balance": "Saldo di aplikasi bank",
+        "confirmed_balance_hint": "Saldo hari ini, sebagai pembanding"
+    },
+    "categories": {
+        "title": "Kategori",
+        "description": "Kelompokkan transaksi agar ringkasan bisa menunjukkan ke mana uangmu pergi. Aturan akan mengisinya secara otomatis.",
+        "new": "Kategori baru",
+        "add": "Tambah kategori",
+        "edit": "Ubah {name}",
+        "delete": "Hapus {name}",
+        "groups": {
+            "expense": {
+                "title": "Pengeluaran",
+                "description": "Ke mana uang pergi",
+                "empty": "Belum ada kategori pengeluaran"
+            },
+            "income": {
+                "title": "Pemasukan",
+                "description": "Dari mana uang datang",
+                "empty": "Belum ada kategori pemasukan"
+            }
+        },
+        "colour": "Warna",
+        "used_for": "Dipakai untuk",
+        "delete_title": "Hapus {name}?",
+        "delete_body": "Tindakan ini tidak bisa dibatalkan. Kategori yang masih dipakai transaksi atau aturan tidak bisa dihapus.",
+        "delete_confirm": "Hapus kategori"
+    },
+    "rules": {
+        "title": "Aturan",
+        "description": "Aturan menetapkan kategori transaksi baru dan hasil impor. Aturan dijalankan dari angka prioritas terkecil, dan yang pertama cocok yang dipakai.",
+        "new": "Aturan baru",
+        "edit": "Ubah aturan",
+        "add": "Tambah aturan",
+        "delete": "Hapus aturan",
+        "missing_category": "Kategori tidak ada",
+        "paused": "Dijeda",
+        "type_only": {
+            "expense": "Hanya uang keluar",
+            "income": "Hanya uang masuk",
+            "transfer": "Hanya transfer"
+        },
+        "type_noun": {
+            "expense": "uang keluar",
+            "income": "uang masuk",
+            "transfer": "transfer"
+        },
+        "sentence": {
+            "if": "Jika",
+            "or": "atau",
+            "and": "dan",
+            "field": {
+                "counterparty": "lawan transaksi",
+                "description": "deskripsi",
+                "sender": "pengirim email"
+            },
+            "operator": {
+                "contains": "mengandung",
+                "equals": "sama persis dengan",
+                "starts_with": "diawali"
+            }
+        },
+        "empty_title": "Belum ada aturan",
+        "empty_body": "Tambahkan aturan untuk mengategorikan transaksi secara otomatis, misalnya: jika lawan transaksi mengandung GOJEK, atur ke Transport.",
+        "dialog_description": "Transaksi yang cocok akan mendapat kategori ini. Saat disimpan, aturan juga diterapkan ke transaksi yang sudah ada, kecuali yang kategorinya kamu pilih sendiri.",
+        "when": "Ketika",
+        "only_for": "Hanya untuk",
+        "any_transaction": "Semua transaksi",
+        "types": {
+            "expense": "Uang keluar",
+            "income": "Uang masuk",
+            "transfer": "Transfer"
+        },
+        "group_label": "Grup {number}: semua syarat ini",
+        "field": "Kolom",
+        "match": "Cocokkan",
+        "text": "Teks",
+        "fields": {
+            "counterparty": "Lawan transaksi",
+            "description": "Deskripsi",
+            "sender": "Pengirim email"
+        },
+        "operators": {
+            "contains": "Mengandung",
+            "equals": "Sama persis dengan",
+            "starts_with": "Diawali"
+        },
+        "remove_condition": "Hapus syarat",
+        "and_condition": "Syarat dan",
+        "or_group": "Grup atau",
+        "then": "Maka",
+        "set_category": "Atur kategori",
+        "priority_hint": "Angka lebih kecil dijalankan lebih dulu",
+        "preview": "{conditions}, atur ke {category}",
+        "preview_with_type": "{conditions} pada {type}, atur ke {category}",
+        "a_category": "suatu kategori",
+        "active": "Aturan aktif",
+        "delete_title": "Hapus aturan ini?",
+        "delete_body": "Transaksi yang sudah dikategorikan aturan ini tetap memakai kategorinya. Transaksi baru tidak akan dicocokkan lagi.",
+        "apply_title": "Simpan aturan ini?",
+        "apply_checking": "Memeriksa transaksi mana saja yang cocok…",
+        "apply_none": "Tidak ada transaksi lama yang berubah kategori. Transaksi baru dan hasil impor akan mengikuti aturan ini.",
+        "apply_count": {
+            "one": "{count} transaksi lama cocok dengan aturanmu dan pindah ke kategori baru. Kategori yang kamu pilih sendiri tidak berubah.",
+            "other": "{count} transaksi lama cocok dengan aturanmu dan pindah ke kategori baru. Kategori yang kamu pilih sendiri tidak berubah."
+        },
+        "apply_confirm": "Simpan dan terapkan"
+    },
+    "email_review": {
+        "title": "Tinjau email",
+        "description": "Email bank yang tidak bisa dicatat otomatis. Perbaiki penyebabnya, misalnya akun atau aturan yang belum ada, lalu proses ulang, atau catat sendiri lewat Proses manual. Klik beberapa kartu untuk memproses ulang sekaligus.",
+        "clear": "Bersihkan",
+        "reprocess_selected": "Proses ulang {count} yang dipilih",
+        "reprocess_all": "Proses ulang semua",
+        "loading": "Memuat…",
+        "load_more": "Muat lagi",
+        "showing": "Menampilkan {shown} dari {total}",
+        "select": "Pilih {subject}",
+        "from": "Dari {sender}",
+        "from_to": "Dari {sender} ke {mailbox}",
+        "open_gmail": "Buka di Gmail",
+        "manual": "Proses manual",
+        "reprocess": "Proses ulang",
+        "dismiss": "Abaikan",
+        "empty_title": "Tidak ada yang perlu ditinjau",
+        "empty_body": "Semua email yang diimpor sudah tercatat sebagai transaksi.",
+        "manual_description": "Diisi dari email sejauh yang bisa dibaca. Lengkapi yang kosong, periksa sisanya, lalu tambahkan transaksinya. Email ini akan ditandai sudah diproses."
+    },
+    "integrations": {
+        "title": "Sinkronisasi Gmail",
+        "description": "OkaneDesu membaca email notifikasi bank dari Gmail dengan akses baca saja dan mencatatnya sebagai transaksi.",
+        "connect_another": "Hubungkan akun lain",
+        "demo": "Kamu sedang memakai akun demo, jadi sinkronisasi Gmail dimatikan. Buat akunmu sendiri untuk menghubungkan Gmail.",
+        "not_configured": "Gmail belum bisa dihubungkan. Atur {id} dan {secret} di environment server.",
+        "missing_sender": "Beberapa akun belum tahu email mana yang harus diimpor. Tambahkan bank ke masing-masing lewat {banks}.",
+        "connected": "Akun terhubung",
+        "reads": "Membaca {banks}",
+        "no_bank": "Belum ada bank",
+        "imports_range": "Mengimpor {from} – {until}",
+        "imports": {
+            "day": "Mengimpor 1 hari terakhir",
+            "week": "Mengimpor 7 hari terakhir",
+            "month": "Mengimpor 30 hari terakhir",
+            "range": "Mengimpor rentang tanggal"
+        },
+        "sync_now": "Sinkronkan sekarang",
+        "reconnect": "Hubungkan ulang",
+        "import_period": "Periode impor",
+        "banks": "Bank",
+        "disconnect": "Putuskan",
+        "empty_title": "Belum ada akun Gmail yang terhubung",
+        "empty_body": "Hubungkan kotak masuk yang menerima notifikasi bankmu.",
+        "history": {
+            "title": "Riwayat sinkronisasi",
+            "description": "Sinkronisasi terakhir, dari yang terbaru",
+            "started": "Dimulai",
+            "account": "Akun",
+            "kind": "Jenis",
+            "took": "Durasi",
+            "new_emails": "Email baru",
+            "scheduled": "Terjadwal",
+            "view": {
+                "one": "Lihat {count} email dari sinkronisasi ini",
+                "other": "Lihat {count} email dari sinkronisasi ini"
+            },
+            "empty_title": "Belum ada sinkronisasi",
+            "empty_body": "Setelah Gmail terhubung, sinkronisasi berjalan setiap hari pukul 00.00, atau saat kamu menekan Sinkronkan sekarang."
+        },
+        "seconds": "{seconds} dtk",
+        "minutes": "{minutes} mnt {seconds} dtk",
+        "periods": {
+            "day": { "label": "1 hari terakhir", "hint": "24 jam terakhir" },
+            "week": { "label": "7 hari terakhir", "hint": "Seminggu terakhir" },
+            "month": { "label": "30 hari terakhir", "hint": "Sebulan terakhir" },
+            "range": { "label": "Rentang tanggal", "hint": "Pilih hari pertama dan terakhir" }
+        },
+        "period_dialog": {
+            "description": "Seberapa jauh ke belakang OkaneDesu mencari di {email}. Saat disimpan, periode itu langsung diimpor. Email yang sudah diimpor akan dilewati, dan email baru terus masuk lewat sinkronisasi harian.",
+            "legend": "Periode",
+            "dates": "Tanggal",
+            "inclusive": "Kedua tanggal ikut dihitung.",
+            "submit": "Simpan dan impor"
+        },
+        "banks_dialog": {
+            "description": "Hanya email dari alamat-alamat ini di {email} yang diimpor, masing-masing dibaca sesuai banknya. Menambahkan alamat langsung mengimpor periode yang dipilih. Menghapus alamat tidak menghapus email yang sudah diimpor.",
+            "none": "Belum ada bank, jadi belum ada yang diimpor dari akun ini.",
+            "sender": "Alamat pengirim",
+            "submit": "Tambah dan impor"
+        },
+        "disconnect_dialog": {
+            "title": "Putuskan {email}?",
+            "description": "Akses OkaneDesu akan dicabut di Google dan email yang sudah diimpor akan dihapus.",
+            "delete_transactions": "Hapus juga transaksi yang diimpor dari akun ini",
+            "delete_transactions_hint": "Transaksi yang kamu tambahkan sendiri tetap disimpan."
+        }
+    },
+    "sync_run": {
+        "title": "Detail sinkronisasi",
+        "description": "{kind} di {email}, dimulai {date}.",
+        "back": "Sinkronisasi Gmail",
+        "emails_title": "Email yang diimpor",
+        "emails_description": {
+            "one": "{count} email baru yang ditemukan sinkronisasi ini, dari yang terbaru",
+            "other": "{count} email baru yang ditemukan sinkronisasi ini, dari yang terbaru"
+        },
+        "received": "Diterima",
+        "subject": "Subjek",
+        "from": "Dari",
+        "empty_title": "Tidak ada email",
+        "empty_body": "Sinkronisasi ini tidak menemukan email baru, atau berjalan sebelum sinkronisasi mencatat email yang diimpornya."
+    },
+    "budgets": {
+        "title": "Anggaran",
+        "description": "Atur batas pengeluaran per kategori dan lihat berapa sisanya.",
+        "new": "Anggaran baru",
+        "empty_title": "Belum ada anggaran",
+        "empty_body": "Tambahkan anggaran untuk mengatur batas pengeluaran setiap kategori.",
+        "current": "Berjalan",
+        "spent_of": "dari {limit}",
+        "left": "Sisa {amount}",
+        "over": "Lebih {amount}",
+        "total": "Total",
+        "edit": "Ubah",
+        "delete": "Hapus",
+        "delete_title": "Hapus {name}?",
+        "delete_body": "Batas-batasnya akan dihapus. Transaksimu tidak berubah.",
+        "delete_confirm": "Hapus anggaran"
+    },
+    "budget_form": {
+        "new_title": "Anggaran baru",
+        "edit_title": "Ubah {name}",
+        "description": "Pilih rentang harinya, lalu tambahkan batas untuk setiap kategori yang ingin kamu pantau.",
+        "back": "Kembali ke anggaran",
+        "budget_legend": "Anggaran",
+        "name_placeholder": "Anggaran Desember",
+        "period": "Periode",
+        "limits_legend": "Batas",
+        "no_categories": "Kamu belum punya kategori pengeluaran. Tambahkan dulu di Kategori.",
+        "add_limit": "Tambah batas",
+        "all_added": "Semua kategori sudah punya batas",
+        "remove_limit": "Hapus {name}",
+        "add": "Tambah anggaran"
+    }
+}

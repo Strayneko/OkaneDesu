@@ -1,11 +1,13 @@
 <script lang="ts">
-    import { t } from '@/lib/i18n';
-    import { Link, page } from '@inertiajs/svelte';
+    import { LANGUAGE, t } from '@/lib/i18n';
+    import { Link, page, router } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import Inbox from '@lucide/svelte/icons/inbox';
+    import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
     import CircleHelp from '@lucide/svelte/icons/circle-help';
     import Landmark from '@lucide/svelte/icons/landmark';
     import PiggyBank from '@lucide/svelte/icons/piggy-bank';
+    import Languages from '@lucide/svelte/icons/languages';
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import ListFilter from '@lucide/svelte/icons/list-filter';
     import LogOut from '@lucide/svelte/icons/log-out';
@@ -19,6 +21,7 @@
     import Notice from '@/components/Notice.svelte';
     import PageSkeleton from '@/components/PageSkeleton.svelte';
     import TutorialDialog from '@/components/TutorialDialog.svelte';
+    import * as DropdownMenu from '@/components/ui/dropdown-menu';
     import * as Sidebar from '@/components/ui/sidebar';
     import type { SharedProps } from '@/types';
     import { navigation } from '@/lib/navigation.svelte';
@@ -63,6 +66,11 @@
         dark = !dark;
         document.documentElement.classList.toggle('dark', dark);
         localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
+
+    function switchLanguage() {
+        localStorage.setItem('lang', LANGUAGE === 'id' ? 'en' : 'id');
+        location.reload();
     }
 
     function closeTutorial() {
@@ -123,44 +131,36 @@
                 </Sidebar.Menu>
             </Sidebar.Group>
         </Sidebar.Content>
-        <Sidebar.Footer class="border-t border-sidebar-border p-3">
-            <div class="flex items-center gap-2.5 px-1">
-                <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-xs font-medium text-subtle">
-                    {user?.name?.slice(0, 1).toUpperCase()}
-                </div>
-                <div class="flex min-w-0 flex-1 flex-col">
-                    <span class="truncate text-sm font-medium">{user?.name}</span>
-                    <span class="truncate text-xs text-muted-foreground">{user?.email}</span>
-                </div>
-                <button
-                    type="button"
-                    onclick={toggleTheme}
-                    aria-label={dark ? t('nav.light_mode') : t('nav.dark_mode')}
-                    title={dark ? t('nav.light_mode') : t('nav.dark_mode')}
-                    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        <Sidebar.Footer class="border-t border-sidebar-border p-2">
+            <DropdownMenu.Root>
+                <DropdownMenu.Trigger
+                    class="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-sidebar-accent"
                 >
-                    {#if dark}<Sun class="size-4" />{:else}<Moon class="size-4" />{/if}
-                </button>
-                <Link
-                    href="/settings"
-                    aria-label={t('nav.settings')}
-                    title={t('nav.settings')}
-                    aria-current={path.startsWith('/settings') ? 'page' : undefined}
-                    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-stamp"
-                >
-                    <Settings class="size-4" />
-                </Link>
-                <Link
-                    href="/logout"
-                    method="post"
-                    as="button"
-                    aria-label={t('nav.log_out')}
-                    title={t('nav.log_out')}
-                    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    <LogOut class="size-4" />
-                </Link>
-            </div>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-xs font-medium text-subtle">
+                        {user?.name?.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span class="flex min-w-0 flex-1 flex-col">
+                        <span class="truncate text-sm font-medium">{user?.name}</span>
+                        <span class="truncate text-xs text-muted-foreground">{user?.email}</span>
+                    </span>
+                    <ChevronsUpDown class="size-4 shrink-0 text-muted-foreground" />
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Content side="top" class="[&_svg]:text-muted-foreground">
+                    <DropdownMenu.Item class="gap-2.5 px-2 py-1.5" onSelect={() => router.visit('/settings')}>
+                        <Settings />{t('nav.settings')}
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Item class="gap-2.5 px-2 py-1.5" onSelect={toggleTheme}>
+                        {#if dark}<Sun />{t('nav.light_mode')}{:else}<Moon />{t('nav.dark_mode')}{/if}
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Item class="gap-2.5 px-2 py-1.5" onSelect={switchLanguage}>
+                        <Languages />{t('nav.switch_language')}
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Separator />
+                    <DropdownMenu.Item class="gap-2.5 px-2 py-1.5" onSelect={() => router.post('/logout')}>
+                        <LogOut />{t('nav.log_out')}
+                    </DropdownMenu.Item>
+                </DropdownMenu.Content>
+            </DropdownMenu.Root>
         </Sidebar.Footer>
     </Sidebar.Root>
     <Sidebar.Inset class="bg-background">
