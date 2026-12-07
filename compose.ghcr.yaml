@@ -24,11 +24,15 @@ services:
     worker:
         <<: *app
         command: ['okanedesu', 'queue:work']
+        # No web server here, so the image's /up health check doesn't apply.
+        healthcheck: { disable: true }
         depends_on:
             migrate: { condition: service_completed_successfully }
 
     scheduler:
         <<: *app
         command: ['okanedesu', 'schedule:work']
+        # No web server here, so the image's /up health check doesn't apply.
+        healthcheck: { disable: true }
         depends_on:
             migrate: { condition: service_completed_successfully }

@@ -16,18 +16,23 @@ services:
 
     app:
         <<: *app
-        ports: ['8000:8000']
+        # Reached through a reverse proxy (Coolify, Traefik, Caddy); add ports: ['8000:8000'] to open it on the host.
+        expose: ['8000']
         depends_on:
             migrate: { condition: service_completed_successfully }
 
     worker:
         <<: *app
         command: ['okanedesu', 'queue:work']
+        # No web server here, so the image's /up health check doesn't apply.
+        healthcheck: { disable: true }
         depends_on:
             migrate: { condition: service_completed_successfully }
 
     scheduler:
         <<: *app
         command: ['okanedesu', 'schedule:work']
+        # No web server here, so the image's /up health check doesn't apply.
+        healthcheck: { disable: true }
         depends_on:
             migrate: { condition: service_completed_successfully }
