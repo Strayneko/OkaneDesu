@@ -3,57 +3,31 @@ x-app: &app
     image: okanedesu
     env_file: .env
     environment:
-        DATABASE_URL: postgres://fintrack:${DB_PASSWORD:?set DB_PASSWORD in .env}@postgres:5432/fintrack
-        REDIS_URL: redis://redis:6379
         QUEUE_CONNECTION: redis
         CACHE_STORE: redis
         SESSION_DRIVER: redis
-    depends_on:
-        postgres: { condition: service_healthy }
-        redis: { condition: service_started }
     restart: unless-stopped
 
 services:
     migrate:
         <<: *app
-        command: ['myfinance', 'migrate', '--force']
+        command: [ 'okanedesu', 'migrate', '--force' ]
         restart: 'no'
 
     app:
         <<: *app
-        ports: ['8000:8000']
+        ports: [ '8000:8000' ]
         depends_on:
             migrate: { condition: service_completed_successfully }
 
     worker:
         <<: *app
-        command: ['myfinance', 'queue:work']
+        command: [ 'okanedesu', 'queue:work' ]
         depends_on:
             migrate: { condition: service_completed_successfully }
 
     scheduler:
         <<: *app
-        command: ['myfinance', 'schedule:work']
+        command: [ 'okanedesu', 'schedule:work' ]
         depends_on:
             migrate: { condition: service_completed_successfully }
-
-    postgres:
-        image: postgres:17-alpine
-        environment:
-            POSTGRES_DB: fintrack
-            POSTGRES_USER: fintrack
-            POSTGRES_PASSWORD: ${DB_PASSWORD}
-        volumes: [postgres:/var/lib/postgresql/data]
-        healthcheck:
-            test: ['CMD', 'pg_isready', '-U', 'fintrack']
-            interval: 5s
-        restart: unless-stopped
-
-    redis:
-        image: redis:7-alpine
-        volumes: [redis:/data]
-        restart: unless-stopped
-
-volumes:
-    postgres:
-    redis:
