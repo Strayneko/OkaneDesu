@@ -2,7 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
 use crate::actions::error_reports::{ErrorReport, send_error_report};
-use crate::http::middleware::{HandleInertiaRequests, example_middleware, remember_request_for_error_reports};
+use crate::http::middleware::{HandleInertiaRequests, remember_request_for_error_reports};
 use crate::models::User;
 use crate::routes;
 
@@ -41,8 +41,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_middleware(|middleware, _| {
             middleware.append(remember_request_for_error_reports);
             middleware.web(|web| {
-                web.append(inertia::middleware(HandleInertiaRequests))
-                    .append(example_middleware);
+                web.append(inertia::middleware(HandleInertiaRequests));
             });
         })
 }

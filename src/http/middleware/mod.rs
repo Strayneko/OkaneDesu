@@ -5,11 +5,6 @@ use laravel::prelude::*;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
 
-#[middleware]
-pub async fn example_middleware(request: Request, next: Next) -> Response {
-    next.run(request).await
-}
-
 /// Keeps the request's path and browser for error reports, which only receive the error...
 #[middleware]
 pub async fn remember_request_for_error_reports(request: Request, next: Next) -> Response {
