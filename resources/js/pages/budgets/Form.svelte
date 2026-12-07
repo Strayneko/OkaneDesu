@@ -14,6 +14,7 @@
     import { Button, buttonVariants } from '@/components/ui/button';
     import * as DropdownMenu from '@/components/ui/dropdown-menu';
     import { Input } from '@/components/ui/input';
+    import * as NativeSelect from '@/components/ui/native-select';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import { TIMEZONE } from '@/lib/format';
     import { cn } from '@/lib/utils';
@@ -24,11 +25,15 @@
         budget: Budget | null;
         limits: BudgetLimit[];
         categories: Category[];
+        /** The currencies of the user's accounts */
+        currencies: string[];
     }
 
-    let { budget, limits, categories }: Props = $props();
+    let { budget, limits, categories, currencies }: Props = $props();
 
     let confirming = $state(false);
+    // svelte-ignore state_referenced_locally
+    let currency = $state(budget?.currency ?? currencies[0] ?? 'IDR');
 
     const now = today(TIMEZONE);
     const categoryById = $derived(new Map(categories.map((category) => [category.id, category])));
@@ -74,6 +79,13 @@
                             toName="period_end"
                             future
                         />
+                    </Field>
+                    <Field id="currency" label={t('budget_form.currency')} required hint={t('budget_form.currency_hint')} error={errors.currency}>
+                        <NativeSelect.Root id="currency" name="currency" bind:value={currency} class="w-full" required>
+                            {#each currencies.length ? currencies : ['IDR'] as code (code)}
+                                <NativeSelect.Option value={code}>{code}</NativeSelect.Option>
+                            {/each}
+                        </NativeSelect.Root>
                     </Field>
                 </div>
             </fieldset>
@@ -150,7 +162,7 @@
                         {#if rows.length}
                             <span class="flex items-baseline gap-2 text-sm text-subtle">
                                 {t('budgets.total')}
-                                <span class="ledger-total"><Money amount={total} class="font-medium text-foreground" /></span>
+                                <span class="ledger-total"><Money amount={total} {currency} class="font-medium text-foreground" /></span>
                             </span>
                         {/if}
                     </div>

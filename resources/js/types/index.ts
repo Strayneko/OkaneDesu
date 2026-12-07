@@ -82,6 +82,7 @@ export interface Budget {
     name: string;
     period_start: string;
     period_end: string;
+    currency: string;
 }
 
 export interface BudgetLimit {
@@ -91,6 +92,8 @@ export interface BudgetLimit {
 
 export interface BudgetSummary extends Budget {
     lines: { category_id: number; limit: string; spent: string }[];
+    /** Spending in other currencies with no stored rate for its day, left out of the totals */
+    unconverted: { currency: string; amount: string }[];
 }
 
 export interface Audit {

@@ -5,6 +5,7 @@
     import Plus from '@lucide/svelte/icons/plus';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import Notice from '@/components/Notice.svelte';
     import Money from '@/components/Money.svelte';
     import PageHeader from '@/components/PageHeader.svelte';
     import Panel from '@/components/Panel.svelte';
@@ -39,14 +40,14 @@
     }
 </script>
 
-{#snippet meter(spent: number, limit: number)}
+{#snippet meter(spent: number, limit: number, currency: string)}
     {@const { width, tone } = fill(spent, limit)}
     <div class="flex items-center gap-3">
         <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" role="presentation">
             <div class={cn('h-full rounded-full', tone)} style:width></div>
         </div>
         <span class={cn('w-36 shrink-0 text-right text-xs tabular-nums', spent > limit ? 'text-negative' : 'text-muted-foreground')}>
-            {spent > limit ? t('budgets.over', { amount: money(spent - limit) }) : t('budgets.left', { amount: money(limit - spent) })}
+            {spent > limit ? t('budgets.over', { amount: money(spent - limit, currency) }) : t('budgets.left', { amount: money(limit - spent, currency) })}
         </span>
     </div>
 {/snippet}
@@ -84,11 +85,18 @@
                     <div class="flex items-baseline justify-between gap-4">
                         <span class="text-sm text-subtle">{t('budgets.total')}</span>
                         <span class="flex items-baseline gap-1.5">
-                            <span class="ledger-total"><Money amount={spent} class="text-lg font-medium" /></span>
-                            <span class="text-sm text-muted-foreground">{t('budgets.spent_of', { limit: money(limit) })}</span>
+                            <span class="ledger-total"><Money amount={spent} currency={budget.currency} class="text-lg font-medium" /></span>
+                            <span class="text-sm text-muted-foreground">{t('budgets.spent_of', { limit: money(limit, budget.currency) })}</span>
                         </span>
                     </div>
-                    {@render meter(spent, limit)}
+                    {@render meter(spent, limit, budget.currency)}
+                    {#if budget.unconverted.length}
+                        <Notice tone="warning">
+                            {t('budgets.unconverted', {
+                                amounts: budget.unconverted.map((item) => money(item.amount, item.currency)).join(', '),
+                            })}
+                        </Notice>
+                    {/if}
                 </div>
 
                 <ul class="-mx-5 -mb-5 divide-y border-t">
@@ -101,11 +109,11 @@
                                     <span class="truncate">{cat?.name}</span>
                                 </span>
                                 <span class="flex shrink-0 items-baseline gap-1.5">
-                                    <Money amount={line.spent} />
-                                    <span class="text-xs text-muted-foreground">{t('budgets.spent_of', { limit: money(line.limit) })}</span>
+                                    <Money amount={line.spent} currency={budget.currency} />
+                                    <span class="text-xs text-muted-foreground">{t('budgets.spent_of', { limit: money(line.limit, budget.currency) })}</span>
                                 </span>
                             </div>
-                            {@render meter(Number(line.spent), Number(line.limit))}
+                            {@render meter(Number(line.spent), Number(line.limit), budget.currency)}
                         </li>
                     {/each}
                 </ul>

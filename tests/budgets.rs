@@ -1,5 +1,6 @@
 use app::models::{
-    Budget, BudgetCategory, Category, CategoryKind, FinancialAccount, Transaction, TransactionStatus, User,
+    Budget, BudgetCategory, Category, CategoryKind, ExchangeRate, FinancialAccount, Transaction, TransactionStatus,
+    User,
 };
 use laravel::model::create;
 use laravel::numeric::Decimal;
@@ -45,6 +46,7 @@ async fn users_can_create_a_budget_and_skip_blank_limits(app: Application) -> la
             ("name", "December"),
             ("period_start", "2026-12-01"),
             ("period_end", "2026-12-31"),
+            ("currency", "IDR"),
             ("limits[0][category_id]", food_id.as_str()),
             ("limits[0][amount]", "2000000"),
             ("limits[1][category_id]", fun_id.as_str()),
@@ -77,6 +79,7 @@ async fn a_budget_rejects_foreign_or_income_categories_and_a_backwards_period(ap
                 ("name", "December"),
                 ("period_start", "2026-12-01"),
                 ("period_end", "2026-12-31"),
+                ("currency", "IDR"),
                 ("limits[0][category_id]", id.as_str()),
                 ("limits[0][amount]", "1000"),
             ])
@@ -90,6 +93,7 @@ async fn a_budget_rejects_foreign_or_income_categories_and_a_backwards_period(ap
             ("name", "Backwards"),
             ("period_start", "2026-12-31"),
             ("period_end", "2026-12-01"),
+            ("currency", "IDR"),
         ])
         .await
         .assert_invalid(&["period_end"]);
@@ -128,7 +132,7 @@ async fn the_index_shows_spending_against_each_limit(app: Application) -> larave
         })
     };
 
-    // 1 December 00:30 WIB is inside, 30 November 23:00 WIB is not...
+    // 1 December 00:30 WIB is inside, 30 November 23:00 WIB is not.
     spend("40000", "2026-11-30T17:30:00Z", TransactionStatus::Confirmed).await?;
     spend("70000", "2026-11-30T16:00:00Z", TransactionStatus::Confirmed).await?;
     spend("99999", "2026-12-10T02:00:00Z", TransactionStatus::Reversed).await?;
@@ -172,6 +176,7 @@ async fn users_can_edit_and_delete_only_their_own_budgets(app: Application) -> l
             ("name", "Renamed"),
             ("period_start", "2026-12-01"),
             ("period_end", "2026-12-31"),
+            ("currency", "IDR"),
             ("limits[0][category_id]", food_id.as_str()),
             ("limits[0][amount]", "7500"),
         ])
@@ -191,6 +196,58 @@ async fn users_can_edit_and_delete_only_their_own_budgets(app: Application) -> l
         .assert_redirect_to("/budgets");
     assert!(Budget::find(budget.id).await?.is_none());
     assert!(limits_of(budget.id).await?.is_empty());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn foreign_spending_converts_into_the_budget_currency_at_its_days_rate(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let dollars = create!(FinancialAccount::factory() { user: &user, currency: "USD" }).await?;
+    let euros = create!(FinancialAccount::factory() { user: &user, currency: "EUR" }).await?;
+    let food = create!(Category::factory() { user: &user, name: "Food" }).await?;
+    let budget = create!(Budget::factory() {
+        user: &user,
+        currency: "IDR",
+        period_start: day("2026-12-01"),
+        period_end: day("2026-12-31"),
+    })
+    .await?;
+    create!(BudgetCategory {
+        budget: &budget,
+        category_id: food.id,
+        amount_limit: idr("1000000")
+    })
+    .await?;
+    create!(ExchangeRate {
+        base: "USD",
+        quote: "IDR",
+        rate: idr("16000"),
+        rated_on: day("2026-12-03"),
+    })
+    .await?;
+    for (account, amount) in [(&dollars, "10"), (&euros, "5")] {
+        create!(Transaction::factory() {
+            user: &user,
+            financial_account: account,
+            currency: &account.currency,
+            category_id: food.id,
+            amount: idr(amount),
+            fee: idr("0"),
+            occurred_at: at("2026-12-04T03:00:00Z"),
+        })
+        .await?;
+    }
+
+    // USD converts at 3 December's rate; EUR has no stored rate, so it's listed rather than guessed.
+    app.get("/budgets")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("budgets.0.currency", "IDR")
+        .equals("budgets.0.lines.0.spent", "160000.00")
+        .equals("budgets.0.unconverted.0.currency", "EUR")
+        .equals("budgets.0.unconverted.0.amount", "5.00");
 
     Ok(())
 }

@@ -12,6 +12,7 @@ pub async fn create_budget(user: &User, input: BudgetInput) -> laravel::Result<B
             name: &input.name,
             period_start: input.period_start,
             period_end: input.period_end,
+            currency: &input.currency,
         })
         .await?;
         save_budget_limits(user, &budget, &input.limits).await?;

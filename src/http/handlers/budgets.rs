@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use crate::actions;
 use crate::actions::transactions::TIMEZONE;
-use crate::models::{Budget, BudgetCategory, BudgetPolicy, Category, CategoryKind, User};
+use crate::models::{Budget, BudgetCategory, BudgetPolicy, Category, CategoryKind, FinancialAccount, User};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -18,6 +18,9 @@ pub struct BudgetInput {
     pub period_start: Date,
     #[validate(required, after_or_equal(period_start))]
     pub period_end: Date,
+    #[transform(uppercase)]
+    #[validate(required, min_length(3), max_length(3), alpha)]
+    pub currency: String,
     #[serde(default)]
     #[validate(max_items(200))]
     pub limits: Vec<BudgetLimitInput>,
@@ -43,6 +46,7 @@ struct BudgetSummary {
     #[serde(flatten)]
     budget: Budget,
     lines: Vec<BudgetLine>,
+    unconverted: Vec<actions::budgets::UnconvertedSpending>,
 }
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
@@ -57,7 +61,8 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 
     let mut summaries = Vec::with_capacity(budgets.len());
     for budget in budgets {
-        let spent = actions::budgets::sum_budget_spending(&budget).await?;
+        let spending = actions::budgets::sum_budget_spending(&budget).await?;
+        let spent = spending.by_category;
         let lines = limits(&budget)
             .await?
             .into_iter()
@@ -67,7 +72,11 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
                 limit: limit.amount_limit,
             })
             .collect();
-        summaries.push(BudgetSummary { budget, lines });
+        summaries.push(BudgetSummary {
+            budget,
+            lines,
+            unconverted: spending.unconverted,
+        });
     }
 
     Ok(inertia::render(
@@ -81,7 +90,7 @@ pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result
 
     Ok(inertia::render(
         "budgets/Form",
-        props! { budget => None::<Budget>, limits => Vec::<BudgetCategory>::new(), categories => expense_categories(&user).await? },
+        props! { budget => None::<Budget>, limits => Vec::<BudgetCategory>::new(), categories => expense_categories(&user).await?, currencies => account_currencies(&user).await? },
     ))
 }
 
@@ -102,7 +111,7 @@ pub async fn edit(Authenticated(user): Authenticated<User>, budget: Budget) -> l
 
     Ok(inertia::render(
         "budgets/Form",
-        props! { budget, limits, categories => expense_categories(&user).await? },
+        props! { budget, limits, categories => expense_categories(&user).await?, currencies => account_currencies(&user).await? },
     ))
 }
 
@@ -139,4 +148,15 @@ async fn expense_categories(user: &User) -> laravel::Result<Vec<Category>> {
         .order_by(Category::name)
         .get()
         .await
+}
+
+async fn account_currencies(user: &User) -> laravel::Result<Vec<String>> {
+    let mut currencies = FinancialAccount::query()
+        .filter(FinancialAccount::user_id.eq(user.id))
+        .order_by(FinancialAccount::currency)
+        .pluck(FinancialAccount::currency)
+        .await?;
+    currencies.dedup();
+
+    Ok(currencies)
 }

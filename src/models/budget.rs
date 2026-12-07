@@ -14,6 +14,8 @@ pub struct Budget {
     pub name: String,
     pub period_start: Date,
     pub period_end: Date,
+    #[default]
+    pub currency: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
