@@ -66,7 +66,7 @@ fn truncate(value: &str, max_chars: usize) -> String {
     value.chars().take(max_chars).collect()
 }
 
-// Order matters: Edge and Opera also say "Chrome", and Chrome also says "Safari"...
+// Order matters: Edge and Opera also say "Chrome", and Chrome also says "Safari".
 fn browser(agent: &str) -> &'static str {
     [
         ("Edg/", "Edge"),

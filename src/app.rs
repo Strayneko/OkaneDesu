@@ -30,7 +30,7 @@ pub fn configure() -> ApplicationBuilder {
                     stack: Some(stack_trace(error)),
                 };
 
-                // Logged rather than reported, so a failing webhook can't report itself in a loop...
+                // Logged rather than reported, so a failing webhook can't report itself in a loop.
                 laravel::task::spawn(async move {
                     if let Err(failure) = send_error_report(report).await {
                         tracing::warn!(error = %failure, "the error report couldn't be sent to Discord");

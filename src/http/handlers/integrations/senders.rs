@@ -32,7 +32,7 @@ pub async fn destroy(
     request: Request,
 ) -> laravel::Result<Redirect> {
     user.authorize(IntegrationPolicy::manage, &integration).await?;
-    // Named `{sender}` by the route, not `{integration_sender}`, so it isn't bound as an argument...
+    // Named `{sender}` by the route, not `{integration_sender}`, so it isn't bound as an argument.
     let sender: IntegrationSender = request.model("sender").await?;
     if sender.integration_id != integration.id {
         laravel::abort!(404);

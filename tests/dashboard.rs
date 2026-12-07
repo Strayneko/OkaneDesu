@@ -22,7 +22,7 @@ async fn guests_cannot_see_the_dashboard(app: Application) {
 
 #[laravel::test]
 async fn the_dashboard_sums_this_month_and_the_balances(app: Application) -> laravel::Result<()> {
-    // 15 December 2026 in WIB; the month starts at 2026-11-30T17:00Z...
+    // 15 December 2026 in WIB; the month starts at 2026-11-30T17:00Z.
     app.travel_to(at("2026-12-15T05:00:00Z"));
 
     let user = User::factory().create().await?;
@@ -80,7 +80,7 @@ async fn the_dashboard_sums_this_month_and_the_balances(app: Application) -> lar
         .equals("period.end", "2026-12-31")
         .has_count("balances", 1)
         .equals("balances.0.name", "BCA")
-        // 1,000,000 + 500,000 − 200,000 − 50,000 − 102,500; the reversed 999 doesn't count...
+        // 1,000,000 + 500,000 − 200,000 − 50,000 − 102,500; the reversed 999 doesn't count.
         .equals("balances.0.calculated", "1147500.00")
         .has_count("totals", 1)
         .equals("totals.0.currency", "IDR")
@@ -89,7 +89,7 @@ async fn the_dashboard_sums_this_month_and_the_balances(app: Application) -> lar
         .has_count("spending", 1)
         .equals("spending.0.category_id", food.id)
         .equals("spending.0.total", "102500.00")
-        // The 50,000 on 30 November (23:00 WIB) belongs to last month...
+        // The 50,000 on 30 November (23:00 WIB) belongs to last month.
         .has_count("recent", 4)
         .equals("recent.0.status", "reversed");
 
@@ -130,7 +130,7 @@ async fn the_dashboard_shows_sync_status_and_the_review_count(app: Application) 
         .equals("integrations.0.email", integration.email.as_str())
         .equals("review_count", 2);
 
-    // Every page shares the count for the sidebar badge...
+    // Every page shares the count for the sidebar badge.
     app.get("/transactions")
         .acting_as(&user)
         .await
@@ -169,12 +169,12 @@ async fn spending_around_the_turn_of_the_month(app: &Application) -> laravel::Re
         occurred_at: at("2026-12-03T01:00:00Z"),
     })
     .await?;
-    // 00:30 WIB today, though still 2 December in UTC...
+    // 00:30 WIB today, though still 2 December in UTC.
     tx(TransactionType::Expense, "20000", "2026-12-02T17:30:00Z").await?;
     tx(TransactionType::Expense, "160000", "2026-12-01T02:00:00Z").await?;
-    // Monday 30 November: this week, but last month...
+    // Monday 30 November: this week, but last month.
     tx(TransactionType::Expense, "40000", "2026-11-30T05:00:00Z").await?;
-    // Sunday 29 November, 23:00 WIB: last week...
+    // Sunday 29 November, 23:00 WIB: last week.
     tx(TransactionType::Expense, "80000", "2026-11-29T16:00:00Z").await?;
     tx(TransactionType::Transfer, "1000000", "2026-12-03T02:00:00Z").await?;
     tx(TransactionType::Income, "500000", "2026-12-03T02:00:00Z").await?;
@@ -300,7 +300,7 @@ async fn without_transactions_only_the_current_period_is_listed(app: Application
 async fn a_custom_range_sums_the_picked_days(app: Application) -> laravel::Result<()> {
     let user = spending_around_the_turn_of_the_month(&app).await?;
 
-    // 29 November–1 December WIB, inclusive at both ends...
+    // 29 November–1 December WIB, inclusive at both ends.
     app.get("/dashboard?period=custom&from=2026-11-29&to=2026-12-01")
         .acting_as(&user)
         .await
@@ -363,7 +363,7 @@ async fn a_transfer_between_own_accounts_moves_the_money(app: Application) -> la
         .await
         .assert_inertia()
         .equals("balances.0.name", "BCA")
-        // The fee is spent, so only the amount lands...
+        // The fee is spent, so only the amount lands.
         .equals("balances.0.calculated", "697500.00")
         .equals("balances.1.name", "Jago")
         .equals("balances.1.calculated", "300000.00")

@@ -23,7 +23,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.foreign_uuid("related_transaction_id").nullable().references("transactions").null_on_delete();
             table.timestamps();
 
-            // NULL references stay distinct in Postgres, so manual rows never collide...
+            // NULL references stay distinct in Postgres, so manual rows never collide.
             table.unique(["financial_account_id", "bank_reference"]);
             table.index(["user_id", "occurred_at"]);
             table.index(["user_id", "category_id"]);
@@ -38,7 +38,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("transaction_audits", |table| {
             table.id();
-            // No foreign key: audits must outlive a deleted transaction...
+            // No foreign key: audits must outlive a deleted transaction.
             table.uuid("transaction_id");
             table.foreign_id("user_id").constrained().cascade_on_delete();
             table.enumeration("action", ["created", "updated", "deleted"]);

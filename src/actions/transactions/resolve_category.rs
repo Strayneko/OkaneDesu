@@ -2,7 +2,7 @@ use crate::actions::transactions::{RuleSubject, match_rule_category};
 use crate::http::handlers::transactions::TransactionInput;
 use crate::models::{CategorySource, Transaction, User};
 
-/// A picked category is manual. Left blank, the rules decide. Keeping a rule's pick unchanged keeps it a rule's...
+/// A picked category is manual. Left blank, the rules decide. Keeping a rule's pick unchanged keeps it a rule's.
 pub async fn resolve_category(
     user: &User,
     input: &TransactionInput,

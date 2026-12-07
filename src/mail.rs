@@ -1,6 +1,6 @@
 use laravel::mail::Mailable;
 
-/// Every account email is a button to a link that works for 5 minutes...
+/// Every account email is a button to a link that works for 5 minutes.
 #[derive(Mailable)]
 #[mail(subject = "{subject}", view = "mail.link")]
 pub struct LinkEmail {

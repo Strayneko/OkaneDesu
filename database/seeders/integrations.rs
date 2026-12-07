@@ -35,7 +35,7 @@ async fn seed_integrations(user: User) -> laravel::Result<()> {
     Ok(())
 }
 
-/// `demo@example.com` gets `demo.user@gmail.com`...
+/// `demo@example.com` gets `demo.user@gmail.com`.
 fn inbox_email(user: &User) -> String {
     let name = user.email.split('@').next().unwrap_or_default();
     format!("{name}.user@gmail.com")

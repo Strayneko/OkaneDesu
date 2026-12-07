@@ -12,7 +12,7 @@ use crate::models::User;
 const DEMO_GMAIL: &str = "The demo account can't use Gmail sync. Create your own account to connect Gmail.";
 const DEMO_PROFILE: &str = "The demo account's name and password can't be changed.";
 
-/// Keeps the request's path and browser for error reports, which only receive the error...
+/// Keeps the request's path and browser for error reports, which only receive the error.
 #[middleware]
 pub async fn remember_request_for_error_reports(request: Request, next: Next) -> Response {
     laravel::context::add_hidden("error_report.path", request.path().to_owned());
@@ -25,7 +25,7 @@ pub async fn remember_request_for_error_reports(request: Request, next: Next) ->
 }
 
 /// Turns the demo account away from Gmail actions with a notice instead of the 403 its actions would raise.
-/// Redirects go to fixed pages, never `Redirect::back()`, because that follows an unchecked Referer...
+/// Redirects go to fixed pages, never `Redirect::back()`, because that follows an unchecked Referer.
 #[middleware]
 pub async fn deny_demo_gmail(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     if !is_demo(&auth).await? {

@@ -13,7 +13,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         })
         .await?;
 
-    // Every saved sender so far was a MyBCA one...
+    // Every saved sender so far was a MyBCA one.
     tx.query(
         "INSERT INTO integration_senders (integration_id, bank, sender, created_at, updated_at) \
          SELECT id, 'bca', sender, now(), now() FROM integrations WHERE sender IS NOT NULL AND sender <> ''",

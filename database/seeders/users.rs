@@ -8,7 +8,7 @@ use crate::models::User;
 
 const TEST_EMAIL: &str = "test@example.com";
 
-/// Set by the `demo` seeder so the shared seeders fill only the demo user...
+/// Set by the `demo` seeder so the shared seeders fill only the demo user.
 static DEMO_ONLY: AtomicBool = AtomicBool::new(false);
 
 /// The accounts every other seeder fills with data: the public demo login when `DEMO_EMAIL` is set,

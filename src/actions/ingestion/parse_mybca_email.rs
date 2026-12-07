@@ -78,7 +78,7 @@ pub fn parse_mybca_email(body: &str, received_at: Timestamp) -> Result<ParsedTra
     let date = required("transaction date")?;
     let occurred_at =
         read_date(date).ok_or_else(|| Rejection::Review(format!("Unreadable transaction date \"{date}\".")))?;
-    // Some notifications arrive more than a day late, so allow two...
+    // Some notifications arrive more than a day late, so allow two.
     if occurred_at < received_at - 48.hours() || occurred_at > received_at + 48.hours() {
         return Err(Rejection::Review(format!(
             "Transaction date \"{date}\" is more than two days from when the email arrived."

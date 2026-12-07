@@ -17,7 +17,7 @@ pub async fn preview_rule_changes(
         .collect();
 
     if input.active {
-        // A new rule gets the highest id, so it runs after older rules with the same priority...
+        // A new rule gets the highest id, so it runs after older rules with the same priority.
         let id = editing.map_or(u64::MAX, |rule| rule.id);
         let draft = RuleToMatch {
             category_id: input.category_id,
