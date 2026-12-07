@@ -52,6 +52,7 @@
     <li><a href="#demo-account">Demo account</a></li>
     <li><a href="#deploying-with-docker">Deploying with Docker</a></li>
     <li><a href="#development">Development</a></li>
+    <li><a href="#load-testing">Load testing</a></li>
     <li><a href="#license">License</a></li>
   </ol>
 </details>
@@ -251,11 +252,12 @@ sync or disconnect Gmail, and can't change its own name or password.
 ## Deploying with Docker
 
 [`compose.yaml`](compose.yaml) builds one image and runs it four times: `migrate` (once, before the others), `app` on
-port 8000, `worker` and `scheduler`. It uses an external PostgreSQL and Redis, so set these in `.env`:
+port 8000 (inside Docker's network, for a reverse proxy such as Coolify's), `worker` and `scheduler`. It uses an external PostgreSQL and Redis, so set these in `.env`:
 
 ```sh
 APP_ENV=production
 APP_DEBUG=false
+APP_KEY=base64:...    # make it once with `laravel key:generate --show` and never change it
 APP_URL=https://money.example.com
 DATABASE_URL=postgres://user:password@db-host/okanedesu
 REDIS_URL=redis://redis-host:6379
@@ -305,6 +307,34 @@ docker compose run --rm app okanedesu db:seed demo --force
 | `resources/js/lang/` | `en.json` and `id.json` |
 | `tests/` | Feature tests |
 
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+<!-- LOAD TESTING -->
+## Load testing
+
+[`tests/load/browse.js`](tests/load/browse.js) is a [k6](https://k6.io) script: each virtual user logs in once, then
+opens random pages (overview, transactions with filters, accounts, budgets, rules, email review, Gmail sync, settings)
+with 1 to 3 seconds between them. It only reads, so it's safe to point at a seeded database.
+
+```sh
+k6 run tests/load/browse.js
+# or without installing k6:
+docker run --rm --network host -v "$PWD/tests/load:/scripts:ro" grafana/k6 run /scripts/browse.js
+```
+
+| Variable | Default | What |
+|---|---|---|
+| `BASE_URL` | `http://localhost:8000` | The app to test |
+| `EMAIL`, `PASSWORD` | `test@example.com`, `password` | The user every virtual user logs in as |
+| `VUS` | `20` | Virtual users at the peak |
+| `DURATION` | `1m` | How long to hold the peak, after a 30 s ramp-up |
+
+Pass them with `-e`, such as `k6 run -e VUS=100 -e DURATION=5m tests/load/browse.js`. The run fails when more than 1%
+of requests fail or the 95th percentile is over 500 ms. Test a release build (`cargo run --release`), not
+`bun run dev`, for numbers that mean anything.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
