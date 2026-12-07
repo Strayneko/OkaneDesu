@@ -198,6 +198,29 @@ async fn users_can_log_in(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn emails_ignore_letter_case(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let shouted = user.email.to_uppercase();
+
+    app.post("/register")
+        .form([
+            ("name", "Someone"),
+            ("email", shouted.as_str()),
+            ("password", "correct-horse-battery"),
+            ("password_confirmation", "correct-horse-battery"),
+        ])
+        .await
+        .assert_invalid(&["email"]);
+
+    app.post("/login")
+        .form([("email", shouted.as_str()), ("password", "password")])
+        .await
+        .assert_redirect_to("/dashboard");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_wrong_password_is_rejected(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
