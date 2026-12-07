@@ -12,7 +12,9 @@
   </p>
 
   <p>
-    <a href="#getting-started"><strong>Run it locally</strong></a>
+    <a href="https://okanedesu.strayneko.dev"><strong>Try the live demo</strong></a>
+    &middot;
+    <a href="#getting-started">Run it locally</a>
     &middot;
     <a href="#gmail-sync">Connect Gmail</a>
     &middot;
@@ -222,7 +224,20 @@ Everything is set in `.env`; [`.env.example`](.env.example) lists every variable
 <!-- DEMO -->
 ## Demo account
 
-Set `DEMO_EMAIL` (for example `demo@example.com`) to offer a shared login for trying the app. Then seed it:
+### Live demo
+
+Try OkaneDesu at **<https://okanedesu.strayneko.dev>** with this shared login:
+
+| Email | Password |
+|---|---|
+| `demo@exxample.test` | `DemoAccount123!` |
+
+It comes with three months of sample data. Everyone uses the same account, so others may change what you see. It
+can't connect Gmail or change its own name or password.
+
+### Running your own
+
+Set `DEMO_EMAIL` (for example `demo@exxample.test`) to offer a shared login for trying the app. Then seed it:
 
 ```sh
 laravel db:seed demo
