@@ -21,10 +21,30 @@ pub struct Demo {
     pub email: Option<String>,
 }
 
+/// Frankfurter-compatible rates API base, e.g. `https://api.frankfurter.dev/v1`, pulled daily into `exchange_rates`. Unset skips the pull.
+#[derive(Debug, Clone, Section)]
+pub struct CurrencyRates {
+    #[env("CURRENCY_RATE_API")]
+    pub api_url: Option<String>,
+}
+
 #[derive(Debug, Clone, Section)]
 pub struct Discord {
     #[env("DISCORD_WEBHOOK_URL")]
     pub webhook_url: Option<String>,
+}
+
+impl CurrencyRates {
+    /// The API base without a trailing slash, or `None` when unset.
+    pub fn api_url() -> Option<String> {
+        let url = laravel::config()
+            .section::<CurrencyRates>()
+            .api_url
+            .as_deref()?
+            .trim_end_matches('/')
+            .to_owned();
+        (!url.is_empty()).then_some(url)
+    }
 }
 
 impl Demo {

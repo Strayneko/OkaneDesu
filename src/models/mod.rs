@@ -1,5 +1,6 @@
 mod budget;
 mod category;
+mod exchange_rate;
 mod financial_account;
 mod integration;
 mod merchant;
@@ -9,6 +10,7 @@ mod user;
 
 pub use budget::{Budget, BudgetCategory, BudgetFactory, BudgetPolicy};
 pub use category::{Category, CategoryFactory, CategoryKind, CategoryPolicy};
+pub use exchange_rate::ExchangeRate;
 pub use financial_account::{AccountKind, FinancialAccount, FinancialAccountFactory, FinancialAccountPolicy};
 pub use integration::{
     EmailMessage, EmailStatus, ImportPeriod, Integration, IntegrationPolicy, IntegrationProvider, IntegrationSender,

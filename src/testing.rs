@@ -16,6 +16,7 @@ pub fn configure() -> ApplicationBuilder {
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
+            ("CURRENCY_RATE_API", "https://rates.test/v1"),
             ("DEMO_EMAIL", "demo@example.com"),
             ("DISCORD_WEBHOOK_URL", ""),
             ("FEATURE_STORE", "memory"),

@@ -2,6 +2,7 @@ pub mod auth;
 pub mod budgets;
 pub mod categories;
 pub mod error_reports;
+pub mod exchange_rates;
 pub mod financial_accounts;
 pub mod ingestion;
 pub mod integrations;
