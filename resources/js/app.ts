@@ -1,5 +1,6 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/svelte';
+import { reportBrowserErrors } from './lib/errorReporting';
 
 void createInertiaApp({
     serverHead: true,
@@ -14,3 +15,5 @@ if (import.meta.env.DEV && typeof document !== 'undefined') {
         router.reload();
     });
 }
+
+if (typeof window !== 'undefined') reportBrowserErrors();

@@ -1,5 +1,6 @@
 pub mod budgets;
 pub mod categories;
+pub mod client_errors;
 pub mod dashboard;
 pub mod email_messages;
 pub mod email_reprocessings;

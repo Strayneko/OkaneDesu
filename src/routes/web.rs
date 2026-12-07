@@ -4,10 +4,10 @@ use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    budgets, categories, dashboard, email_messages, email_reprocessings, email_verifications, financial_accounts,
-    gmail_callbacks, gmail_connections, integrations, password_changes, password_reset_links, password_resets,
-    passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules, transactions,
-    verified_emails,
+    budgets, categories, client_errors, dashboard, email_messages, email_reprocessings, email_verifications,
+    financial_accounts, gmail_callbacks, gmail_connections, integrations, password_changes, password_reset_links,
+    password_resets, passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules,
+    transactions, verified_emails,
 };
 
 pub fn routes(route: &mut Router) {
@@ -34,6 +34,9 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
+        route
+            .post("/client-errors", client_errors::store)
+            .middleware(Throttle::per_minute(10).bucket("client-errors"));
 
         route.get("/verify-email", email_verifications::show);
         route

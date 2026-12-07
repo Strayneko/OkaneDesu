@@ -13,3 +13,9 @@ pub struct Gmail {
     #[env("GOOGLE_CLIENT_SECRET")]
     pub client_secret: Option<String>,
 }
+
+#[derive(Debug, Clone, Section)]
+pub struct Discord {
+    #[env("DISCORD_WEBHOOK_URL")]
+    pub webhook_url: Option<String>,
+}
