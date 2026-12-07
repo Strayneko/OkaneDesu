@@ -17,22 +17,22 @@
     >
         {#snippet children({ errors, processing })}
             <div class="grid gap-1.5">
-                <Label for="name">{t('common.name')}</Label>
+                <Label for="name">{t('common.name')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="name" name="name" autocomplete="name" required autofocus />
                 {#if errors.name}<p class="text-xs text-negative">{errors.name}</p>{/if}
             </div>
             <div class="grid gap-1.5">
-                <Label for="email">{t('auth.email')}</Label>
+                <Label for="email">{t('auth.email')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="email" name="email" type="email" autocomplete="email" required />
                 {#if errors.email}<p class="text-xs text-negative">{errors.email}</p>{/if}
             </div>
             <div class="grid gap-1.5">
-                <Label for="password">{t('auth.password')}</Label>
+                <Label for="password">{t('auth.password')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="password" name="password" type="password" autocomplete="new-password" required />
                 {#if errors.password}<p class="text-xs text-negative">{errors.password}</p>{/if}
             </div>
             <div class="grid gap-1.5">
-                <Label for="password_confirmation">{t('auth.register.confirm_password')}</Label>
+                <Label for="password_confirmation">{t('auth.register.confirm_password')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input
                     id="password_confirmation"
                     name="password_confirmation"

@@ -15,17 +15,17 @@
         {#snippet children({ errors, processing })}
             <input type="hidden" name="token" value={token} />
             <div class="grid gap-1.5">
-                <Label for="email">{t('auth.email')}</Label>
+                <Label for="email">{t('auth.email')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="email" name="email" type="email" value={email} autocomplete="username" readonly required />
                 {#if errors.email}<p class="text-xs text-negative">{errors.email}</p>{/if}
             </div>
             <div class="grid gap-1.5">
-                <Label for="password">{t('auth.reset.new')}</Label>
+                <Label for="password">{t('auth.reset.new')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="password" name="password" type="password" autocomplete="new-password" required autofocus />
                 {#if errors.password}<p class="text-xs text-negative">{errors.password}</p>{/if}
             </div>
             <div class="grid gap-1.5">
-                <Label for="password_confirmation">{t('auth.reset.confirm')}</Label>
+                <Label for="password_confirmation">{t('auth.reset.confirm')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required />
             </div>
             <Button type="submit" class="mt-2 w-full" disabled={processing}>{t('auth.reset.submit')}</Button>

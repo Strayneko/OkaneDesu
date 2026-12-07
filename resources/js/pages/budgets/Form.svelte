@@ -79,7 +79,7 @@
             </fieldset>
 
             <fieldset class="flex flex-col gap-4">
-                <legend class="mb-4 text-[15px] font-medium">{t('budget_form.limits_legend')}</legend>
+                <legend class="mb-4 text-[15px] font-medium">{t('budget_form.limits_legend')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></legend>
                 {#if errors.limits}<Notice tone="negative">{errors.limits}</Notice>{/if}
                 {#if categories.length === 0}
                     <Notice tone="warning">{t('budget_form.no_categories')}</Notice>

@@ -12,7 +12,7 @@
     <Form action="/forgot-password" method="post" class="flex flex-col gap-4">
         {#snippet children({ errors, processing })}
             <div class="grid gap-1.5">
-                <Label for="email">{t('auth.email')}</Label>
+                <Label for="email">{t('auth.email')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="email" name="email" type="email" autocomplete="email" required autofocus />
                 {#if errors.email}<p class="text-xs text-negative">{errors.email}</p>{/if}
             </div>

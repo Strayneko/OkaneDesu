@@ -316,14 +316,14 @@
                     <fieldset class="flex flex-col gap-3 border-t pt-5">
                         <legend class="contents text-sm font-medium">{t('rules.then')}</legend>
                         <div class="grid gap-4 sm:grid-cols-2">
-                            <Field id="category_id" label={t('rules.set_category')} error={errors.category_id}>
+                            <Field id="category_id" label={t('rules.set_category')} required error={errors.category_id}>
                                 <NativeSelect.Root id="category_id" name="category_id" bind:value={draft.category_id} class="w-full">
                                     {#each categories as option (option.id)}
                                         <NativeSelect.Option value={String(option.id)}>{option.name}</NativeSelect.Option>
                                     {/each}
                                 </NativeSelect.Root>
                             </Field>
-                            <Field id="priority" label={t('common.priority')} hint={t('rules.priority_hint')} error={errors.priority}>
+                            <Field id="priority" label={t('common.priority')} required hint={t('rules.priority_hint')} error={errors.priority}>
                                 <Input id="priority" name="priority" type="number" min="0" value={current?.priority ?? 100} class="font-mono tabular-nums" required />
                             </Field>
                         </div>

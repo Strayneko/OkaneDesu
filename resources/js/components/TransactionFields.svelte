@@ -38,7 +38,7 @@
     <fieldset class="flex flex-col gap-4">
         <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.amount_legend')}</legend>
         <div class="grid gap-1.5">
-            <span id="kind-label" class="text-sm font-medium">{t('transaction_fields.type')}<span class="text-muted-foreground" aria-hidden="true">*</span></span>
+            <span id="kind-label" class="text-sm font-medium">{t('transaction_fields.type')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></span>
             <div role="radiogroup" aria-labelledby="kind-label" class="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
                 {#each kinds as option (option.value)}
                     <label

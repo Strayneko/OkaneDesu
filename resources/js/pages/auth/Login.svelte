@@ -13,13 +13,13 @@
     <Form action="/login" method="post" resetOnError={['password']} class="flex flex-col gap-4">
         {#snippet children({ errors, processing })}
             <div class="grid gap-1.5">
-                <Label for="email">{t('auth.email')}</Label>
+                <Label for="email">{t('auth.email')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                 <Input id="email" name="email" type="email" autocomplete="email" required autofocus />
                 {#if errors.email}<p class="text-xs text-negative">{errors.email}</p>{/if}
             </div>
             <div class="grid gap-1.5">
                 <div class="flex items-center justify-between">
-                    <Label for="password">{t('auth.password')}</Label>
+                    <Label for="password">{t('auth.password')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></Label>
                     <Link href="/forgot-password" class="text-sm text-stamp underline-offset-4 hover:underline">{t('auth.login.forgot_link')}</Link>
                 </div>
                 <Input id="password" name="password" type="password" autocomplete="current-password" required />

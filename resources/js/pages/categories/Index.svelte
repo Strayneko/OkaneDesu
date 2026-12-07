@@ -86,14 +86,14 @@
             >
                 {#snippet children({ errors, processing })}
                     <div class="grid gap-4 sm:grid-cols-[1fr_4.5rem]">
-                        <Field id="name" label={t('common.name')} error={errors.name}>
+                        <Field id="name" label={t('common.name')} required error={errors.name}>
                             <Input id="name" name="name" value={current?.name ?? ''} required />
                         </Field>
                         <Field id="color" label={t('categories.colour')} error={errors.color}>
                             <Input id="color" name="color" type="color" value={current?.color ?? '#737373'} class="cursor-pointer p-1" />
                         </Field>
                     </div>
-                    <Field id="kind" label={t('categories.used_for')} error={errors.kind}>
+                    <Field id="kind" label={t('categories.used_for')} required error={errors.kind}>
                         <NativeSelect.Root id="kind" name="kind" value={current?.kind ?? 'expense'} class="w-full">
                             {#each kinds as kind (kind)}
                                 <NativeSelect.Option value={kind}>{t(`categories.groups.${kind}.title`)}</NativeSelect.Option>

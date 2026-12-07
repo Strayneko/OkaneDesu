@@ -286,7 +286,7 @@
 
                     {#if period === 'range'}
                         <div class="grid gap-1.5">
-                            <span class="text-sm font-medium">{t('integrations.period_dialog.dates')}</span>
+                            <span class="text-sm font-medium">{t('integrations.period_dialog.dates')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></span>
                             <DateRangePicker
                                 from={editingPeriod?.import_from ?? null}
                                 to={editingPeriod?.import_until ?? null}
@@ -348,14 +348,14 @@
             >
                 {#snippet children({ errors, processing })}
                     <div class="grid gap-4 sm:grid-cols-[10rem_1fr]">
-                        <Field id="bank" label={t('common.bank')} error={errors.bank}>
+                        <Field id="bank" label={t('common.bank')} required error={errors.bank}>
                             <NativeSelect.Root id="bank" name="bank" value={newBank} onchange={(event) => pickBank(event.currentTarget.value)} class="w-full">
                                 {#each banks as bank (bank.key)}
                                     <NativeSelect.Option value={bank.key}>{bank.name}</NativeSelect.Option>
                                 {/each}
                             </NativeSelect.Root>
                         </Field>
-                        <Field id="sender" label={t('integrations.banks_dialog.sender')} error={errors.sender}>
+                        <Field id="sender" label={t('integrations.banks_dialog.sender')} required error={errors.sender}>
                             <Input id="sender" name="sender" type="email" bind:value={newSender} required class="font-mono" />
                         </Field>
                     </div>

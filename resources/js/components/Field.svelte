@@ -20,7 +20,7 @@
 <!-- grid-cols-1 lets the column shrink, so nowrap content like the date picker's label can't push the field wider. -->
 <div class={cn('grid min-w-0 grid-cols-1 content-start gap-1.5', className)}>
     <Label for={id} class="text-sm font-medium">
-        {label}{#if required}<span class="text-muted-foreground" aria-hidden="true">*</span>{/if}
+        {label}{#if required}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span>{/if}
     </Label>
     {@render children()}
     {#if error}

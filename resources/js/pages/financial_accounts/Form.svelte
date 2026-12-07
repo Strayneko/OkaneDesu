@@ -41,10 +41,10 @@
             <fieldset class="flex flex-col gap-4">
                 <legend class="mb-4 text-[15px] font-medium">{t('account_form.account_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <Field id="name" label={t('common.name')} hint={t('account_form.name_hint')} error={errors.name}>
+                    <Field id="name" label={t('common.name')} required hint={t('account_form.name_hint')} error={errors.name}>
                         <Input id="name" name="name" value={account?.name ?? ''} required />
                     </Field>
-                    <Field id="kind" label={t('account_form.kind')} error={errors.kind}>
+                    <Field id="kind" label={t('account_form.kind')} required error={errors.kind}>
                         <NativeSelect.Root id="kind" name="kind" value={account?.kind ?? 'bank'} class="w-full">
                             {#each kinds as kind (kind)}
                                 <NativeSelect.Option value={kind}>{t(`enums.account_kind.${kind}`)}</NativeSelect.Option>
@@ -75,10 +75,10 @@
             <fieldset class="flex flex-col gap-4">
                 <legend class="mb-4 text-[15px] font-medium">{t('account_form.balances_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <Field id="currency" label={t('account_form.currency')} error={errors.currency}>
+                    <Field id="currency" label={t('account_form.currency')} required error={errors.currency}>
                         <Input id="currency" name="currency" value={account?.currency ?? 'IDR'} maxlength={3} class="font-mono uppercase" required />
                     </Field>
-                    <Field id="opening_balance" label={t('account_form.opening_balance')} hint={t('account_form.opening_balance_hint')} error={errors.opening_balance}>
+                    <Field id="opening_balance" label={t('account_form.opening_balance')} required hint={t('account_form.opening_balance_hint')} error={errors.opening_balance}>
                         <Input id="opening_balance" name="opening_balance" type="number" step="0.01" inputmode="decimal" value={account?.opening_balance ?? '0'} class="font-mono tabular-nums" required />
                     </Field>
                     <Field id="confirmed_balance" label={t('account_form.confirmed_balance')} hint={t('account_form.confirmed_balance_hint')} error={errors.confirmed_balance}>
