@@ -1,6 +1,6 @@
 <script lang="ts">
     import { messages, t } from '@/lib/i18n';
-    import { Form, Link, router } from '@inertiajs/svelte';
+    import { Form, Link, page, router } from '@inertiajs/svelte';
     import ArrowLeft from '@lucide/svelte/icons/arrow-left';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import PageHeader from '@/components/PageHeader.svelte';
@@ -22,6 +22,7 @@
     let { transaction, audits, accounts, categories }: Props = $props();
 
     let confirming = $state(false);
+    const listQuery = $derived(new URL(page.url, 'http://x').search);
 
     const columns = messages.transaction_form.columns;
     const columnLabel = (column: string) => (column in columns ? t(`transaction_form.columns.${column as keyof typeof columns}`) : column);
@@ -38,7 +39,7 @@
             : t('transaction_form.new_description')}
     >
         {#snippet back()}
-            <Link href="/transactions" class="inline-flex items-center gap-1.5 text-sm text-subtle transition-colors duration-150 hover:text-foreground">
+            <Link href={`/transactions${listQuery}`} class="inline-flex items-center gap-1.5 text-sm text-subtle transition-colors duration-150 hover:text-foreground">
                 <ArrowLeft class="size-4" />{t('transaction_form.back')}
             </Link>
         {/snippet}
@@ -46,7 +47,7 @@
 
     <div class="grid items-start gap-6 lg:grid-cols-3">
         <Form
-            action={transaction ? `/transactions/${transaction.id}` : '/transactions'}
+            action={transaction ? `/transactions/${transaction.id}${listQuery}` : '/transactions'}
             method={transaction ? 'put' : 'post'}
             class="flex flex-col gap-8 rounded-xl border bg-card p-5 sm:p-6 lg:col-span-2"
         >
@@ -55,7 +56,7 @@
 
                 <div class="flex items-center gap-2 border-t pt-6">
                     <Button type="submit" disabled={processing}>{transaction ? t('common.save_changes') : t('common.add_transaction')}</Button>
-                    <Link href="/transactions" class={buttonVariants({ variant: 'ghost' })}>{t('common.cancel')}</Link>
+                    <Link href={`/transactions${listQuery}`} class={buttonVariants({ variant: 'ghost' })}>{t('common.cancel')}</Link>
                     {#if transaction}
                         <Button type="button" variant="ghost" class="ml-auto text-negative hover:bg-negative/10 hover:text-negative" onclick={() => (confirming = true)}>
                             {t('common.delete')}
@@ -101,6 +102,6 @@
     title={t('transaction_form.delete_title')}
     description={t('transaction_form.delete_body')}
     confirmLabel={t('transaction_form.delete_confirm')}
-    onConfirm={() => transaction && router.delete(`/transactions/${transaction.id}`)}
+    onConfirm={() => transaction && router.delete(`/transactions/${transaction.id}${listQuery}`)}
     onCancel={() => (confirming = false)}
 />

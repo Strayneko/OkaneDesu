@@ -297,8 +297,9 @@
         "let_rules_decide": "Let rules decide",
         "when_legend": "When and where",
         "choose_account": "Choose an account",
+        "arrived_as": "Arrived as",
         "transfer_account": "To account",
-        "transfer_account_hint": "Pick one of yours to move the money into it",
+        "transfer_account_hint": "Pick one of yours to move the money into it. Other currencies convert at the latest rate on that date",
         "not_my_account": "Someone else's account",
         "occurred_at": "Date and time",
         "occurred_at_hint": "Western Indonesia Time (WIB)",
@@ -494,6 +495,7 @@
         "columns": {
             "financial_account_id": "Account",
             "transfer_account_id": "To account",
+            "transfer_amount": "Amount received",
             "category_id": "Category",
             "category_source": "Category set by",
             "kind": "Type",

@@ -297,8 +297,9 @@
         "let_rules_decide": "Biarkan aturan yang menentukan",
         "when_legend": "Waktu dan akun",
         "choose_account": "Pilih akun",
+        "arrived_as": "Diterima sebagai",
         "transfer_account": "Ke akun",
-        "transfer_account_hint": "Pilih salah satu akunmu untuk menerima uangnya",
+        "transfer_account_hint": "Pilih salah satu akunmu untuk menerima uangnya. Mata uang lain dikonversi dengan kurs terbaru pada tanggal itu",
         "not_my_account": "Akun orang lain",
         "occurred_at": "Tanggal dan waktu",
         "occurred_at_hint": "Waktu Indonesia Barat (WIB)",
@@ -494,6 +495,7 @@
         "columns": {
             "financial_account_id": "Akun",
             "transfer_account_id": "Ke akun",
+            "transfer_amount": "Jumlah diterima",
             "category_id": "Kategori",
             "category_source": "Kategori diatur oleh",
             "kind": "Jenis",

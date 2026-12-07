@@ -1,4 +1,5 @@
-use app::models::{FinancialAccount, User};
+use app::models::{FinancialAccount, Transaction, User};
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -140,6 +141,44 @@ async fn other_users_accounts_are_not_found(app: Application) -> laravel::Result
     app.delete(&url).acting_as(&user).await.assert_not_found();
 
     assert_eq!(FinancialAccount::find_or_fail(account.id).await?.name, account.name);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_currency_is_locked_once_money_has_moved(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let account = create!(FinancialAccount::factory() { user: &user, currency: "IDR" }).await?;
+    let fields = |currency| {
+        [
+            ("name", "Jago"),
+            ("kind", "bank"),
+            ("currency", currency),
+            ("opening_balance", "0"),
+        ]
+    };
+
+    app.put(format!("/financial-accounts/{}", account.id))
+        .acting_as(&user)
+        .form(fields("USD"))
+        .await
+        .assert_redirect_to("/financial-accounts");
+
+    let saving = create!(FinancialAccount::factory() { user: &user, currency: "IDR" }).await?;
+    create!(Transaction::factory() { user: &user, financial_account: &saving, transfer_account_id: account.id })
+        .await?;
+    app.put(format!("/financial-accounts/{}", account.id))
+        .acting_as(&user)
+        .form(fields("EUR"))
+        .await
+        .assert_invalid(&["currency"]);
+    app.put(format!("/financial-accounts/{}", account.id))
+        .acting_as(&user)
+        .form(fields("USD"))
+        .await
+        .assert_redirect_to("/financial-accounts");
+
+    assert_eq!(FinancialAccount::find_or_fail(account.id).await?.currency, "USD");
 
     Ok(())
 }

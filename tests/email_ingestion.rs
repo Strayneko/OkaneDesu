@@ -388,6 +388,45 @@ async fn an_email_can_be_recorded_by_hand_and_is_marked_processed(app: Applicati
 }
 
 #[laravel::test(app = with_gmail)]
+async fn an_email_recorded_by_hand_converts_a_transfer_to_another_currency(app: Application) -> laravel::Result<()> {
+    let (user, integration) = setup().await?;
+    let account = create!(FinancialAccount::factory() { user: &user, currency: "IDR" }).await?;
+    let dollars = create!(FinancialAccount::factory() { user: &user, currency: "USD" }).await?;
+    let email = email_with_status(&integration, "m1", EmailStatus::NeedsReview).await?;
+    let http = client::fake()
+        .with(
+            "rates.test/v1/currencies",
+            json!({ "IDR": "Indonesian Rupiah", "USD": "United States Dollar" }),
+        )
+        .with(
+            "rates.test/v1/2026-12-04?base=IDR&symbols=USD",
+            json!({ "date": "2026-12-04", "rates": { "USD": 0.0000625 } }),
+        );
+
+    app.post(format!("/email-messages/{}/transactions", email.id))
+        .acting_as(&user)
+        .form([
+            ("financial_account_id", account.id.to_string()),
+            ("transfer_account_id", dollars.id.to_string()),
+            ("kind", "transfer".to_owned()),
+            ("amount", "1600000".to_owned()),
+            ("description", "Top up".to_owned()),
+            ("occurred_at", "2026-12-04T05:38:45".to_owned()),
+            ("status", "confirmed".to_owned()),
+        ])
+        .await
+        .assert_redirect_to("/email-messages");
+
+    http.assert_sent_count(2);
+    let transaction = Transaction::first_where(Transaction::email_message_id.eq(email.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.transfer_amount, Some("100".parse()?));
+
+    Ok(())
+}
+
+#[laravel::test(app = with_gmail)]
 async fn chosen_or_all_review_emails_can_be_reprocessed_at_once(app: Application) -> laravel::Result<()> {
     let queue = queue::fake();
     let (user, integration) = setup().await?;

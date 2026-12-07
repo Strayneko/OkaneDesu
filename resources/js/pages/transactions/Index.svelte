@@ -1,6 +1,6 @@
 <script lang="ts">
     import { t } from '@/lib/i18n';
-    import { Form, Link } from '@inertiajs/svelte';
+    import { Form, Link, page } from '@inertiajs/svelte';
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import ChevronRight from '@lucide/svelte/icons/chevron-right';
     import Mail from '@lucide/svelte/icons/mail';
@@ -40,7 +40,10 @@
 
     let { transactions, filters, accounts, categories }: Props = $props();
 
+    // Carried into the edit page so saving lands back on this page and filters.
+    const listQuery = $derived(new URL(page.url, 'http://x').search);
     const accountName = $derived(new Map(accounts.map((account) => [account.id, account.name])));
+    const accountCurrency = $derived(new Map(accounts.map((account) => [account.id, account.currency])));
     const categoryById = $derived(new Map(categories.map((category) => [category.id, category])));
     const filtering = $derived(Object.values(filters).some((value) => value !== null && value !== ''));
     let filterForm: Form | undefined = $state();
@@ -174,7 +177,7 @@
                             {@const category = transaction.category_id ? categoryById.get(transaction.category_id) : undefined}
                             <li class="border-b last:border-b-0">
                                 <Link
-                                    href={`/transactions/${transaction.id}/edit`}
+                                    href={`/transactions/${transaction.id}/edit${listQuery}`}
                                     class={[
                                         'group grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 transition-colors duration-150 outline-none hover:bg-muted/60 focus-visible:bg-muted/60 md:grid-cols-[3rem_minmax(0,1fr)_11rem_6rem_10rem] md:gap-x-4 md:px-5',
                                         EDGE,
@@ -221,12 +224,21 @@
                                         {/if}
                                     </span>
                                     <span class="flex items-center justify-end gap-2">
-                                        <Money
-                                            amount={transaction.amount}
-                                            currency={transaction.currency}
-                                            direction={direction[transaction.kind]}
-                                            class="text-sm"
-                                        />
+                                        <span class="flex flex-col items-end">
+                                            <Money
+                                                amount={transaction.amount}
+                                                currency={transaction.currency}
+                                                direction={direction[transaction.kind]}
+                                                class="text-sm"
+                                            />
+                                            {#if transaction.transfer_amount && transaction.transfer_account_id}
+                                                <Money
+                                                    amount={transaction.transfer_amount}
+                                                    currency={accountCurrency.get(transaction.transfer_account_id)}
+                                                    class="text-xs text-muted-foreground"
+                                                />
+                                            {/if}
+                                        </span>
                                         <ChevronRight class="size-4 text-muted-foreground/60 transition-colors duration-150 group-hover:text-foreground" />
                                     </span>
                                 </Link>

@@ -1,4 +1,5 @@
 mod apply_rules_to_transactions;
+mod convert_transfer_amount;
 mod create_transaction;
 mod delete_transaction;
 mod find_recategorizations;
@@ -15,6 +16,7 @@ mod to_wib_timestamp;
 mod update_transaction;
 
 pub use apply_rules_to_transactions::apply_rules_to_transactions;
+pub use convert_transfer_amount::convert_transfer_amount;
 pub use create_transaction::create_transaction;
 pub use delete_transaction::delete_transaction;
 pub use find_recategorizations::find_recategorizations;

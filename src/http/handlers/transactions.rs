@@ -1,3 +1,4 @@
+use laravel::axum::extract::RawQuery;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
@@ -21,9 +22,10 @@ pub struct TransactionInput {
     pub category_id: Option<u64>,
     #[validate(required)]
     pub kind: TransactionType,
-    #[validate(required, min_value(0.01), decimal(0, 2))]
+    // Under the amount columns' 16 integer digits, and exact as the f64 the rule compares with.
+    #[validate(required, min_value(0.01), max_value(999999999999999.0), decimal(0, 2))]
     pub amount: Decimal,
-    #[validate(min_value(0), decimal(0, 2))]
+    #[validate(min_value(0), max_value(999999999999999.0), decimal(0, 2))]
     pub fee: Option<Decimal>,
     #[validate(required, max_length(1000))]
     pub description: String,
@@ -149,19 +151,32 @@ pub async fn edit(Authenticated(user): Authenticated<User>, transaction: Transac
 pub async fn update(
     Authenticated(user): Authenticated<User>,
     mut transaction: Transaction,
+    RawQuery(query): RawQuery,
     Valid(input): Valid<TransactionInput>,
 ) -> laravel::Result<Redirect> {
     user.authorize(TransactionPolicy::manage, &transaction).await?;
     actions::transactions::update_transaction(&user, &mut transaction, input).await?;
 
-    Ok(redirect!(index))
+    Ok(back_to_list(query))
 }
 
-pub async fn destroy(Authenticated(user): Authenticated<User>, transaction: Transaction) -> laravel::Result<Redirect> {
+pub async fn destroy(
+    Authenticated(user): Authenticated<User>,
+    transaction: Transaction,
+    RawQuery(query): RawQuery,
+) -> laravel::Result<Redirect> {
     user.authorize(TransactionPolicy::manage, &transaction).await?;
     actions::transactions::delete_transaction(&user, transaction).await?;
 
-    Ok(redirect!(index))
+    Ok(back_to_list(query))
+}
+
+// The edit page forwards the list's query string so saving returns to the same page and filters.
+fn back_to_list(query: Option<String>) -> Redirect {
+    match query {
+        Some(query) => Redirect::to(format!("/transactions?{query}")),
+        None => redirect!(index),
+    }
 }
 
 pub(crate) async fn choices(user: &User) -> laravel::Result<(Vec<FinancialAccount>, Vec<Category>)> {

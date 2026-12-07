@@ -46,6 +46,7 @@ pub struct Transaction {
     pub user_id: u64,
     pub financial_account_id: u64,
     pub transfer_account_id: Option<u64>,
+    pub transfer_amount: Option<Decimal>,
     pub email_message_id: Option<u64>,
     pub category_id: Option<u64>,
     pub category_source: Option<CategorySource>,
@@ -106,7 +107,7 @@ pub struct TransactionAudit {
 pub struct TransactionFactory;
 
 impl TransactionFactory {
-    // Callers pass the same user to both `user` and `financial_account`; the defaults belong to different users...
+    // Callers pass the same user to both `user` and `financial_account`; the defaults belong to different users.
     fn definition(fake: &mut Faker) -> impl IntoCreate<Transaction> {
         create!(Transaction {
             user: User::factory(),

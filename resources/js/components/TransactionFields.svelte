@@ -2,6 +2,7 @@
     import { t } from '@/lib/i18n';
     import DateTimePicker from '@/components/DateTimePicker.svelte';
     import Field from '@/components/Field.svelte';
+    import Money from '@/components/Money.svelte';
     import { Input } from '@/components/ui/input';
     import * as NativeSelect from '@/components/ui/native-select';
     import { Textarea } from '@/components/ui/textarea';
@@ -118,6 +119,12 @@
                             <NativeSelect.Option value={String(account.id)}>{account.name}</NativeSelect.Option>
                         {/each}
                     </NativeSelect.Root>
+                    {#if values.transfer_amount && values.transfer_account_id}
+                        <p class="text-xs text-muted-foreground">
+                            {t('transaction_fields.arrived_as')}
+                            <Money amount={values.transfer_amount} currency={accounts.find((account) => account.id === values.transfer_account_id)?.currency} />
+                        </p>
+                    {/if}
                 </Field>
             {/if}
             <Field id="occurred_at" label={t('transaction_fields.occurred_at')} required hint={t('transaction_fields.occurred_at_hint')} error={errors.occurred_at}>

@@ -1,10 +1,16 @@
+use app::actions::exchange_rates::UNAVAILABLE_KEY;
 use app::models::{
-    AuditAction, Category, CategorySource, ConditionGroup, FinancialAccount, RuleCondition, RuleField, RuleOperator,
-    Transaction, TransactionAudit, TransactionRule, TransactionType, User,
+    AuditAction, Category, CategorySource, ConditionGroup, ExchangeRate, FinancialAccount, RuleCondition, RuleField,
+    RuleOperator, Transaction, TransactionAudit, TransactionRule, TransactionType, User,
 };
+use laravel::cache;
 use laravel::db::Json;
+use laravel::http::client;
 use laravel::model::create;
+use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
+use laravel::time::civil::Date;
+use serde_json::json;
 
 fn counterparty_contains(value: &str) -> Json<Vec<ConditionGroup>> {
     Json(vec![ConditionGroup {
@@ -80,7 +86,7 @@ async fn users_can_record_a_manual_transaction(app: Application) -> laravel::Res
     assert_eq!(transaction.currency, account.currency);
     assert_eq!(transaction.category_id, Some(category.id));
     assert_eq!(transaction.category_source, Some(CategorySource::Manual));
-    // 10:30 WIB is 03:30 UTC...
+    // 10:30 WIB is 03:30 UTC.
     assert_eq!(transaction.occurred_at.to_string(), "2026-12-04T03:30:00Z");
 
     let audits = audits(transaction.id).await?;
@@ -102,6 +108,13 @@ async fn a_transaction_needs_a_positive_amount_and_the_users_own_account(app: Ap
         .form(form(&foreign_id, &[("amount", "0")]))
         .await
         .assert_invalid(&["financial_account_id", "amount"]);
+    let (owner, account) = user_with_account().await?;
+    let account_id = account.id.to_string();
+    app.post("/transactions")
+        .acting_as(&owner)
+        .form(form(&account_id, &[("amount", "1000000000000000")]))
+        .await
+        .assert_invalid(&["amount"]);
 
     assert_eq!(Transaction::query().count().await?, 0);
 
@@ -190,11 +203,11 @@ async fn moving_to_another_account_takes_its_currency(app: Application) -> larav
     let transaction = create!(Transaction::factory() { user: &user, financial_account: &account }).await?;
     let dollars_id = dollars.id.to_string();
 
-    app.put(format!("/transactions/{}", transaction.id))
+    app.put(format!("/transactions/{}?page=2&kind=expense", transaction.id))
         .acting_as(&user)
         .form(form(&dollars_id, &[]))
         .await
-        .assert_redirect_to("/transactions");
+        .assert_redirect_to("/transactions?page=2&kind=expense");
 
     let updated = Transaction::find_or_fail(transaction.id).await?;
     assert_eq!(updated.financial_account_id, dollars.id);
@@ -288,7 +301,7 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
         .has_count("transactions.data", 1)
         .equals("transactions.data.0.description", "Gaji Desember");
 
-    // 2026-11-30T18:00Z is already 1 December in WIB...
+    // 2026-11-30T18:00Z is already 1 December in WIB.
     app.get("/transactions?from=2026-12-01&to=2026-12-01")
         .acting_as(&user)
         .await
@@ -340,6 +353,335 @@ async fn a_transfer_can_land_in_another_own_account(app: Application) -> laravel
     Ok(())
 }
 
+async fn rupiah_to_dollar(rated_on: &str, rate: &str) -> laravel::Result<ExchangeRate> {
+    create!(ExchangeRate {
+        base: "IDR",
+        quote: "USD",
+        rate: rate.parse::<Decimal>().unwrap(),
+        rated_on: rated_on.parse::<Date>().unwrap(),
+    })
+    .await
+}
+
+fn published() -> serde_json::Value {
+    json!({ "IDR": "Indonesian Rupiah", "JPY": "Japanese Yen", "USD": "United States Dollar" })
+}
+
+async fn user_with_rupiah_and_dollars() -> laravel::Result<(User, FinancialAccount, FinancialAccount)> {
+    let (user, account) = user_with_account().await?;
+    let dollars = create!(FinancialAccount::factory() { user: &user, currency: "USD" }).await?;
+    Ok((user, account, dollars))
+}
+
+#[laravel::test]
+async fn a_transfer_to_another_currency_converts_at_that_days_rate(app: Application) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    // Stored for the day before; a later day's rate must not be used.
+    rupiah_to_dollar("2026-12-03", "0.0000625").await?;
+    rupiah_to_dollar("2026-12-05", "0.0001").await?;
+    let http = client::fake();
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[
+                ("kind", "transfer"),
+                ("transfer_account_id", &dollars_id),
+                ("amount", "1600000"),
+            ],
+        ))
+        .await
+        .assert_redirect_to("/transactions");
+
+    http.assert_sent_count(0);
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.currency, account.currency);
+    assert_eq!(transaction.transfer_amount, Some("100".parse()?));
+    let balances = app::actions::financial_accounts::calculate_account_balances(&user).await?;
+    let landed = balances.iter().find(|balance| balance.id == dollars.id).unwrap();
+    assert_eq!(landed.calculated, dollars.opening_balance + "100".parse::<Decimal>()?);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_missing_or_stale_rate_is_fetched_for_that_day(app: Application) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    let transfer = form(
+        &account_id,
+        &[
+            ("kind", "transfer"),
+            ("transfer_account_id", &dollars_id),
+            ("amount", "1600000"),
+        ],
+    );
+    // Too old to stand in for 4 December.
+    rupiah_to_dollar("2026-11-01", "0.0001").await?;
+
+    let http = client::fake()
+        .with("rates.test/v1/currencies", published())
+        .with("rates.test/v1/2026-12-04?base=IDR&symbols=USD", 404);
+    for _ in 0..2 {
+        app.post("/transactions")
+            .acting_as(&user)
+            .form(transfer.clone())
+            .await
+            .assert_invalid(&["transfer_account_id"]);
+    }
+    // The failure is remembered, so the second save doesn't ask again during the outage.
+    http.assert_sent_count(2);
+    drop(http);
+    cache::forget(UNAVAILABLE_KEY).await?;
+
+    let http = client::fake().with(
+        "rates.test/v1/2026-12-04?base=IDR&symbols=USD",
+        json!({ "date": "2026-12-04", "rates": { "USD": 0.0000625 } }),
+    );
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(transfer)
+        .await
+        .assert_redirect_to("/transactions");
+
+    http.assert_sent_count(1);
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(transaction.transfer_amount, Some("100".parse()?));
+    app.assert_database_count("exchange_rates", 2).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_unpublished_currency_is_refused_without_asking_for_its_rate(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let dong = create!(FinancialAccount::factory() { user: &user, currency: "VND" }).await?;
+    let (account_id, dong_id) = (account.id.to_string(), dong.id.to_string());
+    let http = client::fake().with("rates.test/v1/currencies", published());
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[("kind", "transfer"), ("transfer_account_id", &dong_id)],
+        ))
+        .await
+        .assert_invalid(&["transfer_account_id"]);
+
+    http.assert_sent_count(1);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn rate_lookups_are_limited_per_person(app: Application) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    // Answers with a day too old to use, so every save looks the rate up again.
+    let http = client::fake().with("rates.test/v1/currencies", published()).with(
+        "rates.test/v1/2026-12-04?base=IDR&symbols=USD",
+        json!({ "date": "2020-01-01", "rates": { "USD": 0.0001 } }),
+    );
+
+    for _ in 0..31 {
+        app.post("/transactions")
+            .acting_as(&user)
+            .form(form(
+                &account_id,
+                &[("kind", "transfer"), ("transfer_account_id", &dollars_id)],
+            ))
+            .await
+            .assert_invalid(&["transfer_account_id"]);
+    }
+
+    // The currency list once, then 30 lookups; the 31st is refused without a request.
+    http.assert_sent_count(31);
+
+    Ok(())
+}
+
+fn without_rates_api() -> Application {
+    app::testing::configure().with_env("CURRENCY_RATE_API", "").create()
+}
+
+#[laravel::test(app = without_rates_api)]
+async fn without_a_rates_api_transfers_must_share_a_currency(app: Application) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    let http = client::fake();
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[("kind", "transfer"), ("transfer_account_id", &dollars_id)],
+        ))
+        .await
+        .assert_invalid(&["transfer_account_id"]);
+
+    http.assert_sent_count(0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_demo_only_converts_at_stored_rates(app: Application) -> laravel::Result<()> {
+    let demo = create!(User::factory() { email: "demo@example.com" }).await?;
+    let account = create!(FinancialAccount::factory() { user: &demo, currency: "IDR" }).await?;
+    let dollars = create!(FinancialAccount::factory() { user: &demo, currency: "USD" }).await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    let transfer = form(
+        &account_id,
+        &[
+            ("kind", "transfer"),
+            ("transfer_account_id", &dollars_id),
+            ("amount", "1600000"),
+        ],
+    );
+    let http = client::fake();
+
+    app.post("/transactions")
+        .acting_as(&demo)
+        .form(transfer.clone())
+        .await
+        .assert_invalid(&["transfer_account_id"]);
+    http.assert_sent_count(0);
+
+    rupiah_to_dollar("2026-12-03", "0.0000625").await?;
+    app.post("/transactions")
+        .acting_as(&demo)
+        .form(transfer)
+        .await
+        .assert_redirect_to("/transactions");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_converted_amount_must_be_neither_nothing_nor_too_large(app: Application) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    let rupiah = create!(FinancialAccount::factory() { user: &user, currency: "IDR" }).await?;
+    let rupiah_id = rupiah.id.to_string();
+    rupiah_to_dollar("2026-12-03", "0.0000625").await?;
+    create!(ExchangeRate {
+        base: "USD",
+        quote: "IDR",
+        rate: "16000".parse::<Decimal>()?,
+        rated_on: "2026-12-03".parse::<Date>()?,
+    })
+    .await?;
+
+    for (from, to, amount) in [
+        (&account_id, &dollars_id, "50"),
+        (&dollars_id, &rupiah_id, "9000000000000"),
+    ] {
+        app.post("/transactions")
+            .acting_as(&user)
+            .form(form(
+                from,
+                &[("kind", "transfer"), ("transfer_account_id", to), ("amount", amount)],
+            ))
+            .await
+            .assert_invalid(&["amount"]);
+    }
+    assert!(
+        Transaction::first_where(Transaction::user_id.eq(user.id))
+            .await?
+            .is_none()
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn whole_unit_currencies_round_to_whole_units(app: Application) -> laravel::Result<()> {
+    let (user, account) = user_with_account().await?;
+    let yen = create!(FinancialAccount::factory() { user: &user, currency: "JPY" }).await?;
+    let (account_id, yen_id) = (account.id.to_string(), yen.id.to_string());
+    create!(ExchangeRate {
+        base: "IDR",
+        quote: "JPY",
+        rate: "0.0087496".parse::<Decimal>()?,
+        rated_on: "2026-12-04".parse::<Date>()?,
+    })
+    .await?;
+
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[
+                ("kind", "transfer"),
+                ("transfer_account_id", &yen_id),
+                ("amount", "1000000"),
+            ],
+        ))
+        .await
+        .assert_redirect_to("/transactions");
+
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    assert_eq!(
+        transaction.transfer_amount.map(|amount| amount.to_string()),
+        Some("8750.00".into())
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn editing_a_transfer_keeps_its_converted_amount_unless_the_money_changes(
+    app: Application,
+) -> laravel::Result<()> {
+    let (user, account, dollars) = user_with_rupiah_and_dollars().await?;
+    let (account_id, dollars_id) = (account.id.to_string(), dollars.id.to_string());
+    rupiah_to_dollar("2026-12-03", "0.0000625").await?;
+    let fields = [
+        ("kind", "transfer"),
+        ("transfer_account_id", dollars_id.as_str()),
+        ("amount", "1600000"),
+    ];
+    app.post("/transactions")
+        .acting_as(&user)
+        .form(form(&account_id, &fields))
+        .await
+        .assert_redirect_to("/transactions");
+    let transaction = Transaction::first_where(Transaction::user_id.eq(user.id))
+        .await?
+        .unwrap();
+    // A newer rate for the same day arrives after the transfer was recorded.
+    rupiah_to_dollar("2026-12-04", "0.0001").await?;
+
+    app.put(format!("/transactions/{}", transaction.id))
+        .acting_as(&user)
+        .form(form(
+            &account_id,
+            &[fields[0], fields[1], fields[2], ("description", "Savings top-up")],
+        ))
+        .await
+        .assert_redirect_to("/transactions");
+    let kept = Transaction::find_or_fail(transaction.id).await?;
+    assert_eq!(kept.transfer_amount, Some("100".parse()?));
+
+    app.put(format!("/transactions/{}", transaction.id))
+        .acting_as(&user)
+        .form(form(&account_id, &[fields[0], fields[1], ("amount", "3200000")]))
+        .await
+        .assert_redirect_to("/transactions");
+    let repriced = Transaction::find_or_fail(transaction.id).await?;
+    assert_eq!(repriced.transfer_amount, Some("320".parse()?));
+
+    Ok(())
+}
+
 #[laravel::test]
 async fn only_transfers_keep_a_destination_account(app: Application) -> laravel::Result<()> {
     let (user, account) = user_with_account().await?;
@@ -363,12 +705,11 @@ async fn only_transfers_keep_a_destination_account(app: Application) -> laravel:
 #[laravel::test]
 async fn a_transfer_rejects_a_bad_destination(app: Application) -> laravel::Result<()> {
     let (user, account) = user_with_account().await?;
-    let dollars = create!(FinancialAccount::factory() { user: &user, currency: "USD" }).await?;
     let stranger = User::factory().create().await?;
     let theirs = create!(FinancialAccount::factory() { user: &stranger }).await?;
     let account_id = account.id.to_string();
 
-    for destination in [account.id, dollars.id, theirs.id] {
+    for destination in [account.id, theirs.id] {
         let destination = destination.to_string();
         app.post("/transactions")
             .acting_as(&user)

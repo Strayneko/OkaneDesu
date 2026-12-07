@@ -17,7 +17,7 @@ pub struct AccountBalance {
     pub confirmed_at: Option<Timestamp>,
 }
 
-/// Calculated balance = opening balance + every transaction's net amount, skipping reversed ones (phase-0 §4)...
+/// Calculated balance = opening balance + every transaction's net amount, skipping reversed ones.
 pub async fn calculate_account_balances(user: &User) -> laravel::Result<Vec<AccountBalance>> {
     let accounts = FinancialAccount::query()
         .filter(FinancialAccount::user_id.eq(user.id))
@@ -37,7 +37,10 @@ pub async fn calculate_account_balances(user: &User) -> laravel::Result<Vec<Acco
         .collect();
     let received = counted(user)
         .filter(col("type").eq(TransactionType::Transfer) & col("transfer_account_id").is_not_null())
-        .select(("transfer_account_id", db::raw!("sum(amount)").alias("received")))
+        .select((
+            "transfer_account_id",
+            db::raw!("sum(coalesce(transfer_amount, amount))").alias("received"),
+        ))
         .group_by(["transfer_account_id"])
         .get::<(u64, Decimal)>()
         .await?;

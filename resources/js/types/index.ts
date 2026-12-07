@@ -62,6 +62,8 @@ export interface Transaction {
     id: string;
     financial_account_id: number;
     transfer_account_id: number | null;
+    /** What lands in the destination, in its currency, when the two accounts differ */
+    transfer_amount: string | null;
     category_id: number | null;
     category_source: 'rule' | 'manual' | null;
     kind: TransactionType;
