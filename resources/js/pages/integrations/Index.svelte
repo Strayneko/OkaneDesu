@@ -115,11 +115,11 @@
     <PageHeader guide="integrations" title={t('integrations.title')} description={t('integrations.description')}>
         {#snippet actions()}
             {#if isDemo}
-                <Button variant={integrations.length ? 'outline' : 'default'} disabled>
+                <Button variant={integrations.length ? 'outline' : 'default'} disabled data-tour="integrations.connect">
                     <Plus />{integrations.length ? t('integrations.connect_another') : t('common.connect_gmail')}
                 </Button>
             {:else if google_configured}
-                <a href="/integrations/gmail/connect" class={buttonVariants({ variant: integrations.length ? 'outline' : 'default' })}>
+                <a href="/integrations/gmail/connect" class={buttonVariants({ variant: integrations.length ? 'outline' : 'default' })} data-tour="integrations.connect">
                     <Plus />{integrations.length ? t('integrations.connect_another') : t('common.connect_gmail')}
                 </a>
             {/if}
@@ -174,6 +174,7 @@
                                     size="sm"
                                     disabled={isDemo}
                                     onclick={() => router.post(`/integrations/${integration.id}/sync-runs`, {}, { preserveScroll: true })}
+                                    data-tour="integrations.sync"
                                 >
                                     <RefreshCw />{t('integrations.sync_now')}
                                 </Button>
@@ -182,10 +183,10 @@
                             {:else}
                                 <a href="/integrations/gmail/connect" class={buttonVariants({ size: 'sm' })}>{t('integrations.reconnect')}</a>
                             {/if}
-                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => editPeriod(integration)}>
+                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => editPeriod(integration)} data-tour="integrations.period">
                                 <CalendarClock />{t('integrations.import_period')}
                             </Button>
-                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => editBanks(integration)}>
+                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => editBanks(integration)} data-tour="integrations.banks">
                                 <Landmark />{t('integrations.banks')}
                             </Button>
                             <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => (disconnecting = integration)}>{t('integrations.disconnect')}</Button>

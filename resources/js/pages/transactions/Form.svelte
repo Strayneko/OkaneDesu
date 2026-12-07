@@ -67,7 +67,7 @@
         </Form>
 
         {#if audits.length}
-            <Panel title={t('transaction_form.history')}>
+            <Panel title={t('transaction_form.history')} data-tour="transaction_form.history">
                 <ol class="flex flex-col gap-4 border-l pl-4">
                     {#each audits as audit (audit.id)}
                         <li class="relative flex flex-col gap-1.5">

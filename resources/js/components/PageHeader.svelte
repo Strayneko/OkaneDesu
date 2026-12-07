@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
-    import PageGuide, { type GuideKey } from '@/components/PageGuide.svelte';
+    import PageGuide from '@/components/PageGuide.svelte';
+    import type { GuideKey } from '@/lib/tour.svelte';
 
     interface Props {
         title: string;

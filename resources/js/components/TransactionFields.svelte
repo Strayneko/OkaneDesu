@@ -36,7 +36,7 @@
     ];
 </script>
 
-    <fieldset class="flex flex-col gap-4">
+    <fieldset class="flex flex-col gap-4" data-tour="transaction_form.type">
         <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.amount_legend')}</legend>
         <div class="grid gap-1.5">
             <span id="kind-label" class="text-sm font-medium">{t('transaction_fields.type')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></span>
@@ -72,7 +72,7 @@
         </div>
     </fieldset>
 
-    <fieldset class="flex flex-col gap-4">
+    <fieldset class="flex flex-col gap-4" data-tour="transaction_form.category">
         <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.details_legend')}</legend>
         <Field id="description" label={t('transaction_fields.description')} required error={errors.description}>
             <Textarea id="description" name="description" rows={2} value={values.description ?? ''} required />
@@ -93,7 +93,7 @@
         </div>
     </fieldset>
 
-    <fieldset class="flex flex-col gap-4">
+    <fieldset class="flex flex-col gap-4" data-tour="transaction_form.account">
         <legend class="mb-4 text-[15px] font-medium">{t('transaction_fields.when_legend')}</legend>
         <div class="grid gap-4 sm:grid-cols-2">
             <Field id="financial_account_id" label={t('common.account')} required error={errors.financial_account_id}>

@@ -105,6 +105,7 @@
                 <!-- The checkbox is the keyboard path; clicking anywhere on the card is a shortcut for it. -->
                 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
                 <li
+                    data-tour="email_review.cause"
                     class={[
                         'flex cursor-pointer flex-col gap-4 rounded-xl border bg-card p-5 transition-colors duration-150 md:flex-row md:items-start',
                         isSelected ? 'border-primary ring-1 ring-primary' : 'hover:border-foreground/20',
@@ -147,9 +148,9 @@
                         >
                             <ExternalLink />{t('email_review.open_gmail')}
                         </a>
-                        <Button variant="outline" size="sm" onclick={() => (manual = email)}><PenLine />{t('email_review.manual')}</Button>
-                        <Button variant="outline" size="sm" disabled={isDemo} onclick={() => post(email, 'reprocessings')}><RotateCw />{t('email_review.reprocess')}</Button>
-                        <Button variant="ghost" size="sm" onclick={() => post(email, 'dismissals')}>{t('email_review.dismiss')}</Button>
+                        <Button variant="outline" size="sm" onclick={() => (manual = email)} data-tour="email_review.manual"><PenLine />{t('email_review.manual')}</Button>
+                        <Button variant="outline" size="sm" disabled={isDemo} onclick={() => post(email, 'reprocessings')} data-tour="email_review.fix"><RotateCw />{t('email_review.reprocess')}</Button>
+                        <Button variant="ghost" size="sm" onclick={() => post(email, 'dismissals')} data-tour="email_review.dismiss">{t('email_review.dismiss')}</Button>
                     </div>
                 </li>
             {/each}

@@ -38,7 +38,7 @@
         class="flex max-w-2xl flex-col gap-8 rounded-xl border bg-card p-5 sm:p-6"
     >
         {#snippet children({ errors, processing })}
-            <fieldset class="flex flex-col gap-4">
+            <fieldset class="flex flex-col gap-4" data-tour="account_form.name">
                 <legend class="mb-4 text-[15px] font-medium">{t('account_form.account_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <Field id="name" label={t('common.name')} required hint={t('account_form.name_hint')} error={errors.name}>
@@ -56,7 +56,7 @@
                 </div>
             </fieldset>
 
-            <fieldset class="flex flex-col gap-4">
+            <fieldset class="flex flex-col gap-4" data-tour="account_form.matching">
                 <legend class="mb-1 text-[15px] font-medium">{t('account_form.matching_legend')}</legend>
                 <p class="mb-3 text-sm text-subtle">{t('account_form.matching_body')}</p>
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -75,7 +75,7 @@
                 </div>
             </fieldset>
 
-            <fieldset class="flex flex-col gap-4">
+            <fieldset class="flex flex-col gap-4" data-tour="account_form.balances">
                 <legend class="mb-4 text-[15px] font-medium">{t('account_form.balances_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-3">
                     <Field id="currency" label={t('account_form.currency')} required error={errors.currency}>

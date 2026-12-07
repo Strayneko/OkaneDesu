@@ -56,7 +56,7 @@
     <div class="flex flex-col gap-8">
         <PageHeader guide="budgets" title={t('budgets.title')} description={t('budgets.description')}>
             {#snippet actions()}
-                <Link href="/budgets/create" class={buttonVariants()}><Plus />{t('budgets.new')}</Link>
+                <Link href="/budgets/create" class={buttonVariants()} data-tour="budgets.add"><Plus />{t('budgets.new')}</Link>
             {/snippet}
         </PageHeader>
 
@@ -102,7 +102,7 @@
                 <ul class="-mx-5 -mb-5 divide-y border-t">
                     {#each budget.lines as line (line.category_id)}
                         {@const cat = category.get(line.category_id)}
-                        <li class="flex flex-col gap-2 px-5 py-3">
+                        <li class="flex flex-col gap-2 px-5 py-3" data-tour="budgets.progress">
                             <div class="flex items-baseline justify-between gap-4 text-sm">
                                 <span class="flex min-w-0 items-center gap-2">
                                     <span class="size-2 shrink-0 rounded-full bg-muted-foreground" style:background-color={cat?.color}></span>

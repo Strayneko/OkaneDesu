@@ -10,12 +10,14 @@
         class?: string;
         actions?: Snippet;
         children: Snippet;
+        /** Lets the tour highlight this panel */
+        'data-tour'?: string;
     }
 
-    let { title, description, flush = false, class: className, actions, children }: Props = $props();
+    let { title, description, flush = false, class: className, actions, children, 'data-tour': tourTarget }: Props = $props();
 </script>
 
-<section class={cn('flex min-w-0 flex-col rounded-xl border bg-card', !flush && 'gap-4 p-5', className)}>
+<section class={cn('flex min-w-0 flex-col rounded-xl border bg-card', !flush && 'gap-4 p-5', className)} data-tour={tourTarget}>
     {#if title || actions}
         <div class={cn('flex items-start justify-between gap-4', flush && 'px-5 pt-5 pb-4')}>
             <div class="flex min-w-0 flex-col gap-0.5">

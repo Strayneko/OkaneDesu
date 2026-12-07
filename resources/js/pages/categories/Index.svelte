@@ -36,7 +36,7 @@
 <AppLayout>
     <PageHeader guide="categories" title={t('categories.title')} description={t('categories.description')}>
         {#snippet actions()}
-            <Button onclick={() => (editing = 'new')}><Plus />{t('categories.new')}</Button>
+            <Button onclick={() => (editing = 'new')} data-tour="categories.add"><Plus />{t('categories.new')}</Button>
         {/snippet}
     </PageHeader>
 
@@ -45,18 +45,18 @@
     <div class="grid items-start gap-6 lg:grid-cols-2">
         {#each kinds as kind (kind)}
             {@const rows = categories.filter((category) => category.kind === kind)}
-            <Panel title={t(`categories.groups.${kind}.title`)} description={t(`categories.groups.${kind}.description`)} flush>
+            <Panel title={t(`categories.groups.${kind}.title`)} description={t(`categories.groups.${kind}.description`)} flush data-tour="categories.groups">
                 {#if rows.length}
                     <ul class="border-t">
                         {#each rows as category (category.id)}
                             <li class="group flex h-11 items-center gap-3 border-b px-5 last:border-b-0">
                                 <span class="size-2.5 shrink-0 rounded-full" style:background-color={category.color ?? 'var(--chart-4)'}></span>
                                 <span class="min-w-0 flex-1 truncate text-sm">{category.name}</span>
-                                <div class="flex gap-0.5 opacity-100 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                                <div class="flex gap-0.5 opacity-100 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:group-has-[[data-tour-active]]:opacity-100">
                                     <Button variant="ghost" size="icon-sm" aria-label={t('categories.edit', { name: category.name })} onclick={() => (editing = category)}>
                                         <Pencil />
                                     </Button>
-                                    <Button variant="ghost" size="icon-sm" aria-label={t('categories.delete', { name: category.name })} onclick={() => (deleting = category)}>
+                                    <Button variant="ghost" size="icon-sm" aria-label={t('categories.delete', { name: category.name })} onclick={() => (deleting = category)} data-tour="categories.delete">
                                         <Trash />
                                     </Button>
                                 </div>

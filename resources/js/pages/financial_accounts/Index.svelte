@@ -65,7 +65,7 @@
         </div>
 
         {#if balance}
-            <div class="flex flex-col gap-1.5">
+            <div class="flex flex-col gap-1.5" data-tour="accounts.balance">
                 <Money amount={balance.calculated} currency={account.currency} class="text-2xl font-medium" />
                 {#if gap === null}
                     <p class="text-xs text-muted-foreground">{t('accounts.check_missing')}</p>
@@ -88,7 +88,7 @@
         <div class="relative -mx-2 -mb-2 flex gap-1 border-t pt-3">
             <Link href={`/financial-accounts/${account.id}/edit`} class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('common.edit')}</Link>
             {#if !account.archived_at}
-                <Button variant="ghost" size="sm" class="text-subtle" onclick={() => (archiving = account)}>{t('accounts.archive')}</Button>
+                <Button variant="ghost" size="sm" class="text-subtle" onclick={() => (archiving = account)} data-tour="accounts.archive">{t('accounts.archive')}</Button>
             {/if}
         </div>
     </article>
@@ -97,7 +97,7 @@
 <AppLayout>
     <PageHeader guide="accounts" title={t('accounts.title')} description={t('accounts.description')}>
         {#snippet actions()}
-            <Link href="/financial-accounts/create" class={buttonVariants()}><Plus />{t('accounts.new')}</Link>
+            <Link href="/financial-accounts/create" class={buttonVariants()} data-tour="accounts.add"><Plus />{t('accounts.new')}</Link>
         {/snippet}
     </PageHeader>
 

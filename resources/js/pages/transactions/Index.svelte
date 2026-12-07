@@ -96,7 +96,7 @@
             : undefined}
     >
         {#snippet actions()}
-            <Link href="/transactions/create" class={buttonVariants()}><Plus />{t('common.new_transaction')}</Link>
+            <Link href="/transactions/create" class={buttonVariants()} data-tour="transactions.add"><Plus />{t('common.new_transaction')}</Link>
         {/snippet}
     </PageHeader>
 
@@ -107,7 +107,7 @@
         options={{ preserveState: true, preserveScroll: true, replace: true }}
         class="flex flex-col gap-3 rounded-xl border bg-card p-3"
     >
-        <div class="flex flex-col gap-3 lg:flex-row">
+        <div class="flex flex-col gap-3 lg:flex-row" data-tour="transactions.search">
             <div class="relative flex-1">
                 <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -184,6 +184,7 @@
                             {@const category = transaction.category_id ? categoryById.get(transaction.category_id) : undefined}
                             <li class="border-b last:border-b-0">
                                 <Link
+                                    data-tour="transactions.edit transactions.edges"
                                     href={`/transactions/${transaction.id}/edit${listQuery}`}
                                     class={[
                                         'group grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 transition-colors duration-150 outline-none hover:bg-muted/60 focus-visible:bg-muted/60 md:grid-cols-[3rem_minmax(0,1fr)_11rem_6rem_10rem] md:gap-x-4 md:px-5',

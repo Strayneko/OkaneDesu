@@ -105,8 +105,8 @@
     },
     "tutorial": {
         "step": "Langkah {current} dari {total}",
-        "open_page": "Buka halaman ini",
         "back": "Kembali",
+        "skip": "Lewati tur",
         "next": "Lanjut",
         "finish": "Selesai",
         "steps": {
@@ -141,9 +141,7 @@
         }
     },
     "guide": {
-        "open": "Cara kerjanya",
-        "title": "Tentang {page}",
-        "done": "Mengerti"
+        "open": "Cara kerjanya"
     },
     "guides": {
         "transactions": {

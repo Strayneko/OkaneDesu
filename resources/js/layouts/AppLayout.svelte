@@ -16,11 +16,12 @@
     import RefreshCw from '@lucide/svelte/icons/refresh-cw';
     import Settings from '@lucide/svelte/icons/settings';
     import Tags from '@lucide/svelte/icons/tags';
-    import type { Snippet } from 'svelte';
+    import { onMount, type Snippet } from 'svelte';
     import Logo from '@/components/Logo.svelte';
     import Notice from '@/components/Notice.svelte';
     import PageSkeleton from '@/components/PageSkeleton.svelte';
-    import TutorialDialog from '@/components/TutorialDialog.svelte';
+    import TourOverlay from '@/components/TourOverlay.svelte';
+    import { startAppTour, startTourIfNew } from '@/lib/tour.svelte';
     import * as DropdownMenu from '@/components/ui/dropdown-menu';
     import * as Sidebar from '@/components/ui/sidebar';
     import type { SharedProps } from '@/types';
@@ -57,8 +58,7 @@
     const user = $derived(shared.auth.user);
     const path = $derived(page.url.split('?')[0]);
 
-    const TUTORIAL_SEEN = 'tutorial-seen';
-    let tutorialOpen = $state(typeof localStorage !== 'undefined' && !localStorage.getItem(TUTORIAL_SEEN));
+    onMount(() => user && startTourIfNew(user, shared.is_demo));
 
     let dark = $state(typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
 
@@ -71,11 +71,6 @@
     function switchLanguage() {
         localStorage.setItem('lang', LANGUAGE === 'id' ? 'en' : 'id');
         location.reload();
-    }
-
-    function closeTutorial() {
-        tutorialOpen = false;
-        localStorage.setItem(TUTORIAL_SEEN, '1');
     }
 </script>
 
@@ -98,7 +93,7 @@
                                     class="h-8 gap-2.5 px-2 text-subtle transition-colors duration-150 hover:text-foreground data-active:text-foreground data-active:shadow-[inset_0_0_0_1px_var(--sidebar-border)] [&_svg]:text-muted-foreground data-active:[&_svg]:text-stamp"
                                 >
                                     {#snippet child({ props })}
-                                        <Link href={item.href} {...props}>
+                                        <Link href={item.href} {...props} data-tour={`nav:${item.href}`}>
                                             <item.icon />
                                             <span>{item.title}</span>
                                         </Link>
@@ -121,7 +116,7 @@
                 <Sidebar.Menu>
                     <Sidebar.MenuItem>
                         <Sidebar.MenuButton
-                            onclick={() => (tutorialOpen = true)}
+                            onclick={startAppTour}
                             class="h-8 gap-2.5 px-2 text-subtle transition-colors duration-150 hover:text-foreground [&_svg]:text-muted-foreground"
                         >
                             <CircleHelp />
@@ -181,4 +176,4 @@
     </Sidebar.Inset>
 </Sidebar.Provider>
 
-<TutorialDialog open={tutorialOpen} onClose={closeTutorial} />
+<TourOverlay />

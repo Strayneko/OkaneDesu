@@ -22,7 +22,7 @@
         {#if shared.is_demo}
             <Notice tone="warning">{t('settings.demo')}</Notice>
         {/if}
-        <Panel title={t('settings.profile.title')} description={t('settings.profile.description', { email: user?.email ?? '' })}>
+        <Panel title={t('settings.profile.title')} description={t('settings.profile.description', { email: user?.email ?? '' })} data-tour="settings.name">
             <Form action="/settings/profile" method="put">
                 {#snippet children({ errors, processing })}
                     <fieldset disabled={shared.is_demo} class="flex flex-col gap-4">
@@ -37,7 +37,7 @@
             </Form>
         </Panel>
 
-        <Panel title={t('settings.password.title')} description={t('settings.password.description')}>
+        <Panel title={t('settings.password.title')} description={t('settings.password.description')} data-tour="settings.password">
             <Form action="/settings/password" method="put" resetOnSuccess>
                 {#snippet children({ errors, processing })}
                     <fieldset disabled={shared.is_demo} class="flex flex-col gap-4">

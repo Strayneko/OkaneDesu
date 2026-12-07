@@ -65,7 +65,7 @@
 
     <Form action={budget ? `/budgets/${budget.id}` : '/budgets'} method={budget ? 'put' : 'post'} class="flex max-w-2xl flex-col gap-8 rounded-xl border bg-card p-5 sm:p-6">
         {#snippet children({ errors, processing })}
-            <fieldset class="flex flex-col gap-4">
+            <fieldset class="flex flex-col gap-4" data-tour="budget_form.period">
                 <legend class="mb-4 text-[15px] font-medium">{t('budget_form.budget_legend')}</legend>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <Field id="name" label={t('common.name')} required error={errors.name}>
@@ -93,7 +93,7 @@
                 </div>
             </fieldset>
 
-            <fieldset class="flex flex-col gap-4">
+            <fieldset class="flex flex-col gap-4" data-tour="budget_form.limits">
                 <legend class="mb-4 text-[15px] font-medium">{t('budget_form.limits_legend')}<span class="ml-0.5 text-muted-foreground" aria-hidden="true">*</span></legend>
                 {#if errors.limits}<Notice tone="negative">{errors.limits}</Notice>{/if}
                 {#if categories.length === 0}

@@ -105,8 +105,8 @@
     },
     "tutorial": {
         "step": "Step {current} of {total}",
-        "open_page": "Open this page",
         "back": "Back",
+        "skip": "Skip tour",
         "next": "Next",
         "finish": "Finish",
         "steps": {
@@ -141,9 +141,7 @@
         }
     },
     "guide": {
-        "open": "How it works",
-        "title": "About {page}",
-        "done": "Got it"
+        "open": "How it works"
     },
     "guides": {
         "transactions": {

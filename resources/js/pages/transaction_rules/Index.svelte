@@ -149,7 +149,7 @@
         description={t('rules.description')}
     >
         {#snippet actions()}
-            <Button onclick={() => open('new')}><Plus />{t('rules.new')}</Button>
+            <Button onclick={() => open('new')} data-tour="rules.add"><Plus />{t('rules.new')}</Button>
         {/snippet}
     </PageHeader>
 
@@ -159,7 +159,7 @@
                 {@const category = categoryById.get(rule.category_id)}
                 {@const name = category?.name ?? t('rules.missing_category')}
                 <li class="group flex min-h-14 items-center gap-4 border-b px-5 py-3 last:border-b-0">
-                    <span class="w-10 shrink-0 font-mono text-xs text-muted-foreground tabular-nums" title={t('common.priority')}>{rule.priority}</span>
+                    <span class="w-10 shrink-0 font-mono text-xs text-muted-foreground tabular-nums" title={t('common.priority')} data-tour="rules.priority">{rule.priority}</span>
                     <div class={['flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4', !rule.active && 'opacity-50']}>
                         <p class="min-w-0 flex-1 text-sm leading-6 text-subtle">
                             {@render sentence(rule.condition_groups, 'bg-muted')}
@@ -176,7 +176,7 @@
                         {#if rule.transaction_type}<Tag>{t(`rules.type_only.${rule.transaction_type}`)}</Tag>{/if}
                         {#if rule.set_type}<Tag>{t(`rules.type_set.${rule.set_type}`)}</Tag>{/if}
                         {#if !rule.active}<Tag tone="warning">{t('rules.paused')}</Tag>{/if}
-                        <div class="flex gap-0.5 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                        <div class="flex gap-0.5 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:group-has-[[data-tour-active]]:opacity-100">
                             <Button variant="ghost" size="icon-sm" aria-label={t('rules.edit')} onclick={() => open(rule)}><Pencil /></Button>
                             <Button variant="ghost" size="icon-sm" aria-label={t('rules.delete')} onclick={() => (deleting = rule)}><Trash /></Button>
                         </div>

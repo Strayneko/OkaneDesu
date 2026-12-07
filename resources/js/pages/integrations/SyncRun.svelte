@@ -49,7 +49,7 @@
         <Notice tone="negative">{run.error}</Notice>
     {/if}
 
-    <Panel title={t('sync_run.emails_title')} description={t('sync_run.emails_description', { count: emails.length })} flush>
+    <Panel title={t('sync_run.emails_title')} description={t('sync_run.emails_description', { count: emails.length })} flush data-tour="sync_run.emails">
         {#snippet actions()}
             <Tag tone={runTone[run.status]} dot live={run.status === 'running'}>{t(`enums.run_status.${run.status}`)}</Tag>
         {/snippet}
