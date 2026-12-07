@@ -1,28 +1,16 @@
-use std::collections::HashMap;
-
 use laravel::db::{self, col};
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
-use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::Serialize;
 
+use crate::actions::financial_accounts::calculate_account_balances;
 use crate::actions::transactions::{
     PeriodKind, TIMEZONE, list_report_periods, resolve_custom_period, resolve_report_period, sum_expenses_by_day,
 };
-use crate::models::{Category, FinancialAccount, Integration, Transaction, TransactionStatus, TransactionType, User};
-
-#[derive(Serialize)]
-struct AccountBalance {
-    id: u64,
-    name: String,
-    currency: String,
-    calculated: Decimal,
-    confirmed: Option<Decimal>,
-    confirmed_at: Option<Timestamp>,
-}
+use crate::models::{Category, Integration, Transaction, TransactionStatus, User};
 
 #[derive(db::FromRow, Serialize)]
 struct PeriodTotals {
@@ -63,7 +51,7 @@ pub async fn show(
     let periods = list_report_periods(&user, period.kind).await?;
     let (from, until) = (period.from, period.until);
 
-    let balances = balances(&user).await?;
+    let balances = calculate_account_balances(&user).await?;
     let daily = sum_expenses_by_day(&user, &period).await?;
     let totals = counted(&user)
         .filter(col("occurred_at").ge(from) & col("occurred_at").lt(until))
@@ -109,47 +97,6 @@ pub async fn show(
         "Dashboard",
         props! { period, periods, today => laravel::now().in_tz(TIMEZONE)?.date(), daily, balances, totals, spending, recent, categories, integrations },
     ))
-}
-
-/// Calculated balance = opening balance + every transaction's net amount, skipping reversed ones (phase-0 §4)...
-async fn balances(user: &User) -> laravel::Result<Vec<AccountBalance>> {
-    let accounts = FinancialAccount::query()
-        .filter(FinancialAccount::user_id.eq(user.id))
-        .filter(FinancialAccount::archived_at.is_null())
-        .order_by(FinancialAccount::name)
-        .get()
-        .await?;
-    let mut nets: HashMap<u64, Decimal> = counted(user)
-        .select((
-            "financial_account_id",
-            db::raw!("sum(case when type = 'income' then amount - fee else -(amount + fee) end)").alias("net"),
-        ))
-        .group_by(["financial_account_id"])
-        .get::<(u64, Decimal)>()
-        .await?
-        .into_iter()
-        .collect();
-    let received = counted(user)
-        .filter(col("type").eq(TransactionType::Transfer) & col("transfer_account_id").is_not_null())
-        .select(("transfer_account_id", db::raw!("sum(amount)").alias("received")))
-        .group_by(["transfer_account_id"])
-        .get::<(u64, Decimal)>()
-        .await?;
-    for (account_id, amount) in received {
-        *nets.entry(account_id).or_default() += amount;
-    }
-
-    Ok(accounts
-        .into_iter()
-        .map(|account| AccountBalance {
-            calculated: account.opening_balance + nets.get(&account.id).cloned().unwrap_or_default(),
-            id: account.id,
-            name: account.name,
-            currency: account.currency,
-            confirmed: account.confirmed_balance,
-            confirmed_at: account.confirmed_balance_at,
-        })
-        .collect())
 }
 
 /// The user's transactions that count towards totals: reversed ones are cancelled out.
