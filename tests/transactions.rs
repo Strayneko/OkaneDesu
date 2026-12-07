@@ -260,10 +260,12 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
     let (user, account) = user_with_account().await?;
     let (stranger, stranger_account) = user_with_account().await?;
     let at = |value: &str| value.parse::<laravel::time::Timestamp>().unwrap();
+    let salary = create!(Category::factory() { user: &user }).await?;
 
     create!(Transaction::factory() {
         user: &user,
         financial_account: &account,
+        category_id: salary.id,
         description: "Gaji Desember",
         kind: TransactionType::Income,
         occurred_at: at("2026-12-01T02:00:00Z"),
@@ -288,6 +290,19 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
         .equals("transactions.total", 2);
 
     app.get("/transactions?search=kenangan")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("transactions.data", 1)
+        .equals("transactions.data.0.description", "Kopi");
+
+    app.get(&format!("/transactions?category={}", salary.id))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("transactions.data", 1)
+        .equals("transactions.data.0.description", "Gaji Desember");
+    app.get("/transactions?category=0")
         .acting_as(&user)
         .await
         .assert_inertia()

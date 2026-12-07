@@ -67,6 +67,7 @@ pub struct TransactionFilters {
     from: Option<Date>,
     to: Option<Date>,
     account: Option<u64>,
+    /// `0` lists the uncategorized ones; ids start at 1.
     category: Option<u64>,
     kind: Option<TransactionType>,
     status: Option<TransactionStatus>,
@@ -93,7 +94,10 @@ pub async fn index(
                 .account
                 .map(|id| Transaction::financial_account_id.eq(id) | Transaction::transfer_account_id.eq(id)),
         )
-        .filter(filters.category.map(|id| Transaction::category_id.eq(id)))
+        .filter(filters.category.map(|id| match id {
+            0 => Transaction::category_id.is_null(),
+            id => Transaction::category_id.eq(id),
+        }))
         .filter(filters.kind.map(|kind| Transaction::kind.eq(kind)))
         .filter(filters.status.map(|status| Transaction::status.eq(status)))
         .filter(search.map(|term| Transaction::description.contains(term) | Transaction::counterparty.contains(term)))

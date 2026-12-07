@@ -133,6 +133,7 @@
             </NativeSelect.Root>
             <NativeSelect.Root name="category" value={String(filters.category ?? '')} aria-label={t('common.category')}>
                 <NativeSelect.Option value="">{t('transactions.all_categories')}</NativeSelect.Option>
+                <NativeSelect.Option value="0">{t('common.uncategorized')}</NativeSelect.Option>
                 {#each categories as category (category.id)}
                     <NativeSelect.Option value={String(category.id)}>{category.name}</NativeSelect.Option>
                 {/each}
