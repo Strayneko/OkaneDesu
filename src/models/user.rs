@@ -17,6 +17,8 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// When the person finished or skipped the tour; until then it opens on its own.
+    pub tour_completed_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

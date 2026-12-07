@@ -16,6 +16,7 @@ pub mod passwords;
 pub mod profiles;
 pub mod registrations;
 pub mod sessions;
+pub mod tour_completions;
 pub mod transaction_rule_previews;
 pub mod transaction_rules;
 pub mod transactions;

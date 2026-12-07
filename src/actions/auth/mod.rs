@@ -1,3 +1,4 @@
+mod complete_tour;
 mod confirm_password_change;
 mod ensure_not_demo_account;
 mod ensure_registration_open;
@@ -11,6 +12,7 @@ mod throttle_link_email;
 mod update_user_name;
 mod verify_user_email;
 
+pub use complete_tour::complete_tour;
 pub use confirm_password_change::confirm_password_change;
 pub use ensure_not_demo_account::ensure_not_demo_account;
 pub use ensure_registration_open::ensure_registration_open;

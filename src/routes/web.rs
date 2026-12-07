@@ -6,8 +6,8 @@ use laravel::routing::{Action, resource};
 use crate::http::handlers::{
     budgets, categories, client_errors, dashboard, email_messages, email_reprocessings, email_verifications,
     financial_accounts, gmail_callbacks, gmail_connections, integrations, password_changes, password_reset_links,
-    password_resets, passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules,
-    transactions, verified_emails,
+    password_resets, passwords, profiles, registrations, sessions, tour_completions, transaction_rule_previews,
+    transaction_rules, transactions, verified_emails,
 };
 use crate::http::middleware::{deny_demo_gmail, deny_demo_profile};
 
@@ -52,6 +52,7 @@ pub fn routes(route: &mut Router) {
         .middleware(RequireVerifiedEmail)
         .group(|route| {
             route.get("/dashboard", dashboard::show);
+            resource!(tour_completions::{store});
 
             route.get("/settings", profiles::edit);
             route.middleware(deny_demo_profile).group(|route| {

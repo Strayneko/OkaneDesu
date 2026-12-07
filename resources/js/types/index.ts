@@ -2,6 +2,8 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    /** Set once the person finishes or skips the tour; until then it opens on its own */
+    tour_completed_at: string | null;
 }
 
 export interface SharedProps {
