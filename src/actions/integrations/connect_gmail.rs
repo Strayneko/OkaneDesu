@@ -1,6 +1,7 @@
 use laravel::auth::social;
 use laravel::model::{create, update};
 
+use crate::actions::auth::ensure_not_demo_account;
 use crate::models::{Integration, IntegrationProvider, IntegrationStatus, User};
 
 pub const GMAIL_READONLY: &str = "https://www.googleapis.com/auth/gmail.readonly";
@@ -14,6 +15,7 @@ pub enum GmailConnection {
 
 /// Reconnecting the same mailbox replaces its token instead of adding a second row.
 pub async fn connect_gmail(user: &User, profile: social::User) -> laravel::Result<GmailConnection> {
+    ensure_not_demo_account(user)?;
     if !profile.token.scopes.iter().any(|scope| scope == GMAIL_READONLY) {
         return Ok(GmailConnection::MissingScope);
     }

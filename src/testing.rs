@@ -15,6 +15,7 @@ pub fn configure() -> ApplicationBuilder {
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
+            ("DEMO_EMAIL", "demo@example.com"),
             ("DISCORD_WEBHOOK_URL", ""),
             ("FEATURE_STORE", "memory"),
             ("INERTIA_SSR", "false"),

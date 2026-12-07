@@ -1,10 +1,10 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::Merchant;
+use crate::models::{Merchant, User};
 
 use super::categories::category_ids;
-use super::users::test_user;
+use super::users::seeded_users;
 
 pub(super) const MERCHANTS: [(&str, &str); 8] = [
     ("Indomaret", "Groceries"),
@@ -20,7 +20,14 @@ pub(super) const MERCHANTS: [(&str, &str); 8] = [
 #[seeder]
 pub async fn merchants() -> laravel::Result<()> {
     super::categories().await?;
-    let user = test_user().await?;
+    for user in seeded_users().await? {
+        seed_merchants(user).await?;
+    }
+
+    Ok(())
+}
+
+async fn seed_merchants(user: User) -> laravel::Result<()> {
     let categories = category_ids(&user).await?;
 
     for (name, category) in MERCHANTS {

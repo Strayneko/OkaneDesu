@@ -1,4 +1,5 @@
 mod confirm_password_change;
+mod ensure_not_demo_account;
 mod ensure_registration_open;
 mod register_user;
 mod request_password_change;
@@ -11,6 +12,7 @@ mod update_user_name;
 mod verify_user_email;
 
 pub use confirm_password_change::confirm_password_change;
+pub use ensure_not_demo_account::ensure_not_demo_account;
 pub use ensure_registration_open::ensure_registration_open;
 pub use register_user::register_user;
 pub use request_password_change::request_password_change;

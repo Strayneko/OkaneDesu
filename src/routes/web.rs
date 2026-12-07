@@ -9,6 +9,7 @@ use crate::http::handlers::{
     password_resets, passwords, profiles, registrations, sessions, transaction_rule_previews, transaction_rules,
     transactions, verified_emails,
 };
+use crate::http::middleware::{deny_demo_gmail, deny_demo_profile};
 
 pub fn routes(route: &mut Router) {
     route.get("/", async || redirect!(dashboard::show));
@@ -53,8 +54,10 @@ pub fn routes(route: &mut Router) {
             route.get("/dashboard", dashboard::show);
 
             route.get("/settings", profiles::edit);
-            route.put("/settings/profile", profiles::update);
-            route.put("/settings/password", passwords::update);
+            route.middleware(deny_demo_profile).group(|route| {
+                route.put("/settings/profile", profiles::update);
+                route.put("/settings/password", passwords::update);
+            });
 
             resource!(financial_accounts).except([Action::Show]);
             resource!(budgets).except([Action::Show]);
@@ -63,18 +66,21 @@ pub fn routes(route: &mut Router) {
             resource!(transaction_rule_previews::{store});
             resource!(transactions).except([Action::Show]);
 
-            route.get("/integrations/gmail/connect", gmail_connections::create);
-            route.get("/integrations/gmail/callback", gmail_callbacks::show);
-            resource!(integrations::{index, update, destroy});
-            resource!(integrations::senders::{store, destroy});
-            resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
+            resource!(integrations::{index});
             resource!(integrations::sync_runs::{show});
+            route.middleware(deny_demo_gmail).group(|route| {
+                route.get("/integrations/gmail/connect", gmail_connections::create);
+                route.get("/integrations/gmail/callback", gmail_callbacks::show);
+                resource!(integrations::{update, destroy});
+                resource!(integrations::senders::{store, destroy});
+                resource!(integrations::sync_runs::{store}).middleware(Throttle::per_minute(1).bucket("gmail-sync"));
+                resource!(email_messages::reprocessings::{store});
+                resource!(email_reprocessings::{store});
+            });
 
             resource!(email_messages::{index});
-            resource!(email_messages::reprocessings::{store});
             resource!(email_messages::dismissals::{store});
             resource!(email_messages::transactions::{store});
-            resource!(email_reprocessings::{store});
         });
 
     route

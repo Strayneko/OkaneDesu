@@ -1,15 +1,22 @@
 use laravel::db::{Json, seeder};
 use laravel::model::create;
 
-use crate::models::{ConditionGroup, RuleCondition, RuleField, RuleOperator, TransactionRule, TransactionType};
+use crate::models::{ConditionGroup, RuleCondition, RuleField, RuleOperator, TransactionRule, TransactionType, User};
 
 use super::categories::category_ids;
-use super::users::test_user;
+use super::users::seeded_users;
 
 #[seeder]
 pub async fn transaction_rules() -> laravel::Result<()> {
     super::categories().await?;
-    let user = test_user().await?;
+    for user in seeded_users().await? {
+        seed_transaction_rules(user).await?;
+    }
+
+    Ok(())
+}
+
+async fn seed_transaction_rules(user: User) -> laravel::Result<()> {
     let categories = category_ids(&user).await?;
 
     let rules = [

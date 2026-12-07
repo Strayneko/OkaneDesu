@@ -5,7 +5,7 @@ use laravel::prelude::*;
 
 use crate::models::{AccountKind, FinancialAccount, User};
 
-use super::users::test_user;
+use super::users::seeded_users;
 
 pub(super) const BCA: &str = "BCA Tahapan";
 pub(super) const CASH: &str = "Cash wallet";
@@ -14,7 +14,14 @@ pub(super) const GOPAY: &str = "GoPay";
 #[seeder]
 pub async fn financial_accounts() -> laravel::Result<()> {
     super::users().await?;
-    let user = test_user().await?;
+    for user in seeded_users().await? {
+        seed_financial_accounts(user).await?;
+    }
+
+    Ok(())
+}
+
+async fn seed_financial_accounts(user: User) -> laravel::Result<()> {
     let now = laravel::now();
 
     create!(FinancialAccount {

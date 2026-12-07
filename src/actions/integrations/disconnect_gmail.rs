@@ -1,11 +1,14 @@
 use laravel::db;
 
+use crate::actions::auth::ensure_not_demo_account;
 use crate::actions::transactions::delete_transaction;
 use crate::gmail;
 use crate::models::{EmailMessage, Integration, Transaction, User};
 
 /// Revoking at Google is best effort: the user may already have removed access there.
 pub async fn disconnect_gmail(user: &User, integration: Integration, delete_transactions: bool) -> laravel::Result<()> {
+    ensure_not_demo_account(user)?;
+
     let token = integration
         .token
         .refresh

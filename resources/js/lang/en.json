@@ -353,6 +353,7 @@
     },
     "settings": {
         "title": "Settings",
+        "demo": "You're using the demo account, so its name and password can't be changed.",
         "description": "Change the name shown in OkaneDesu and the password you log in with.",
         "profile": {
             "title": "Profile",
@@ -670,6 +671,7 @@
         "title": "Gmail sync",
         "description": "OkaneDesu reads bank notification emails from Gmail with read-only access and records them as transactions.",
         "connect_another": "Connect another account",
+        "demo": "You're using the demo account, so Gmail sync is turned off. Create your own account to connect Gmail.",
         "not_configured": "Gmail can't be connected yet. Set {id} and {secret} in the server environment.",
         "missing_sender": "Some accounts don't know which emails to import. Add a bank to each one with {banks}.",
         "connected": "Connected accounts",

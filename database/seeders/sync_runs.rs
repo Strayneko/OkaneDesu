@@ -2,15 +2,23 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::models::{SyncKind, SyncRun, SyncStatus};
+use crate::models::{SyncKind, SyncRun, SyncStatus, User};
 
 use super::integrations::inbox;
-use super::users::test_user;
+use super::users::seeded_users;
 
 #[seeder]
 pub async fn sync_runs() -> laravel::Result<()> {
     super::integrations().await?;
-    let integration = inbox(&test_user().await?).await?;
+    for user in seeded_users().await? {
+        seed_sync_runs(user).await?;
+    }
+
+    Ok(())
+}
+
+async fn seed_sync_runs(user: User) -> laravel::Result<()> {
+    let integration = inbox(&user).await?;
     let now = laravel::now();
 
     let initial = now.minus(90.days());

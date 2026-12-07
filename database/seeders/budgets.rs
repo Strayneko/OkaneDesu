@@ -3,10 +3,10 @@ use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
 
-use crate::models::{Budget, BudgetCategory};
+use crate::models::{Budget, BudgetCategory, User};
 
 use super::categories::category_ids;
-use super::users::test_user;
+use super::users::seeded_users;
 
 const LIMITS: [(&str, i64); 5] = [
     ("Food & Beverage", 2_000_000),
@@ -19,7 +19,14 @@ const LIMITS: [(&str, i64); 5] = [
 #[seeder]
 pub async fn budgets() -> laravel::Result<()> {
     super::categories().await?;
-    let user = test_user().await?;
+    for user in seeded_users().await? {
+        seed_budgets(user).await?;
+    }
+
+    Ok(())
+}
+
+async fn seed_budgets(user: User) -> laravel::Result<()> {
     let categories = category_ids(&user).await?;
 
     let this_month = laravel::time::today().first_of_month();

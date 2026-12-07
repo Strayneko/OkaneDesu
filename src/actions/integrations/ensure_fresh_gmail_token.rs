@@ -2,13 +2,17 @@ use laravel::http::client::Error;
 use laravel::model::update;
 use laravel::prelude::*;
 
+use crate::actions::auth::ensure_not_demo_account;
 use crate::config::services::Gmail;
 use crate::gmail;
-use crate::models::{Integration, IntegrationStatus};
+use crate::models::{Integration, IntegrationStatus, User};
 
 const REVOKED: &str = "Google access was revoked. Reconnect Gmail.";
 
 pub async fn ensure_fresh_gmail_token(integration: &mut Integration) -> laravel::Result<String> {
+    let owner = User::query().find(integration.user_id).await?.or_abort(404)?;
+    ensure_not_demo_account(&owner)?;
+
     let token = integration.token.clone().into_inner();
     let fresh_until = laravel::now().plus(1.minute()).timestamp();
     if token.expires_at.is_some_and(|expires_at| expires_at > fresh_until) {

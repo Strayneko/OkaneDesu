@@ -4,17 +4,23 @@ use laravel::prelude::*;
 
 use crate::models::{Integration, IntegrationSender, User};
 
-use super::users::test_user;
+use super::users::seeded_users;
 
-/// A connected Gmail inbox for the test user. Its token is fake, so a real sync of it fails.
+/// A connected Gmail inbox for each seeded user. Its token is fake, so a real sync of it fails.
 #[seeder]
 pub async fn integrations() -> laravel::Result<()> {
     super::users().await?;
-    let user = test_user().await?;
+    for user in seeded_users().await? {
+        seed_integrations(user).await?;
+    }
 
+    Ok(())
+}
+
+async fn seed_integrations(user: User) -> laravel::Result<()> {
     let integration = create!(Integration::factory() {
         user: &user,
-        email: "test.user@gmail.com",
+        email: inbox_email(&user),
         history_id: "100200",
         last_synced_at: laravel::now().minus(3.hours()).timestamp(),
     })
@@ -27,6 +33,12 @@ pub async fn integrations() -> laravel::Result<()> {
     .await?;
 
     Ok(())
+}
+
+/// `demo@example.com` gets `demo.user@gmail.com`...
+fn inbox_email(user: &User) -> String {
+    let name = user.email.split('@').next().unwrap_or_default();
+    format!("{name}.user@gmail.com")
 }
 
 pub(super) async fn inbox(user: &User) -> laravel::Result<Integration> {

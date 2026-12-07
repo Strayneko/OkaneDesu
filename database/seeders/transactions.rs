@@ -17,7 +17,7 @@ use super::categories::category_ids;
 use super::email_messages::SENDER;
 use super::financial_accounts::{BCA, CASH, GOPAY, account};
 use super::integrations::inbox;
-use super::users::test_user;
+use super::users::seeded_users;
 
 /// BCA card and QRIS spending, in the order the processed emails get them: merchant, statement name, amount.
 const EMAILED_SPENDING: [(&str, &str, i64); 8] = [
@@ -39,8 +39,14 @@ pub async fn transactions() -> laravel::Result<()> {
     super::merchants().await?;
     super::transaction_rules().await?;
     super::email_messages().await?;
+    for user in seeded_users().await? {
+        seed_transactions(user).await?;
+    }
 
-    let user = test_user().await?;
+    Ok(())
+}
+
+async fn seed_transactions(user: User) -> laravel::Result<()> {
     let ledger = Ledger::load(&user).await?;
     let now = laravel::now();
 

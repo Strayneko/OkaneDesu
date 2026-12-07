@@ -29,6 +29,7 @@
 
     let { emails, mailboxes, accounts, categories }: Props = $props();
 
+    const isDemo = $derived(Boolean(page.props.is_demo));
     const waiting = $derived((page.props.review_count as number | undefined) ?? emails.data.length);
     const manyMailboxes = $derived(Object.keys(mailboxes).length > 1);
 
@@ -79,10 +80,10 @@
         {#snippet actions()}
             {#if selected.size}
                 <Button variant="ghost" onclick={() => selected.clear()}>{t('email_review.clear')}</Button>
-                <Button onclick={() => reprocessMany({ ids: [...selected] })}><RotateCw />{t('email_review.reprocess_selected', { count: selected.size })}</Button>
+                <Button disabled={isDemo} onclick={() => reprocessMany({ ids: [...selected] })}><RotateCw />{t('email_review.reprocess_selected', { count: selected.size })}</Button>
             {/if}
             {#if emails.data.length}
-                <Button variant="outline" onclick={() => reprocessMany({ all: true })}><RotateCw />{t('email_review.reprocess_all')}</Button>
+                <Button variant="outline" disabled={isDemo} onclick={() => reprocessMany({ all: true })}><RotateCw />{t('email_review.reprocess_all')}</Button>
             {/if}
         {/snippet}
     </PageHeader>
@@ -147,7 +148,7 @@
                             <ExternalLink />{t('email_review.open_gmail')}
                         </a>
                         <Button variant="outline" size="sm" onclick={() => (manual = email)}><PenLine />{t('email_review.manual')}</Button>
-                        <Button variant="outline" size="sm" onclick={() => post(email, 'reprocessings')}><RotateCw />{t('email_review.reprocess')}</Button>
+                        <Button variant="outline" size="sm" disabled={isDemo} onclick={() => post(email, 'reprocessings')}><RotateCw />{t('email_review.reprocess')}</Button>
                         <Button variant="ghost" size="sm" onclick={() => post(email, 'dismissals')}>{t('email_review.dismiss')}</Button>
                     </div>
                 </li>

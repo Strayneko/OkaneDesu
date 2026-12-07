@@ -11,6 +11,7 @@ export interface SharedProps {
     resend_in: number | null;
     auth: { user: User | null };
     review_count: number;
+    is_demo: boolean;
 }
 
 export type AccountKind = 'bank' | 'cash' | 'ewallet';

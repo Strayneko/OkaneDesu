@@ -3,10 +3,10 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::banks;
-use crate::models::{EmailMessage, EmailStatus};
+use crate::models::{EmailMessage, EmailStatus, User};
 
 use super::integrations::inbox;
-use super::users::test_user;
+use super::users::seeded_users;
 
 pub(super) const SENDER: &str = "bca@bca.co.id";
 /// Processed emails; the transactions seeder records one transaction for each.
@@ -21,7 +21,15 @@ const SUBJECTS: [&str; 3] = [
 #[seeder]
 pub async fn email_messages() -> laravel::Result<()> {
     super::integrations().await?;
-    let integration = inbox(&test_user().await?).await?;
+    for user in seeded_users().await? {
+        seed_email_messages(user).await?;
+    }
+
+    Ok(())
+}
+
+async fn seed_email_messages(user: User) -> laravel::Result<()> {
+    let integration = inbox(&user).await?;
     let now = laravel::now();
     let (parser, parser_version) = banks::find("bca").expect("BCA is a registered bank").parser();
 

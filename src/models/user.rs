@@ -4,6 +4,8 @@ use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
+use crate::config::services::Demo;
+
 #[model]
 #[derive(Authenticatable, MustVerifyEmail)]
 pub struct User {
@@ -17,6 +19,13 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl User {
+    /// The shared public demo login; it can browse everything but can't touch Gmail or its own account...
+    pub fn is_demo(&self) -> bool {
+        Demo::email().is_some_and(|demo| demo.eq_ignore_ascii_case(&self.email))
+    }
 }
 
 impl From<&User> for Address {

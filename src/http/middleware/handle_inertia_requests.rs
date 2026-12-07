@@ -19,6 +19,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             resend_in => request.session().ok().and_then(|session| session.get::<i64>("resend_in")),
             auth => serde_json::json!({ "user": user }),
             review_count => review_count,
+            is_demo => user.as_ref().is_some_and(User::is_demo),
         })
     }
 

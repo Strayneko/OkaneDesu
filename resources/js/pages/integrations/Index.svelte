@@ -1,7 +1,7 @@
 <script lang="ts">
     import { t } from '@/lib/i18n';
     import Trans from '@/components/Trans.svelte';
-    import { Form, Link, router } from '@inertiajs/svelte';
+    import { Form, Link, page, router } from '@inertiajs/svelte';
     import CalendarClock from '@lucide/svelte/icons/calendar-clock';
     import ChevronRight from '@lucide/svelte/icons/chevron-right';
     import History from '@lucide/svelte/icons/history';
@@ -26,7 +26,7 @@
     import AppLayout from '@/layouts/AppLayout.svelte';
     import { ago, DATE_LOCALE, dateTime, TIMEZONE } from '@/lib/format';
     import { cn } from '@/lib/utils';
-    import type { Bank, ImportPeriod, Integration, IntegrationSender, SyncRun } from '@/types';
+    import type { Bank, ImportPeriod, Integration, IntegrationSender, SharedProps, SyncRun } from '@/types';
 
     interface Props {
         integrations: Integration[];
@@ -37,6 +37,8 @@
     }
 
     let { integrations, senders, runs, google_configured, banks }: Props = $props();
+
+    const isDemo = $derived((page.props as unknown as SharedProps).is_demo);
 
     let editingBanks = $state<Integration | null>(null);
     let newBank = $state('');
@@ -112,7 +114,11 @@
 <AppLayout>
     <PageHeader guide="integrations" title={t('integrations.title')} description={t('integrations.description')}>
         {#snippet actions()}
-            {#if google_configured}
+            {#if isDemo}
+                <Button variant={integrations.length ? 'outline' : 'default'} disabled>
+                    <Plus />{integrations.length ? t('integrations.connect_another') : t('common.connect_gmail')}
+                </Button>
+            {:else if google_configured}
                 <a href="/integrations/gmail/connect" class={buttonVariants({ variant: integrations.length ? 'outline' : 'default' })}>
                     <Plus />{integrations.length ? t('integrations.connect_another') : t('common.connect_gmail')}
                 </a>
@@ -120,6 +126,9 @@
         {/snippet}
     </PageHeader>
 
+    {#if isDemo}
+        <Notice tone="warning">{t('integrations.demo')}</Notice>
+    {/if}
     {#if !google_configured}
         <Notice tone="warning">
             <Trans text={t('integrations.not_configured')}>
@@ -163,20 +172,23 @@
                                 <Button
                                     variant="outline"
                                     size="sm"
+                                    disabled={isDemo}
                                     onclick={() => router.post(`/integrations/${integration.id}/sync-runs`, {}, { preserveScroll: true })}
                                 >
                                     <RefreshCw />{t('integrations.sync_now')}
                                 </Button>
+                            {:else if isDemo}
+                                <Button size="sm" disabled>{t('integrations.reconnect')}</Button>
                             {:else}
                                 <a href="/integrations/gmail/connect" class={buttonVariants({ size: 'sm' })}>{t('integrations.reconnect')}</a>
                             {/if}
-                            <Button variant="ghost" size="sm" class="text-subtle" onclick={() => editPeriod(integration)}>
+                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => editPeriod(integration)}>
                                 <CalendarClock />{t('integrations.import_period')}
                             </Button>
-                            <Button variant="ghost" size="sm" class="text-subtle" onclick={() => editBanks(integration)}>
+                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => editBanks(integration)}>
                                 <Landmark />{t('integrations.banks')}
                             </Button>
-                            <Button variant="ghost" size="sm" class="text-subtle" onclick={() => (disconnecting = integration)}>{t('integrations.disconnect')}</Button>
+                            <Button variant="ghost" size="sm" class="text-subtle" disabled={isDemo} onclick={() => (disconnecting = integration)}>{t('integrations.disconnect')}</Button>
                         </div>
                     </li>
                 {/each}
@@ -185,7 +197,9 @@
             <EmptyState icon={Mail} title={t('integrations.empty_title')}>
                 {t('integrations.empty_body')}
                 {#snippet action()}
-                    {#if google_configured}
+                    {#if isDemo}
+                        <Button variant="outline" size="sm" disabled>{t('common.connect_gmail')}</Button>
+                    {:else if google_configured}
                         <a href="/integrations/gmail/connect" class={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('common.connect_gmail')}</a>
                     {/if}
                 {/snippet}

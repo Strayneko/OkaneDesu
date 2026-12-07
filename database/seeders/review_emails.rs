@@ -1,7 +1,8 @@
 use laravel::db::{self, seeder, values};
 use laravel::prelude::*;
 
-use crate::models::Integration;
+use super::integrations::inbox;
+use super::users::seeded_users;
 
 const COUNT: usize = 14;
 
@@ -9,11 +10,10 @@ const COUNT: usize = 14;
 /// Running it again adds nothing new.
 #[seeder(without_events)]
 pub async fn review_emails() -> laravel::Result<()> {
-    let integrations = Integration::query().get().await?;
-    if integrations.is_empty() {
-        return Err(laravel::Error::msg(
-            "Connect a Gmail account first; review emails belong to an inbox.",
-        ));
+    super::integrations().await?;
+    let mut integrations = Vec::new();
+    for user in seeded_users().await? {
+        integrations.push(inbox(&user).await?);
     }
 
     let samples = [

@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::{cache, mail, str};
 use serde::{Deserialize, Serialize};
 
-use crate::actions::auth::{LinkCooldown, throttle_link_email};
+use crate::actions::auth::{LinkCooldown, ensure_not_demo_account, throttle_link_email};
 use crate::http::handlers::password_changes;
 use crate::mail::LinkEmail;
 use crate::models::User;
@@ -16,6 +16,8 @@ pub struct PendingPasswordChange {
 
 /// Holds the new password's hash until the user confirms it from the link we email them.
 pub async fn request_password_change(user: &User, password: &Password) -> laravel::Result<LinkCooldown> {
+    ensure_not_demo_account(user)?;
+
     let cooldown = throttle_link_email(&format!("password-change:{}", user.id)).await?;
     if let LinkCooldown::Waiting { .. } = cooldown {
         return Ok(cooldown);

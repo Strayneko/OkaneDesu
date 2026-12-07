@@ -24,7 +24,10 @@ pub use users::users;
 
 use laravel::db::seeder;
 
-/// A test user (test@example.com / password) with accounts, categories, rules, budgets, a Gmail inbox,
+use crate::config::services::Demo;
+use crate::models::{FinancialAccount, User};
+
+/// The demo user (demo@example.com / DemoAccount123!), plus a test user (test@example.com / password) locally, each with accounts, categories, rules, budgets, a Gmail inbox,
 /// its sync history and emails, three months of transactions, and a review queue. Each seeder seeds what it needs first.
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -41,4 +44,26 @@ pub async fn database() -> laravel::Result<()> {
     review_emails().await?;
 
     Ok(())
+}
+
+/// Only the `DEMO_EMAIL` user, with the same data as `database`. Safe to run anywhere, and again:
+/// it leaves other users alone and does nothing once the demo user has data.
+#[seeder(without_events)]
+pub async fn demo() -> laravel::Result<()> {
+    let Some(email) = Demo::email() else {
+        return Err(laravel::Error::msg("Set DEMO_EMAIL first."));
+    };
+    if let Some(user) = User::first_where(User::email.eq(&email)).await?
+        && FinancialAccount::query()
+            .filter(FinancialAccount::user_id.eq(user.id))
+            .count()
+            .await?
+            > 0
+    {
+        tracing::info!("The demo user already has data; nothing to seed.");
+        return Ok(());
+    }
+
+    users::seed_only_the_demo_user();
+    database().await
 }
