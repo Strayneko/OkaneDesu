@@ -584,6 +584,11 @@
             "income": "Money in only",
             "transfer": "Transfers only"
         },
+        "type_set": {
+            "expense": "Sets money out",
+            "income": "Sets money in",
+            "transfer": "Sets transfer"
+        },
         "type_noun": {
             "expense": "money out",
             "income": "money in",
@@ -634,6 +639,8 @@
         "or_group": "Or group",
         "then": "Then",
         "set_category": "Set category",
+        "set_type": "Set type",
+        "keep_type": "Keep as is",
         "priority_hint": "Lower numbers run first",
         "preview": "{conditions}, set {category}",
         "preview_with_type": "{conditions} on {type}, set {category}",

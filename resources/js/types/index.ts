@@ -55,6 +55,8 @@ export interface Rule {
     /** The rule matches when any group does (OR); a group matches when all its conditions do (AND) */
     condition_groups: { conditions: RuleCondition[] }[];
     transaction_type: TransactionType | null;
+    /** Matching transactions become this type; null leaves their type alone */
+    set_type: TransactionType | null;
     active: boolean;
 }
 

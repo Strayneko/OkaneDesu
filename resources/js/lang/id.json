@@ -584,6 +584,11 @@
             "income": "Hanya uang masuk",
             "transfer": "Hanya transfer"
         },
+        "type_set": {
+            "expense": "Jadi uang keluar",
+            "income": "Jadi uang masuk",
+            "transfer": "Jadi transfer"
+        },
         "type_noun": {
             "expense": "uang keluar",
             "income": "uang masuk",
@@ -634,6 +639,8 @@
         "or_group": "Grup atau",
         "then": "Maka",
         "set_category": "Atur kategori",
+        "set_type": "Atur jenis",
+        "keep_type": "Biarkan",
         "priority_hint": "Angka lebih kecil dijalankan lebih dulu",
         "preview": "{conditions}, atur ke {category}",
         "preview_with_type": "{conditions} pada {type}, atur ke {category}",

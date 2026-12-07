@@ -92,6 +92,7 @@
         groups: [] as DraftGroup[],
         category_id: '',
         transaction_type: '' as TransactionType | '',
+        set_type: '' as TransactionType | '',
     });
 
     function open(rule: Rule | 'new') {
@@ -103,6 +104,7 @@
             })) ?? [blankGroup()],
             category_id: String(from?.category_id ?? categories[0]?.id ?? ''),
             transaction_type: from?.transaction_type ?? '',
+            set_type: from?.set_type ?? '',
         };
         editing = rule;
     }
@@ -167,6 +169,7 @@
                     </div>
                     <div class="flex shrink-0 items-center gap-2">
                         {#if rule.transaction_type}<Tag>{t(`rules.type_only.${rule.transaction_type}`)}</Tag>{/if}
+                        {#if rule.set_type}<Tag>{t(`rules.type_set.${rule.set_type}`)}</Tag>{/if}
                         {#if !rule.active}<Tag tone="warning">{t('rules.paused')}</Tag>{/if}
                         <div class="flex gap-0.5 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
                             <Button variant="ghost" size="icon-sm" aria-label={t('rules.edit')} onclick={() => open(rule)}><Pencil /></Button>
@@ -320,6 +323,14 @@
                                 <NativeSelect.Root id="category_id" name="category_id" bind:value={draft.category_id} class="w-full">
                                     {#each categories as option (option.id)}
                                         <NativeSelect.Option value={String(option.id)}>{option.name}</NativeSelect.Option>
+                                    {/each}
+                                </NativeSelect.Root>
+                            </Field>
+                            <Field id="set_type" label={t('rules.set_type')} error={errors.set_type}>
+                                <NativeSelect.Root id="set_type" name="set_type" bind:value={draft.set_type} class="w-full">
+                                    <NativeSelect.Option value="">{t('rules.keep_type')}</NativeSelect.Option>
+                                    {#each types as type (type)}
+                                        <NativeSelect.Option value={type}>{t(`rules.types.${type}`)}</NativeSelect.Option>
                                     {/each}
                                 </NativeSelect.Root>
                             </Field>
