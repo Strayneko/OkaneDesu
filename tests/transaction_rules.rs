@@ -1,7 +1,7 @@
-use app::actions::transactions::{RuleSubject, match_rule_category};
+use app::actions::transactions::{RuleSubject, match_rule};
 use app::models::{
-    Category, CategorySource, ConditionGroup, EmailMessage, Integration, RuleCondition, RuleField, RuleOperator,
-    Transaction, TransactionRule, TransactionType, User,
+    Category, CategorySource, ConditionGroup, EmailMessage, FinancialAccount, Integration, RuleCondition, RuleField,
+    RuleOperator, Transaction, TransactionRule, TransactionType, User,
 };
 use laravel::db::Json;
 use laravel::model::create;
@@ -205,14 +205,19 @@ async fn a_group_needs_every_condition(_app: Application) -> laravel::Result<()>
     .await?;
 
     let everything = subject("a", "desc a", Some("Sender@Mail.id"));
-    assert_eq!(match_rule_category(user.id, &everything).await?, Some(rule.category_id));
+    assert_eq!(
+        match_rule(user.id, &everything)
+            .await?
+            .map(|outcome| outcome.category_id),
+        Some(rule.category_id)
+    );
 
     for partial in [
         subject("B", "Desc A", Some("sender@mail.id")),
         subject("A", "Desc B", Some("sender@mail.id")),
         subject("A", "Desc A", None),
     ] {
-        assert_eq!(match_rule_category(user.id, &partial).await?, None);
+        assert_eq!(match_rule(user.id, &partial).await?, None);
     }
     Ok(())
 }
@@ -241,13 +246,16 @@ async fn any_group_can_match(_app: Application) -> laravel::Result<()> {
         subject("A", "Desc A", None),
         subject("Other", "Other", Some("sender@mail.id")),
     ] {
-        assert_eq!(match_rule_category(user.id, &matching).await?, Some(rule.category_id));
+        assert_eq!(
+            match_rule(user.id, &matching).await?.map(|outcome| outcome.category_id),
+            Some(rule.category_id)
+        );
     }
     for missing in [
         subject("A", "Other", None),
         subject("Other", "Desc A", Some("x@mail.id")),
     ] {
-        assert_eq!(match_rule_category(user.id, &missing).await?, None);
+        assert_eq!(match_rule(user.id, &missing).await?, None);
     }
     Ok(())
 }
@@ -464,5 +472,43 @@ async fn a_preview_for_an_edit_replaces_the_saved_rule(app: Application) -> lara
         .json(preview_body(&strangers_category, "gojek"))
         .await
         .assert_not_found();
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_rule_can_set_the_type_of_matching_transactions(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let category = create!(Category::factory() { user: &user }).await?;
+    let savings = FinancialAccount::factory()
+        .for_(FinancialAccount::user, &user)
+        .create()
+        .await?;
+    let transfer = create!(Transaction::factory() {
+        user: &user,
+        counterparty: "BIBIT TOPUP",
+        kind: TransactionType::Transfer,
+        transfer_account_id: savings.id,
+    })
+    .await?;
+
+    app.post("/transaction-rules")
+        .acting_as(&user)
+        .form([
+            ("category_id", category.id.to_string().as_str()),
+            ("priority", "10"),
+            ("condition_groups[0][conditions][0][field]", "counterparty"),
+            ("condition_groups[0][conditions][0][operator]", "contains"),
+            ("condition_groups[0][conditions][0][value]", "bibit"),
+            ("set_type", "expense"),
+            ("active", "1"),
+        ])
+        .await
+        .assert_redirect_to("/transaction-rules");
+
+    let fresh = Transaction::find_or_fail(transfer.id).await?;
+    assert_eq!(fresh.kind, TransactionType::Expense);
+    assert_eq!(fresh.category_id, Some(category.id));
+    assert_eq!(fresh.transfer_account_id, None);
+
     Ok(())
 }

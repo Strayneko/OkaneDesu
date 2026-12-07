@@ -10,6 +10,7 @@ pub async fn update_transaction_rule(rule: &mut TransactionRule, input: RuleInpu
         priority: input.priority,
         condition_groups: Json(input.condition_groups),
         transaction_type: input.transaction_type,
+        set_type: input.set_type,
         active: input.active,
     })
     .await

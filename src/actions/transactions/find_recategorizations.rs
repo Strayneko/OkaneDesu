@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 
-use crate::actions::transactions::{RuleSubject, RuleToMatch, pick_rule_category};
+use crate::actions::transactions::{RuleOutcome, RuleSubject, RuleToMatch, pick_matching_rule};
 use crate::models::{CategorySource, EmailMessage, Transaction, User};
 
-/// The transactions `rules` would move to another category, each with that category. Hand-picked categories are
-/// left alone, and so is a transaction no rule matches.
+/// The transactions `rules` would move to another category or type, each with what the rule does. Hand-picked
+/// categories are left alone, and so is a transaction no rule matches.
 pub async fn find_recategorizations(
     user: &User,
     rules: &[RuleToMatch<'_>],
-) -> laravel::Result<Vec<(Transaction, u64)>> {
+) -> laravel::Result<Vec<(Transaction, RuleOutcome)>> {
     if rules.is_empty() {
         return Ok(Vec::new());
     }
@@ -32,10 +32,11 @@ pub async fn find_recategorizations(
                     .and_then(|id| senders.get(&id))
                     .map(String::as_str),
             };
-            let category_id = pick_rule_category(rules, &subject)?;
-            let unchanged = transaction.category_id == Some(category_id)
-                && transaction.category_source == Some(CategorySource::Rule);
-            (!unchanged).then_some((transaction, category_id))
+            let outcome = pick_matching_rule(rules, &subject)?;
+            let unchanged = transaction.category_id == Some(outcome.category_id)
+                && transaction.category_source == Some(CategorySource::Rule)
+                && outcome.set_type.is_none_or(|kind| kind == transaction.kind);
+            (!unchanged).then_some((transaction, outcome))
         })
         .collect())
 }

@@ -1,7 +1,7 @@
 use laravel::model::create;
 
 use crate::actions::ingestion::{find_or_create_bank_account, link_manual_transaction};
-use crate::actions::transactions::{AuditChange, RuleSubject, match_rule_category, record_transaction_audit};
+use crate::actions::transactions::{AuditChange, RuleSubject, match_rule, record_transaction_audit};
 use crate::banks::{Bank, ParsedTransaction};
 use crate::models::{CategorySource, EmailMessage, EmailStatus, Transaction, TransactionSource, User};
 
@@ -60,7 +60,8 @@ pub async fn record_parsed_transaction(
         description: &parsed.description,
         sender: Some(&email.sender),
     };
-    let category_id = match_rule_category(user.id, &subject).await?;
+    let outcome = match_rule(user.id, &subject).await?;
+    let category_id = outcome.map(|outcome| outcome.category_id);
 
     let transaction = create!(Transaction {
         user: user,
@@ -68,7 +69,7 @@ pub async fn record_parsed_transaction(
         email_message_id: email.id,
         category_id: category_id,
         category_source: category_id.map(|_| CategorySource::Rule),
-        kind: parsed.kind,
+        kind: outcome.and_then(|outcome| outcome.set_type).unwrap_or(parsed.kind),
         amount: parsed.amount.clone(),
         fee: parsed.fee.clone(),
         currency: &account.currency,

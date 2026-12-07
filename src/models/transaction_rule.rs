@@ -52,6 +52,7 @@ pub struct TransactionRule {
     pub priority: i32,
     pub condition_groups: Json<Vec<ConditionGroup>>,
     pub transaction_type: Option<TransactionType>,
+    pub set_type: Option<TransactionType>,
     #[default]
     pub active: bool,
     pub created_at: Timestamp,

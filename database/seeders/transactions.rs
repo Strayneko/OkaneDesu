@@ -7,7 +7,7 @@ use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
-use crate::actions::transactions::{AuditChange, RuleSubject, match_rule_category, record_transaction_audit};
+use crate::actions::transactions::{AuditChange, RuleSubject, match_rule, record_transaction_audit};
 use crate::models::{
     CategorySource, EmailMessage, EmailStatus, FinancialAccount, Merchant, Transaction, TransactionSource,
     TransactionStatus, TransactionType, User,
@@ -253,7 +253,9 @@ impl Ledger {
                     description: entry.description,
                     sender: entry.email.map(|email| email.sender.as_str()),
                 };
-                let matched = match_rule_category(self.user.id, &subject).await?;
+                let matched = match_rule(self.user.id, &subject)
+                    .await?
+                    .map(|outcome| outcome.category_id);
                 (matched, matched.map(|_| CategorySource::Rule))
             }
         };

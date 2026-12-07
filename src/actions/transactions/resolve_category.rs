@@ -1,4 +1,4 @@
-use crate::actions::transactions::{RuleSubject, match_rule_category};
+use crate::actions::transactions::{RuleSubject, match_rule};
 use crate::http::handlers::transactions::TransactionInput;
 use crate::models::{CategorySource, Transaction, User};
 
@@ -22,7 +22,8 @@ pub async fn resolve_category(
         description: &input.description,
         sender: None,
     };
-    let category_id = match_rule_category(user.id, &subject).await?;
+    // The form's type is the person's choice, so only the rule's category applies.
+    let category_id = match_rule(user.id, &subject).await?.map(|outcome| outcome.category_id);
 
     Ok((category_id, category_id.map(|_| CategorySource::Rule)))
 }

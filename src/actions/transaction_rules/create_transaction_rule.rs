@@ -11,6 +11,7 @@ pub async fn create_transaction_rule(user: &User, input: RuleInput) -> laravel::
         priority: input.priority,
         condition_groups: (Json(input.condition_groups)),
         transaction_type: input.transaction_type,
+        set_type: input.set_type,
         active: input.active,
     })
     .await

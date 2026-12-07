@@ -17,6 +17,7 @@ pub struct RuleInput {
     #[validate(required, min_items(1), max_items(10), label = "condition groups")]
     pub condition_groups: Vec<ConditionGroup>,
     pub transaction_type: Option<TransactionType>,
+    pub set_type: Option<TransactionType>,
     #[serde(default)]
     pub active: bool,
 }
@@ -104,8 +105,8 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, rule: Transaction
 fn applied_status(saved: &str, changed: usize) -> String {
     match changed {
         0 => format!("{saved} No existing transactions changed."),
-        1 => format!("{saved} 1 existing transaction was recategorized."),
-        _ => format!("{saved} {changed} existing transactions were recategorized."),
+        1 => format!("{saved} 1 existing transaction was updated."),
+        _ => format!("{saved} {changed} existing transactions were updated."),
     }
 }
 

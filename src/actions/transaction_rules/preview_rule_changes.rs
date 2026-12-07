@@ -3,7 +3,7 @@ use crate::actions::transactions::{RuleToMatch, find_recategorizations};
 use crate::http::handlers::transaction_rules::RuleInput;
 use crate::models::{TransactionRule, User};
 
-/// How many existing transactions would change category if `input` were saved, as a new rule or over `editing`.
+/// How many existing transactions would change category or type if `input` were saved, as a new rule or over `editing`.
 pub async fn preview_rule_changes(
     user: &User,
     editing: Option<&TransactionRule>,
@@ -22,6 +22,7 @@ pub async fn preview_rule_changes(
         let draft = RuleToMatch {
             category_id: input.category_id,
             transaction_type: input.transaction_type,
+            set_type: input.set_type,
             groups: &input.condition_groups,
         };
         rules.push((input.priority, id, draft));
