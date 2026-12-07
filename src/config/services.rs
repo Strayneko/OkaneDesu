@@ -19,3 +19,15 @@ pub struct Discord {
     #[env("DISCORD_WEBHOOK_URL")]
     pub webhook_url: Option<String>,
 }
+
+#[derive(Debug, Clone, Section)]
+pub struct Registrations {
+    #[env("REGISTRATION_ENABLED", default = true)]
+    pub enabled: bool,
+}
+
+impl Registrations {
+    pub fn open() -> bool {
+        laravel::config().section::<Registrations>().enabled
+    }
+}

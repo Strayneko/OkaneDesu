@@ -347,7 +347,8 @@
             "confirm_password": "Confirm password",
             "submit": "Create account",
             "have_account": "Already have an account? {link}",
-            "login_link": "Log in"
+            "login_link": "Log in",
+            "closed": "Registration for new users is disabled."
         }
     },
     "settings": {

@@ -5,10 +5,16 @@
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
+    import Notice from '@/components/Notice.svelte';
     import AuthLayout from '@/layouts/AuthLayout.svelte';
+
+    let { registration_open }: { registration_open: boolean } = $props();
 </script>
 
 <AuthLayout title={t('auth.register.title')} description={t('auth.register.description')}>
+    {#if !registration_open}
+        <Notice tone="warning">{t('auth.register.closed')}</Notice>
+    {:else}
     <Form
         action="/register"
         method="post"
@@ -44,6 +50,7 @@
             <Button type="submit" class="mt-2 w-full" disabled={processing}>{t('auth.register.submit')}</Button>
         {/snippet}
     </Form>
+    {/if}
 
     {#snippet footer()}
         <Trans text={t('auth.register.have_account')}>

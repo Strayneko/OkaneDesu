@@ -1,6 +1,7 @@
 use app::mail::LinkEmail;
 use app::models::{Category, User};
 use laravel::mail;
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -241,4 +242,60 @@ async fn users_can_log_out(app: Application) -> laravel::Result<()> {
     app.post("/logout").acting_as(&user).await.assert_redirect_to("/login");
 
     Ok(())
+}
+
+fn registration_closed() -> Application {
+    app::testing::configure()
+        .with_envs([("REGISTRATION_ENABLED", "false")])
+        .create()
+}
+
+#[laravel::test(app = registration_closed)]
+async fn the_register_page_says_registration_is_closed(app: Application) {
+    app.get("/register")
+        .await
+        .assert_inertia()
+        .component("auth/Register")
+        .equals("registration_open", false);
+}
+
+#[laravel::test(app = registration_closed)]
+async fn nobody_can_register_while_registration_is_closed(app: Application) -> laravel::Result<()> {
+    app.post("/register")
+        .form([
+            ("name", "Rendi"),
+            ("email", "rendi@example.com"),
+            ("password", "correct-horse-battery"),
+            ("password_confirmation", "correct-horse-battery"),
+        ])
+        .await
+        .assert_forbidden();
+
+    assert_eq!(User::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test(app = registration_closed)]
+async fn a_closed_registration_does_not_reveal_taken_emails(app: Application) -> laravel::Result<()> {
+    create!(User::factory() { email: "taken@example.com" }).await?;
+
+    app.post("/register")
+        .form([("email", "taken@example.com")])
+        .await
+        .assert_forbidden();
+
+    Ok(())
+}
+
+#[laravel::test(app = registration_closed)]
+async fn the_store_new_user_action_refuses_while_registration_is_closed() {
+    let form: app::http::handlers::registrations::Registration = serde_json::from_value(serde_json::json!({
+        "name": "Rendi",
+        "email": "rendi@example.com",
+        "password": "correct-horse-battery",
+    }))
+    .unwrap();
+
+    assert!(app::actions::auth::store_new_user(&form).await.is_err());
 }
