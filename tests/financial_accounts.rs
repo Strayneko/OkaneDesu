@@ -1,6 +1,8 @@
-use app::models::{FinancialAccount, Transaction, User};
+use app::models::{FinancialAccount, Transaction, TransactionType, User};
 use laravel::model::create;
+use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
+use laravel::time::ToSpan;
 
 #[laravel::test]
 async fn guests_cannot_see_accounts(app: Application) {
@@ -21,7 +23,8 @@ async fn users_only_see_their_own_accounts(app: Application) -> laravel::Result<
         .await
         .assert_inertia()
         .component("financial_accounts/Index")
-        .has_count("accounts", 1);
+        .has_count("accounts", 1)
+        .has_count("balances", 1);
 
     Ok(())
 }
@@ -179,6 +182,41 @@ async fn the_currency_is_locked_once_money_has_moved(app: Application) -> larave
         .assert_redirect_to("/financial-accounts");
 
     assert_eq!(FinancialAccount::find_or_fail(account.id).await?.currency, "USD");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_bank_app_balance_is_checked_against_the_balance_when_it_was_entered(
+    _app: Application,
+) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let entered_at = laravel::now().minus(2.days()).timestamp();
+    let account = create!(FinancialAccount::factory() {
+        user: &user,
+        opening_balance: "100".parse::<Decimal>()?,
+        confirmed_balance: "150".parse::<Decimal>()?,
+        confirmed_balance_at: entered_at,
+    })
+    .await?;
+    let transaction = async |kind: TransactionType, amount: &str, days_ago: i64| {
+        create!(Transaction::factory() {
+            user: &user,
+            financial_account: &account,
+            kind: kind,
+            amount: amount.parse::<Decimal>().unwrap(),
+            occurred_at: laravel::now().minus(days_ago.days()).timestamp(),
+        })
+        .await
+    };
+    transaction(TransactionType::Income, "30", 3).await?;
+    // After the bank app balance was entered, so it isn't part of that balance.
+    transaction(TransactionType::Expense, "20", 1).await?;
+
+    let balances = app::actions::financial_accounts::calculate_account_balances(&user).await?;
+    let balance = balances.iter().find(|balance| balance.id == account.id).unwrap();
+    assert_eq!(balance.calculated, "110".parse::<Decimal>()?);
+    assert_eq!(balance.confirmed_difference, Some("20".parse::<Decimal>()?));
 
     Ok(())
 }

@@ -40,8 +40,12 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         .order_by(FinancialAccount::name)
         .get()
         .await?;
+    let balances = actions::financial_accounts::calculate_account_balances(&user).await?;
 
-    Ok(inertia::render("financial_accounts/Index", props! { accounts }))
+    Ok(inertia::render(
+        "financial_accounts/Index",
+        props! { accounts, balances },
+    ))
 }
 
 pub async fn create() -> Page {
