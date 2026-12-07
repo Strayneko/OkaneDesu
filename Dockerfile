@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     cargo build --release && cp target/release/okanedesu /usr/local/bin/okanedesu
 
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --home /app app
 WORKDIR /app
@@ -26,4 +26,7 @@ RUN mkdir -p storage && chown app storage
 USER app
 ENV APP_ENV=production SERVER_HOST=0.0.0.0 SERVER_PORT=8000
 EXPOSE 8000
+# /up answers before any middleware, so probing by IP isn't refused by the APP_URL host check.
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+    CMD curl -fsS "http://127.0.0.1:${SERVER_PORT}/up" > /dev/null || exit 1
 CMD ["okanedesu"]
