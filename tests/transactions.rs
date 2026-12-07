@@ -311,7 +311,7 @@ async fn the_list_is_scoped_filtered_and_paginated(app: Application) -> laravel:
         .assert_inertia()
         .equals(
             "transactions.next_page_url",
-            "http://localhost:8000/transactions?from=2020-01-01&to=2030-12-31&kind=expense&page=2",
+            "http://localhost/transactions?from=2020-01-01&to=2030-12-31&kind=expense&page=2",
         );
 
     Ok(())
