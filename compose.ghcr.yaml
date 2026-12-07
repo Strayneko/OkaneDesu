@@ -1,0 +1,34 @@
+# Runs the image the Docker workflow pushes to ghcr.io, against an external PostgreSQL.
+# The queue, cache and sessions use that database too, so no Redis is needed.
+x-app: &app
+    image: ghcr.io/strayneko/okanedesu:latest
+    pull_policy: always
+    env_file:
+        - path: .env
+          required: false
+    restart: unless-stopped
+
+services:
+    migrate:
+        <<: *app
+        command: ['okanedesu', 'migrate', '--force']
+        restart: 'no'
+
+    app:
+        <<: *app
+        # Reached through a reverse proxy (Coolify, Traefik, Caddy); add ports: ['8000:8000'] to open it on the host.
+        expose: ['8000']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
+
+    worker:
+        <<: *app
+        command: ['okanedesu', 'queue:work']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
+
+    scheduler:
+        <<: *app
+        command: ['okanedesu', 'schedule:work']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
