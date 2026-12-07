@@ -22,7 +22,7 @@ pub use transaction_rules::transaction_rules;
 pub use transactions::transactions;
 pub use users::users;
 
-use laravel::db::seeder;
+use laravel::db::{self, seeder};
 
 use crate::config::services::Demo;
 use crate::models::{FinancialAccount, User};
@@ -53,6 +53,8 @@ pub async fn demo() -> laravel::Result<()> {
     let Some(email) = Demo::email() else {
         return Err(laravel::Error::msg("Set DEMO_EMAIL first."));
     };
+    // Overlapping deploys wait here until the first run's db:seed transaction commits, then see its data and skip.
+    db::query!("SELECT pg_advisory_xact_lock(7426001)").statement().await?;
     if let Some(user) = User::first_where(User::email.eq(&email)).await?
         && FinancialAccount::query()
             .filter(FinancialAccount::user_id.eq(user.id))
