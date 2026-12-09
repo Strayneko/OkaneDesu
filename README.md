@@ -230,14 +230,14 @@ Try OkaneDesu at **<https://okanedesu.strayneko.dev>** with this shared login:
 
 | Email | Password |
 |---|---|
-| `demo@exxample.test` | `DemoAccount123!` |
+| `demo@example.test` | `DemoAccount123!` |
 
 It comes with three months of sample data. Everyone uses the same account, so others may change what you see. It
 can't connect Gmail or change its own name or password.
 
 ### Running your own
 
-Set `DEMO_EMAIL` (for example `demo@exxample.test`) to offer a shared login for trying the app. Then seed it:
+Set `DEMO_EMAIL` (for example `demo@example.test`) to offer a shared login for trying the app. Then seed it:
 
 ```sh
 laravel db:seed demo
